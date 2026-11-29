@@ -208,7 +208,15 @@ def image(path, label, size):
 def fake(u):
     if "/points/" in u:
         la, lo = map(float, u.rsplit("/", 1)[1].split(","))
-        return {"properties": {"forecast": f"https://api.weather.gov/gridpoints/FAKE/{la:.3f}_{lo:.3f}/forecast"}}
+        tz = "America/New_York" if lo > -87 else ("America/Chicago" if lo > -101 else
+              ("America/Denver" if lo > -112 else "America/Los_Angeles"))
+        return {"properties": {"forecast": f"https://api.weather.gov/gridpoints/FAKE/{la:.3f}_{lo:.3f}/forecast",
+                               "observationStations": f"https://api.weather.gov/gridpoints/FAKE/{la:.3f}_{lo:.3f}/stations",
+                               "timeZone": tz}}
+    if u.endswith("/stations") and "/gridpoints/FAKE/" in u:
+        la, lo = map(float, u.split("/gridpoints/FAKE/")[1].split("/")[0].split("_"))
+        return {"features": [{"properties": {"stationIdentifier": f"X{abs(int(la*100))%1000:03d}{abs(int(lo*100))%1000:03d}"},
+                              "geometry": {"coordinates": [lo + 0.02, la + 0.02]}}]}
     if "/gridpoints/" in u:
         la, lo = map(float, u.split("/gridpoints/FAKE/")[1].split("/")[0].split("_"))
         return forecast(la, lo)

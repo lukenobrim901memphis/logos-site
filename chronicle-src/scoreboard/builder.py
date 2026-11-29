@@ -117,17 +117,17 @@ def fetch_scoreboards(page_date, settings, leagues):
             span = f"{season_start:%Y%m%d}-{results_date:%Y%m%d}"
             jobs[(k, "y")] = lambda p=p: espn.scoreboard(p, results_date, ttl=espn.TTL_PAST)
             jobs[(k, "t")] = lambda p=p: espn.scoreboard(p, page_date)
-            jobs[(k, "range")] = lambda p=p, sp=span: espn.scoreboard(
-                p, None, {"dates": sp, "limit": 1000}, ttl=espn.TTL_PAST)
+            # the whole spring so far, for the standings — only during spring
+            # training (ESPN refuses a date range that long the rest of the year)
+            if date(page_date.year, 2, 11) <= page_date <= date(page_date.year, 4, 10):
+                jobs[(k, "range")] = lambda p=p, sp=span: espn.scoreboard(
+                    p, None, {"dates": sp, "limit": 1000}, ttl=espn.TTL_PAST)
         elif lg["kind"] == "tennis":
             jobs[(k, "y")] = lambda p=p: espn.scoreboard(p, results_date, ttl=espn.TTL_PAST)
         else:
             jobs[(k, "y")] = lambda p=p, e=extra: espn.scoreboard(p, results_date, e, ttl=espn.TTL_PAST)
             for name, params in lg.get("extra_groups", []):
                 jobs[(k, "y+" + name)] = lambda p=p, e=params: espn.scoreboard(p, results_date, e, ttl=espn.TTL_PAST)
-            if lg.get("nfl_weeks"):            # every game from 9 days back to 9 ahead
-                span = f"{page_date - timedelta(days=9):%Y%m%d}-{page_date + timedelta(days=9):%Y%m%d}"
-                jobs[(k, "weeks")] = lambda p=p, sp=span: espn.scoreboard(p, None, {"dates": sp, "limit": 300})
             if lg.get("weekly"):
                 jobs[(k, "wk")] = lambda p=p, e=extra: espn.scoreboard(p, None, e)
             else:

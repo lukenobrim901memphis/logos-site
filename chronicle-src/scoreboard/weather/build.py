@@ -90,8 +90,8 @@ def yest_line(y):
     """Yesterday at a map city: 51/48 0.39″"""
     if not y:
         return ""
-    r = y.get("pcp")
-    return f"{y['hi']}/{y['lo']} {'0.00' if not r else f'{r:.2f}'}\u2033"
+    r = y.get("pcp") or 0              # no rain reported shows as 0.00″
+    return f"{y['hi']}/{y['lo']} {r:.2f}\u2033"
 
 
 def save_picture(url, name, page_date):
@@ -139,14 +139,22 @@ def build(page_date):
     for n, la, lo, st in C.NATIONAL:
         places[("us", n)] = (la, lo, st)
 
+    # first: each place's time zone and nearby observation stations (cached for weeks)
+    meta = http.run_parallel({k: (lambda la=v[0], lo=v[1]: (S.point_timezone(la, lo), S.nearby_stations(la, lo)))
+                              for k, v in places.items()})
+    tz_of, candidates = {}, {}
+    for k, (la, lo, st) in places.items():
+        tz, near = meta.get(k) or (S.PT, [])
+        tz_of[k] = tz
+        cands = ([st] if st else []) + [x for x in near if x != st]
+        candidates[k] = cands[:4]
+
+    def window(tz):
+        return S.local_midnight(yday, tz), S.local_midnight(page_date, tz) + timedelta(hours=2)
+
     jobs = {("fc",) + k: (lambda la=v[0], lo=v[1]: S.forecast_periods(la, lo)) for k, v in places.items()}
-    stations = {v[2] for v in places.values() if v[2]}
-    start, end = S.pt_midnight(yday), S.pt_midnight(page_date) + timedelta(hours=2)
-    for st in stations:
-        if st == "KSFO":
-            continue
-        jobs[("obs", st)] = lambda st=st: S.observations(st, start, end)
-    jobs[("obs", "KSFO")] = lambda: S.observations("KSFO", S.pt_midnight(week_ago), end)
+    week_start = S.pt_midnight(week_ago)
+    jobs[("obs7", "KSFO")] = lambda: S.observations("KSFO", week_start, S.pt_midnight(page_date) + timedelta(hours=2))
     for _, code in C.CLI_SITES:
         jobs[("cli", code)] = lambda code=code: S.climate_report(code)
     jobs[("afd",)] = S.area_discussion
@@ -160,14 +168,41 @@ def build(page_date):
     jobs[("img", "national")] = lambda: save_picture(C.NATIONAL_MAP, "national", page_date)
     jobs[("img", "satellite")] = lambda: save_picture(C.SATELLITE, "satellite", page_date)
     got = http.run_parallel(jobs)
-
     fc = {k[1:]: S.by_day(v or []) for k, v in got.items() if k[0] == "fc"}
-    obs_y = {}
-    for st in stations:
-        obs_y[st] = S.day_summary(got.get(("obs", st)) or [], yday)
 
-    def yesterday(st):
-        return obs_y.get(st) if st else None
+    # yesterday's observations: try each place's station, then the next-nearest
+    # ones (within 12 km) until one has a full day of readings
+    obs_y, summaries = {}, {}
+    todo = {k: list(c) for k, c in candidates.items() if c}
+    for _round in range(4):
+        need = {}
+        for k, cands in todo.items():
+            if k in obs_y or not cands:
+                continue
+            st = cands.pop(0)
+            tzname = str(tz_of[k])
+            if (st, tzname) not in summaries:
+                need[(st, tzname)] = (st, tz_of[k])
+        if not need and not any(k not in obs_y and c for k, c in todo.items()):
+            break
+        res = http.run_parallel({key: (lambda st=st, tz=tz: S.observations(st, *window(tz)))
+                                 for key, (st, tz) in need.items()})
+        for key, (st, tz) in need.items():
+            summaries[key] = S.day_summary(res.get(key) or [], yday, tz)
+        for k in list(todo):
+            if k in obs_y:
+                continue
+            for st in candidates[k]:
+                sm = summaries.get((st, str(tz_of[k])))
+                if sm:
+                    obs_y[k] = sm
+                    break
+    missing = [k[1] for k in places if k not in obs_y]
+    if missing:
+        print(f"  weather: no observations yesterday for {', '.join(missing)}")
+
+    def yesterday(key):
+        return obs_y.get(key)
 
     # ── 5-day strip (San Francisco's forecast) + Bay Area ranges ──
     sf_days = fc.get(("bay", "San Francisco"), {})
@@ -194,14 +229,14 @@ def build(page_date):
     for n, la, lo, st, side in C.BAY_AREA:
         x, y = project(geo, la, lo)
         today = fc.get(("bay", n), {}).get(page_date) or {}
-        y_ = yesterday(st)
+        y_ = yesterday(("bay", n))
         marks.append({"name": n, "x": x, "y": y, "side": side,
                       "fc": f"{today['hi']}°/{today['lo']}°" if today.get("hi") is not None and today.get("lo") is not None else "",
                       "yest": yest_line(y_)})
     off = []
     for n, la, lo, st in C.OFF_MAP:
         today = fc.get(("bay", n), {}).get(page_date) or {}
-        y_ = yesterday(st)
+        y_ = yesterday(("bay", n))
         off.append({"name": n, "fc": f"{today.get('hi')}°/{today.get('lo')}°" if today.get("hi") is not None else "",
                     "yest": yest_line(y_)})
     icons = []
@@ -233,7 +268,7 @@ def build(page_date):
     # ── San Francisco report + 14-day trend ──
     cli = {code: got.get(("cli", code)) for _, code in C.CLI_SITES}
     sf_cli = cli.get(C.SF_CLI) or {}
-    sf_obs = got.get(("obs", "KSFO")) or []
+    sf_obs = got.get(("obs7", "KSFO")) or []
     trend = []
     for i in range(7, 0, -1):
         d = page_date - timedelta(days=i)
@@ -259,7 +294,7 @@ def build(page_date):
         out = []
         for n, la, lo, st, *_ in rows:
             f = fc.get((group, n), {})
-            y_ = yesterday(st)
+            y_ = yesterday((group, n))
             out.append({"name": n,
                         "y": hl(y_), "yp": pcp(y_.get("pcp")) if y_ else "",
                         "t": hl(f.get(page_date)), "ts": (f.get(page_date) or {}).get("sky", ""),
@@ -310,7 +345,7 @@ def build(page_date):
         "page_date": page_date, "yday": yday, "tmrw": tmrw,
         "yday_name": yday.strftime("%A"), "tmrw_name": tmrw.strftime("%A"),
         "strip": strip, "summary": afd.get("summary", ""), "outlook": afd.get("outlook", ""),
-        "sf": sf_cli, "sf_yest": obs_y.get("KSFO"),
+        "sf": sf_cli, "sf_yest": obs_y.get(("bay", "S.F. Airport")),
         "trend": trend_chart(trend, normal),
         "tides": tide_rows,
         "tide_chart": tide_chart(td.get("curve", []), [t["label"] for t in tide_rows]),

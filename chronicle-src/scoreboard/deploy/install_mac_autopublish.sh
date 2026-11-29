@@ -31,6 +31,11 @@ SITE="$(cd "$DIR/../.." && pwd)"                 # logos-site
 MLB_DIR="$SITE/chronicle-src/mlb"
 PY="$(command -v python3)"
 [ -z "$PY" ] && { echo "python3 not found"; exit 1; }
+# pyenv (and similar tools) put a "shim" script first on the PATH. Background
+# jobs can't rely on it, so point them at the real Python behind it.
+REAL_PY="$("$PY" -c 'import os, sys; print(os.path.realpath(sys.executable))' 2>/dev/null)"
+[ -x "$REAL_PY" ] && PY="$REAL_PY"
+echo "Using Python:   $PY"
 "$PY" -c "import flask" 2>/dev/null || { echo "Flask isn't installed for $PY. Run: $PY -m pip install flask tzdata"; exit 1; }
 mkdir -p "$AGENTS" "$LOGS"
 
@@ -90,6 +95,12 @@ if [ -n "$PUSH" ]; then
 else
   write_agent "$PUB" "$DIR" "$LOGS/chronicle-publish.log" "$PY" "-u" "$DIR/tools/watch.py"
 fi
-echo "Auto-publish:   on (after any change, and nightly at 12:05 a.m.)"
+echo "Auto-publish:   on (after any change, nightly at 12:05 a.m., weather at 6:15 a.m.)"
+
+# 4. Safety net: every 15 minutes, put the auto-publisher back if macOS has
+#    dropped it (cron is separate from macOS's Login Items).
+CRON_LINE="*/15 * * * * launchctl list | grep -q $PUB || launchctl load $AGENTS/$PUB.plist"
+( crontab -l 2>/dev/null | grep -v "$PUB"; echo "$CRON_LINE" ) | crontab - \
+  && echo "Safety net:     checks every 15 minutes that auto-publish is running"
 echo
 echo "Done. Double-click 'Scoreboard Admin' or 'MLB Admin' on your Desktop any time."

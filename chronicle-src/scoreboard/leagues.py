@@ -75,7 +75,7 @@ LEAGUES = [
          path="volleyball/mens-college-volleyball", **_COLLEGE_SCORES),
     dict(key="cbase", label="College Baseball", path="baseball/college-baseball",
          innings=True, **_COLLEGE_SCORES),
-    dict(key="csoft", label="College Softball", path="softball/college-softball",
+    dict(key="csoft", label="College Softball", path="baseball/college-softball",
          innings=True, **_COLLEGE_SCORES),
     dict(key="mclax", label="College Lacrosse", sublabel="Men",
          path="lacrosse/mens-college-lacrosse", **_COLLEGE_SCORES),

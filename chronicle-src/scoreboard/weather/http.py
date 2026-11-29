@@ -63,8 +63,16 @@ def _cached(url, ttl, ext, loader, saver, binary=False):
         req = urllib.request.Request(url, headers={
             "User-Agent": USER_AGENT,
             "Accept": "application/geo+json, application/json;q=0.9, */*;q=0.5"})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            raw = r.read()
+        for attempt in range(3):          # weather.gov is often slow; try again
+            try:
+                with urllib.request.urlopen(req, timeout=30) as r:
+                    raw = r.read()
+                break
+            except Exception as e:
+                code = getattr(e, "code", None)
+                if attempt == 2 or (code is not None and code < 500):
+                    raise
+                time.sleep(3 * (attempt + 1))
         data = saver(raw)
         with open(path, "wb") as f:
             f.write(raw)
@@ -100,7 +108,7 @@ def url(base, path="", params=None):
     return f"{base}{path}{q}"
 
 
-def run_parallel(jobs, workers=6):
+def run_parallel(jobs, workers=4):
     """weather.gov is happiest with only a few requests at once."""
     def wrap(fn):
         try:

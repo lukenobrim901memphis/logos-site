@@ -131,9 +131,45 @@ def wmo_sky(code):
 
 # ── Forecasts (api.weather.gov points → gridpoint forecast) ──────────────────
 
-def point_forecast_url(lat, lon):
+def point_props(lat, lon):
     d = http.get_json(f"{NWS}/points/{lat:.4f},{lon:.4f}", http.TTL_POINT) or {}
-    return (d.get("properties") or {}).get("forecast")
+    return d.get("properties") or {}
+
+
+def point_forecast_url(lat, lon):
+    return point_props(lat, lon).get("forecast")
+
+
+def point_timezone(lat, lon):
+    try:
+        from zoneinfo import ZoneInfo
+        return ZoneInfo(point_props(lat, lon).get("timeZone") or "America/Los_Angeles")
+    except Exception:
+        return PT
+
+
+def distance_km(a_lat, a_lon, b_lat, b_lon):
+    p1, p2 = math.radians(a_lat), math.radians(b_lat)
+    dp, dl = p2 - p1, math.radians(b_lon - a_lon)
+    h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 6371 * 2 * math.asin(math.sqrt(h))
+
+
+def nearby_stations(lat, lon, within_km=12):
+    """Observation stations near a spot, nearest first (weather.gov's list)."""
+    u = point_props(lat, lon).get("observationStations")
+    if not u:
+        return []
+    d = http.get_json(u, 30 * 24 * 3600) or {}
+    out = []
+    for f in d.get("features") or []:
+        sid = (f.get("properties") or {}).get("stationIdentifier")
+        coords = (f.get("geometry") or {}).get("coordinates") or []
+        if sid and len(coords) >= 2:
+            km = distance_km(lat, lon, coords[1], coords[0])
+            if km <= within_km:
+                out.append((km, sid))
+    return [sid for _, sid in sorted(out)]
 
 
 def forecast_periods(lat, lon):
@@ -181,11 +217,17 @@ def observations(station, start, end):
     return [f.get("properties") or {} for f in d.get("features") or []]
 
 
-def day_summary(obs, day):
-    """High/low/rain for one Pacific day from a list of METAR observations.
+def local_midnight(d, tz):
+    return datetime(d.year, d.month, d.day, tzinfo=tz)
+
+
+def day_summary(obs, day, tz=None):
+    """High/low/rain for one local day from a list of METAR observations.
     Uses the official midnight 24-hour max/min when the station sends it,
-    otherwise the highest/lowest hourly reading."""
-    lo_t, hi_t = pt_midnight(day), pt_midnight(day + timedelta(days=1))
+    otherwise the highest/lowest hourly reading. Rain is None (not 0) when the
+    station doesn't measure it."""
+    tz = tz or PT
+    lo_t, hi_t = local_midnight(day, tz), local_midnight(day + timedelta(days=1), tz)
     temps, rain, official = [], {}, None
     for o in obs:
         t = parse_time(o.get("timestamp"))
@@ -200,10 +242,9 @@ def day_summary(obs, day):
             official = (mx, mn)
         p = (o.get("precipitationLastHour") or {}).get("value")
         if lo_t < t <= hi_t and p is not None:
-            tl = t.astimezone(PT)
-            hour = (tl.date(), tl.hour if tl.minute >= 45 else tl.hour - 1)
+            tl = t.astimezone(tz)
             if tl.minute >= 45:                               # routine hourly report
-                rain[hour] = p
+                rain[(tl.date(), tl.hour)] = p
     if not temps and not official:
         return None
     hi, lo = official if official else (max(temps), min(temps))
