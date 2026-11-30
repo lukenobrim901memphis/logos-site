@@ -46,6 +46,12 @@
     
     <script>
         const path = "../../images/triple-a-teams/albuquerque-isotopes/";
+// THROWBACK_NEEDS_YEAR: only throwbacks with a design year go to the Throwback section
+function throwbackHasYear(fileName) {
+    const base = fileName.replace(/\.png$/i, '');
+    const end = base.match(/\s(\d{4}(?:-(?:\d{4}|present))?(?:,\s*\d{4}(?:-(?:\d{4}|present))?)*)\s*$/i);
+    return /\b\d{4}s?\b/.test(end ? base.slice(0, end.index) : base);
+}
 // THROWBACK_GROUPS v2: grouped by the year of the design, then by the year worn
 const throwbackFiles = [];
 function queueThrowback(fileName) { throwbackFiles.push(fileName); }
@@ -105,11 +111,11 @@ function labelFrom(name) {
 "Alt affiliate hat logo 2016-present.png",
 "Alt affiliate jersey logo 2015-present.png",
 "Alt affiliate sleeve patch 2015-present.png",
+"Alt Duke City hat logo 2025-present.png",
+"Alt Duke City jersey logo 2025-present.png",
+"Alt Duke City sleeve patch 2025-present.png",
 "Alternate logo 2003-present.png",
 "Black hat logo 2003-present.png",
-"Duke City alternate hat logo 2025-present.png",
-"Duke City alternate jersey logo 2025-present.png",
-"Duke City alternate sleeve patch 2025-present.png",
 "Gray jersey logo 2003-present.png",
 "Green Chile Cheeseburgers theme night hat logo 2017-present.png",
 "Green Chile Cheeseburgers theme night hat logo 2026-present.png",
@@ -117,15 +123,15 @@ function labelFrom(name) {
 "Green Chile Cheeseburgers theme night jersey logo 2026-present.png",
 "Green Chile Cheeseburgers theme night sleeve patch 2026-present.png",
 "Home jersey logo 2003-present.png",
-"Mariachis de New Mexico black hat logo 2026-present.png",
-"Mariachis de New Mexico green hat logo 2026-present.png",
-"Mariachis de New Mexico jersey logo 2019-present.png",
-"Mariachis de New Mexico white panel hat logo 2019-present.png",
+"Mariachis de Nuevo Mexico copa black hat logo 2026-present.png",
+"Mariachis de Nuevo Mexico copa green hat logo 2026-present.png",
 "Mariachis de Nuevo Mexico copa green jersey logo 2026-present.png",
 "Mariachis de Nuevo Mexico copa green sleeve patch 2026-present.png",
 "Mariachis de Nuevo Mexico copa hat logo 2018.png",
 "Mariachis de Nuevo Mexico copa jersey logo 2018.png",
+"Mariachis de Nuevo Mexico copa jersey logo 2019-present.png",
 "Mariachis de Nuevo Mexico copa sleeve patch 2018-present.png",
+"Mariachis de Nuevo Mexico copa white panel hat logo 2019-present.png",
 "Red hat logo 2015-present.png",
 "Red jersey logo 2015-present.png",
 "Road black jersey logo 2003-present.png",
@@ -236,7 +242,7 @@ allFiles.forEach(fileName => {
     } else {
         // Use the STANDARD card here so the years appear underneath the name
         let targetGrid;
-        if ((lowerName.includes("throwback") && !lowerName.includes("throwback weekend"))) { queueThrowback(fileName); return; }
+        if ((lowerName.includes("throwback") && throwbackHasYear(fileName) && !lowerName.includes("throwback weekend"))) { queueThrowback(fileName); return; }
         if (lowerName.includes("primary logo")) targetGrid = 'primary-logos';
         else if (lowerName.includes("alternate")) targetGrid = 'alternate-logos';
         else if (lowerName.includes("batting practice")) targetGrid = 'batting-practice';

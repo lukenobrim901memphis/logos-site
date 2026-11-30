@@ -2,8 +2,8 @@
 var userHome = Folder.myDocuments.parent.fsName; 
 var icloudRoot = userHome + "/Library/Mobile Documents/com~apple~CloudDocs/Sports/Jerseys/MLB";
 
-var sourceFolder = new Folder(icloudRoot + "/MLB Templates/2027 MLB Full jerseys");
-var exportFolder = new Folder(icloudRoot + "/MLB Jersey Numbers/MLB Jersey numbers offseason 2026-27");
+var sourceFolder = new Folder(icloudRoot + "/MLB Templates/2026 MLB Full jerseys");
+var exportFolder = new Folder(icloudRoot + "/MLB Jersey Numbers/MLB Jersey numbers 2026");
 
 // --- TIMING SETTINGS (raise these if you still get errors) ---
 // All times are in milliseconds: 1000 = 1 second.
@@ -17,8 +17,61 @@ var PURGE_EVERY             = 10;     // clear Photoshop's memory caches every N
 
 // PASTE DATA HERE: Wrap each copied spreadsheet line in single quotes, ending with a comma.
 var lines = [
-"Jake Bauers	BOS	18	redsox18 Jake Bauers",
-"Dustin May	CHW	85	whitesox85 Dustin May",
+// var lines = [ ... ]; of jersey_numbers_fixed.jsx to redo just these.
+"2026/03/26	Jonathan Loáisiga	ARI	43	Road gray black hat Avnet ad patch	2026/03/26 dbacks43 Jonathan Loáisiga",
+"2026/03/26	Christian Vázquez	HOU	2	Home white Oxy ad patch	2026/03/26 astros2 Christian Vázquez",
+"2026/03/26	Walbert Ureña	LAA	57	Road red FBM ad patch	2026/03/26 angels57 Walbert Ureña",
+"2026/03/26	Ramón Urías	STL	29	Home white Stifel ad patch	2026/03/26 cardinals29 Ramón Urías",
+"2026/03/26	Cionel Pérez	WSN	51	Road gray AARP ad patch	2026/03/26 nationals51 Cionel Pérez",
+"2026/03/30	Martín Pérez	ATL	33	Home white Quikrete ad patch	2026/03/30 braves33 Martín Pérez",
+"2026/03/30	Leo Jiménez	MIA	19	Home white ADT ad patch	2026/03/30 marlins19 Leo Jiménez",
+"2026/04/12	Eloy Jiménez	TOR	74	Home royal throwback hat 50th season patch TD ad patch	2026/04/12 bluejays74 Eloy Jiménez",
+"2026/04/12	Johnathan Rodríguez	BAL	62	Home white T. Rowe Price ad patch	2026/04/12 orioles62 Johnathan Rodríguez",
+"2026/04/19	Elias Díaz	KCR	43	Road royal QuikTrip ad patch	2026/04/19 royals43 Elias Díaz",
+"2026/04/25	Yohendrick Piñango	TOR	24	Home royal throwback hat 50th season patch TD ad patch	2026/04/25 bluejays24 Yohendrick Piñango",
+"2026/04/26	Blas Castaño	COL	63	Road purple York Space Systems ad patch	2026/04/26 rockies63 Blas Castaño",
+"2026/04/26	Yacksel Ríos	CHC	57	Road gray 150th season patch Motorola ad patch	2026/04/26 cubs57 Yacksel Ríos",
+"2026/04/28	Luis García	MIN	40	Home white Securian Financial ad patch	2026/04/28 twins40 Luis García",
+"2026/04/29	Elmer Rodríguez	NYY	71	Road gray Starr ad patch	2026/04/29 yankees71 Elmer Rodríguez",
+"2026/05/01	Andy Ibáñez	NYM	77	Road gray Davey Johnson DAVEY memorial patch New York-Presbyterian ad patch	2026/05/01 mets77 Andy Ibáñez",
+"2026/05/03	José Azocar	ATL	38	Road gray Quikrete ad patch	2026/05/03 braves38 José Azocar",
+"2026/05/04	José Suarez	SEA	62	Home white 50th season patch Nintendo ad patch	2026/05/04 mariners62 José Suarez",
+"2026/05/04	Jesús Rodríguez	SFG	79	Home cream Airwallex ad patch	2026/05/04 giants79 Jesús Rodríguez",
+"2026/05/07	Rodolfo Durán	SDP	48	Home white Randy Jones 35 memorial patch Motorola ad patch	2026/05/07 padres48 Rodolfo Durán",
+"2026/05/08	Yoendrys Gómez	MIN	94	Road gray Securian Financial ad patch	2026/05/08 twins94 Yoendrys Gómez",
+"2026/05/08	Omar Martínez	LAA	66	Road red Garret Anderson GA memorial patch FBM ad patch	2026/05/08 angels66 Omar Martínez",
+"2026/05/11	Domingo González	SEA	46	Road navy 50th season patch Nintendo ad patch	2026/05/11 mariners46 Domingo González",
+"2026/05/12	Sandy León	ATL	9	Home white Quikrete ad patch	2026/05/12 braves9 Sandy León",
+"2026/05/15	José Suarez	ATH	54	Home white Armed Forces hat 125th season patch Las Vegas ad patch	2026/05/15 athletics54 José Suarez",
+"2026/05/18	Jonathan Hernández	LAD	29	Road royal Guggenheim ad patch	2026/05/18 dodgers29 Jonathan Hernández",
+"2026/05/22	Pedro Ramírez	CHC	75	Home powder Motorola ad patch	2026/05/22 cubs75 Pedro Ramírez",
+"2026/05/29	Nelson Velázquez	STL	38	City connect Stifel ad patch	2026/05/29 cardinals38 Nelson Velázquez",
+"2026/05/30	Cionel Pérez	NYM	52	City connect Davey Johnson DAVEY memorial patch New York-Presbyterian ad patch	2026/05/30 mets52 Cionel Pérez",
+"2026/06/06	Elias Díaz	TEX	35	Home white blue hat Energy Transfer ad patch	2026/06/06 rangers35 Elias Díaz",
+"2026/06/06	Ali Sánchez	NYY	39	Home white John Sterling memorial patch Starr ad patch	2026/06/06 yankees39 Ali Sánchez",
+"2026/06/22	Luis Urías	TOR	48	Home white throwback hat 50th season patch TD ad patch	2026/06/22 bluejays48 Luis Urías",
+"2026/07/05	Guillo Zuñiga	NYM	46	Road royal Davey Johnson DAVEY memorial patch New York-Presbyterian ad patch	2026/07/05 mets46 Guillo Zuñiga",
+"2026/07/19	Elieser Hernández	ATL	57	Home white Quikrete ad patch	2026/07/19 braves57 Elieser Hernández",
+"2026/08/03	Jonathan Hernández	LAD	26	Road gray Dodgers Guggenheim ad patch	2026/08/03 dodgers26 Jonathan Hernández",
+"2026/08/03	Luis García Jr.	NYY	26	Home white John Sterling memorial patch Starr ad patch	2026/08/03 yankees26 Luis García Jr.",
+"2026/08/04	Carlos Narváez	BAL	75	Home white T. Rowe Price ad patch	2026/08/04 orioles75 Carlos Narváez",
+"2026/08/04	Huascar Brazobán	CHW	50	Road black CME Group ad patch	2026/08/04 whitesox50 Huascar Brazobán",
+"2026/08/04	Héctor Rodríguez	CIN	43	Home white Kroger ad patch	2026/08/04 reds43 Héctor Rodríguez",
+"2026/08/04	Yilber Díaz	DET	62	Road gray Meijer ad patch	2026/08/04 tigers62 Yilber Díaz",
+"2026/08/04	Moisés Ballesteros	LAA	13	Road red Garret Anderson GA memorial patch FBM ad patch	2026/08/04 angels13 Moisés Ballesteros",
+"2026/08/04	Seranthony Domínguez	SEA	58	Home white 50th season patch Nintendo ad patch	2026/08/04 mariners58 Seranthony Domínguez",
+"2026/08/04	José Soriano	TOR	40	Road gray 50th season patch TD ad patch	2026/08/04 bluejays40 José Soriano",
+"2026/08/11	Nelson Velázquez	HOU	30	Road gray Oxy ad patch	2026/08/11 astros30 Nelson Velázquez",
+"2026/08/14	José Urquidy	CHW	70	Road black CME Group ad patch	2026/08/14 whitesox70 José Urquidy",
+"2026/08/15	Joshua Báez	STL	22	Road powder Stifel ad patch	2026/08/15 cardinals22 Joshua Báez",
+"2026/08/29	Wikelman González	MIA	67	Road black ADT ad patch	2026/08/29 marlins67 Wikelman González",
+"2026/09/01	Luis De León	BAL	81	Road orange T. Rowe Price ad patch	2026/09/01 orioles81 Luis De León",
+"2026/09/05	Vimael Machín	COL	25	Home white York Space Systems ad patch	2026/09/05 rockies25 Vimael Machín",
+"2026/09/15	Jesús Sánchez	ARI	18	Home cream Roberto Clemente Day patch Avnet ad patch	2026/09/15 dbacks18 Jesús Sánchez",
+"2026/09/16	José Barrero	BAL	54	Road black B hat T. Rowe Price ad patch	2026/09/16 orioles54 José Barrero",
+"2026/09/18	José Rodríguez	TOR	64	Road gray 50th season patch TD ad patch	2026/09/18 bluejays64 José Rodríguez",
+"2026/09/18	José Urquidy	PHI	70	Road gray IBX ad patch	2026/09/18 phillies70 José Urquidy",
+"2026/09/18	Michel Otañez	TEX	58	City connect Energy Transfer ad patch	2026/09/18 rangers58 Michel Otañez",
 ];
 
 // BACK-OF-JERSEY NAME OVERRIDES
@@ -153,8 +206,12 @@ for (var i = 0; i < lines.length; i++) {
         continue;
     }
 
+    // Photoshop can read this script file as Mac Roman instead of UTF-8, which turns
+    // accents into junk ("Lo\u00E1isiga" becomes "Lo\u221A\u00B0isiga"). This puts them back.
+    var fixedLine = fixMojibake(lines[i]);
+
     // The pasted line itself (trimmed) identifies the jersey in the log files
-    var progressKey = lines[i].replace(/^\s+|\s+$/g, "");
+    var progressKey = fixedLine.replace(/^\s+|\s+$/g, "");
     if (completedJerseys[progressKey]) {
         $.writeln("Skipping (already done): " + progressKey);
         skippedCount++;
@@ -165,7 +222,7 @@ for (var i = 0; i < lines.length; i++) {
     try {
 
         // AUTO-CONVERT LOOSE SPACES TO TABS IF NO TABS DETECTED
-        var rawLine = lines[i];
+        var rawLine = fixedLine;
         if (rawLine.indexOf("\t") === -1) {
             rawLine = rawLine.replace(/^([^\s]+)\s+([^\s]+\s+[^\s]+)\s+([A-Z]{3})\s+(\d+)\s+(.+?)\s+((?:\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2})\s+.+)$/, "$1\t$2\t$3\t$4\t$5\t$6");
         }
@@ -394,21 +451,54 @@ function applyDirectNudge(numberStr) {
     }
 }
 
+// Removes accents (expects upper case). Written with \u codes only, so it works
+// however Photoshop reads this file.
+// (The tables live inside the functions: the jersey loop runs before the bottom of the
+// file is reached, so tables set up down here wouldn't exist yet.)
 function stripAccents(str) {
     if (!str) return "";
-    var accents = "ÁÀÂÄÃÅÉÈÊËÍÌÎÏÓÒÔÖÕØÚÙÛÜÑÇÝ";
-    var purer   = "AAAAAAEEEEIIIIOOOOOOUUUUNCY";
+    var ACCENTED = "\u00C0\u00C1\u00C2\u00C3\u00C4\u00C5\u00C7\u00C8\u00C9\u00CA\u00CB\u00CC\u00CD\u00CE\u00CF\u00D1\u00D2\u00D3\u00D4\u00D5\u00D6\u00D9\u00DA\u00DB\u00DC\u00DD\u0178\u0100\u0102\u0104\u0106\u0108\u010A\u010C\u010E\u0112\u0114\u0116\u0118\u011A\u011C\u011E\u0120\u0122\u0124\u0128\u012A\u012C\u012E\u0130\u0134\u0136\u0139\u013B\u013D\u0143\u0145\u0147\u014C\u014E\u0150\u0154\u0156\u0158\u015A\u015C\u015E\u0160\u0162\u0164\u0168\u016A\u016C\u016E\u0170\u0172\u0174\u0176\u0179\u017B\u017D\u01A0\u01AF\u01CD\u01CF\u01D1\u01D3\u01D5\u01D7\u01D9\u01DB\u01DE\u01E0\u01E6\u01E8\u01EA\u01EC\u01F4\u01F8\u01FA\u0200\u0202\u0204\u0206\u0208\u020A\u020C\u020E\u0210\u0212\u0214\u0216\u0218\u021A\u021E\u0226\u0228\u022A\u022C\u022E\u0230\u0232\u00D8\u0141\u0110";
+    var PLAIN    = "AAAAAACEEEEIIIINOOOOOUUUUYYAAACCCCDEEEEEGGGGHIIIIIJKLLLNNNOOORRRSSSSTTUUUUUUWYZZZOUAIOUUUUUAAGKOOGNAAAEEIIOORRUUSTHAEOOOOYOLD";
     var converted = "";
     for (var i = 0; i < str.length; i++) {
         var c = str.charAt(i);
-        var index = accents.indexOf(c);
-        if (index !== -1) { 
-            converted += purer.charAt(index); 
-        } else { 
-            converted += c; 
+        var index = ACCENTED.indexOf(c);
+        if (index !== -1) {
+            converted += PLAIN.charAt(index);
+        } else if (c === "\u00C6") {
+            converted += "AE";
+        } else {
+            converted += c;
         }
     }
     return converted;
+}
+
+// Undoes UTF-8 text that was read as Mac Roman ("\u221A\u00B0" back to "\u00E1").
+// Text that was read correctly is returned unchanged.
+function fixMojibake(str) {
+    if (!str) return str;
+    var MAC_ROMAN_HIGH = "\u00C4\u00C5\u00C7\u00C9\u00D1\u00D6\u00DC\u00E1\u00E0\u00E2\u00E4\u00E3\u00E5\u00E7\u00E9\u00E8\u00EA\u00EB\u00ED\u00EC\u00EE\u00EF\u00F1\u00F3\u00F2\u00F4\u00F6\u00F5\u00FA\u00F9\u00FB\u00FC\u2020\u00B0\u00A2\u00A3\u00A7\u2022\u00B6\u00DF\u00AE\u00A9\u2122\u00B4\u00A8\u2260\u00C6\u00D8\u221E\u00B1\u2264\u2265\u00A5\u00B5\u2202\u2211\u220F\u03C0\u222B\u00AA\u00BA\u03A9\u00E6\u00F8\u00BF\u00A1\u00AC\u221A\u0192\u2248\u2206\u00AB\u00BB\u2026\u00A0\u00C0\u00C3\u00D5\u0152\u0153\u2013\u2014\u201C\u201D\u2018\u2019\u00F7\u25CA\u00FF\u0178\u2044\u20AC\u2039\u203A\uFB01\uFB02\u2021\u00B7\u201A\u201E\u2030\u00C2\u00CA\u00C1\u00CB\u00C8\u00CD\u00CE\u00CF\u00CC\u00D3\u00D4\uF8FF\u00D2\u00DA\u00DB\u00D9\u0131\u02C6\u02DC\u00AF\u02D8\u02D9\u02DA\u00B8\u02DD\u02DB\u02C7";
+    var s = str.toString();
+    if (!/[\u0080-\uFFFF]/.test(s)) return s;   // plain ASCII: nothing to fix
+    var encoded = "";
+    for (var i = 0; i < s.length; i++) {
+        var c = s.charAt(i);
+        var code = c.charCodeAt(0);
+        if (code < 128) {
+            encoded += (c === "%") ? "%25" : c;
+        } else {
+            var b = MAC_ROMAN_HIGH.indexOf(c);
+            if (b === -1) return s;                // not Mac Roman junk: leave it alone
+            var hex = (b + 128).toString(16).toUpperCase();
+            encoded += "%" + hex;
+        }
+    }
+    try {
+        return decodeURIComponent(encoded);
+    } catch (e) {
+        return s;                                  // wasn't UTF-8 after all: leave it alone
+    }
 }
 
 // Normalizes a name for lookup: trims, collapses spaces, uppercases, strips accents

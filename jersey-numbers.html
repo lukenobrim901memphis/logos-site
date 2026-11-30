@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jersey Numbers</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/png" href="images/navigation/favicon.png">
+<style>
+  .jn-wrap { max-width: 1140px; margin: 0 auto; padding: 0 20px 48px; font-family: var(--font-primary); }
+
+  /* League + view switches (same look as the fields page) */
+  .tabs { display: flex; justify-content: center; margin: 18px 0 0; }
+  .tabs[hidden] { display: none; }
+  .tab {
+    font-family: var(--font-primary); font-weight: bold; font-size: 1rem; cursor: pointer; padding: 8px 18px;
+    background: none; color: var(--bg-forest); border: 2px solid var(--bg-forest); border-left-width: 0;
+  }
+  .tab:first-child { border-radius: 8px 0 0 8px; border-left-width: 2px; }
+  .tab:last-child { border-radius: 0 8px 8px 0; }
+  .tab[aria-selected="true"] { background-color: var(--bg-forest); color: var(--bg-cream); }
+  .tabs.small .tab { font-size: 0.9rem; padding: 5px 14px; }
+
+  /* Filters */
+  .filters { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 10px 14px; margin: 18px 0 0; }
+  .filters[hidden], .cal[hidden] { display: none; }
+  .filters label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; font-weight: bold; }
+  .filters select, .filters input, .cal-bar select, .cal-bar input {
+    font-family: var(--font-primary); font-size: 0.95rem; padding: 6px 8px; border-radius: 6px;
+    border: 1px solid var(--accent-sage); background-color: var(--bg-cream-dark); color: var(--bg-forest);
+  }
+  .filters input[type="search"] { width: 190px; }
+  .filters select.num { width: 90px; }
+  .link-btn {
+    font-family: var(--font-primary); font-size: 0.9rem; background: none; border: 0; padding: 6px 4px; cursor: pointer;
+    color: var(--bg-forest-light); text-decoration: underline; text-underline-offset: 3px;
+  }
+
+  .section-title { text-align: center; margin: 30px 0 4px; color: var(--accent-sage); font-size: 1.6rem; }
+  .section-count { text-align: center; font-size: 0.9rem; opacity: 0.7; margin: 0 0 6px; }
+
+  /* Groups + cards */
+  .group { margin-top: 30px; scroll-margin-top: 140px; }
+  .group h3 { text-align: center; margin: 0 0 14px; font-size: 1.25rem; letter-spacing: 0.5px; }
+  .group h3 .sub { display: block; font-size: 0.9rem; font-weight: normal; opacity: 0.75; margin-top: 2px; letter-spacing: 0; }
+  .grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 22px 22px; }
+  .jersey {
+    width: 200px; margin: 0; padding: 0;
+    font-family: var(--font-primary); color: inherit; text-align: center;
+  }
+  .jersey img {
+    display: block; width: 100%; height: auto; border-radius: 4px;
+    background-color: var(--bg-cream-dark); transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .jersey b { display: block; margin-top: 8px; font-size: 0.98rem; line-height: 1.25; }
+  .jersey span { display: block; font-size: 0.82rem; opacity: 0.75; line-height: 1.3; margin-top: 2px; }
+  /* Shortcuts under each thumbnail: number, player, team and date */
+  .jersey a { color: inherit; text-decoration: none; }
+  .jersey a:hover, .jersey a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+  .more { display: block; margin: 30px auto 0; font-family: var(--font-primary); font-weight: bold; font-size: 0.95rem;
+    padding: 8px 18px; border-radius: 6px; cursor: pointer; background: none; color: var(--bg-forest); border: 1px solid var(--accent-sage); }
+  .more:hover { background-color: var(--bg-cream-dark); }
+  .empty { text-align: center; margin-top: 40px; opacity: 0.8; }
+
+  /* Calendar */
+  .cal { max-width: 560px; margin: 18px auto 0; }
+  .cal-bar { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .cal-arrow { font-size: 1.1rem; padding: 4px 12px; border-radius: 6px; cursor: pointer; background: none;
+    color: var(--bg-forest); border: 1px solid var(--accent-sage); font-family: var(--font-primary); }
+  .cal-arrow:disabled { opacity: 0.35; cursor: default; }
+  .cal-month { min-width: 170px; text-align: center; font-weight: bold; font-size: 1.15rem; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 12px; }
+  .cal-grid .dow { text-align: center; font-size: 0.78rem; font-weight: bold; opacity: 0.6; padding-bottom: 2px; }
+  .day {
+    aspect-ratio: 1 / 0.85; border-radius: 6px; border: 1px solid transparent; background: none; padding: 4px;
+    font-family: var(--font-primary); color: inherit; font-size: 0.95rem; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 1px; opacity: 0.35;
+  }
+  .day.has { opacity: 1; cursor: pointer; border-color: var(--accent-sage); background-color: var(--bg-cream-dark); font-weight: bold; }
+  .day.has:hover { border-color: var(--bg-forest); }
+  .day small { font-size: 0.7rem; font-weight: normal; opacity: 0.8; }
+  .day[aria-pressed="true"] { background-color: var(--bg-forest); color: var(--bg-cream); border-color: var(--bg-forest); }
+  .cal-step { display: flex; justify-content: center; gap: 16px; margin-top: 10px; }
+
+  @media (max-width: 600px) {
+    .jersey { width: calc(50% - 11px); }
+    .filters input[type="search"] { width: 150px; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .tab { color: var(--bg-cream); border-color: var(--accent-sage); }
+    .tab[aria-selected="true"] { background-color: var(--accent-sage); color: var(--bg-forest); }
+    .filters select, .filters input, .cal-bar select, .cal-bar input { background-color: var(--bg-forest-light); color: var(--bg-cream); }
+    .link-btn { color: var(--accent-sage); }
+    .more, .cal-arrow { color: var(--bg-cream); border-color: var(--bg-forest-light); }
+    .more:hover { background-color: rgba(255, 255, 255, 0.08); }
+    .jersey img { background-color: rgba(255, 255, 255, 0.05); }
+    .day.has { background-color: rgba(255, 255, 255, 0.06); border-color: var(--bg-forest-light); }
+    .day.has:hover { border-color: var(--accent-sage); }
+    .day[aria-pressed="true"] { background-color: var(--accent-sage); color: var(--bg-forest); border-color: var(--accent-sage); }
+  }
+</style>
+</head>
+<body>
+<header class="sticky-header">
+  <a class="back-btn" href="index.html">← Back</a>
+  <h1 id="title">Jersey Numbers</h1>
+</header>
+
+<main class="jn-wrap">
+  <div class="tabs small" id="league-tabs" role="tablist" aria-label="League" hidden></div>
+  <div class="tabs" role="tablist" aria-label="View">
+    <button class="tab" role="tab" data-view="recent" aria-selected="true">Latest</button>
+    <button class="tab" role="tab" data-view="browse" aria-selected="false">Browse</button>
+    <button class="tab" role="tab" data-view="calendar" aria-selected="false">Calendar</button>
+  </div>
+
+  <form class="filters" id="filters" hidden onsubmit="return false">
+    <label>Season<select id="f-season"></select></label>
+    <label>Team<select id="f-team"></select></label>
+    <label>Number<select id="f-number" class="num"></select></label>
+    <label>Player<input type="search" id="f-player" list="players" placeholder="Any player" autocomplete="off"></label>
+    <datalist id="players"></datalist>
+    <label>Group by<select id="f-group">
+      <option value="season">Season</option><option value="team">Team</option><option value="player">Player</option>
+      <option value="number">Number</option><option value="date">Date</option>
+    </select></label>
+    <button type="button" class="link-btn" id="f-clear">Clear</button>
+  </form>
+
+  <div class="cal" id="cal" hidden>
+    <div class="cal-bar">
+      <button class="cal-arrow" id="cal-prev" aria-label="Previous month">&#10094;</button>
+      <div class="cal-month" id="cal-month"></div>
+      <button class="cal-arrow" id="cal-next" aria-label="Next month">&#10095;</button>
+      <input type="date" id="cal-date" aria-label="Go to a date">
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="cal-step">
+      <button class="link-btn" id="day-prev">← Day before with jerseys</button>
+      <button class="link-btn" id="day-next">Next day with jerseys →</button>
+    </div>
+  </div>
+
+  <h2 class="section-title" id="section-title"></h2>
+  <p class="section-count" id="section-count"></p>
+  <div id="results"></div>
+</main>
+
+<script src="data/jersey-numbers-leagues.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const PAGE = 240;          // cards drawn at a time ("Show more" draws the next lot)
+
+  const leagues = window.JERSEY_LEAGUES || [];
+  if (!leagues.length) { $('results').innerHTML = '<p class="empty">No jerseys yet. Run  python3 tools/jersey_sync.py  to add them.</p>'; return; }
+
+  let L = null;              // the league on screen
+  let state = { view: 'recent' };
+  let drawMore = null;
+
+  // ---------- Data ----------
+  function loadLeague(id, then) {
+    const info = leagues.find(l => l.id === id) || leagues[0];
+    if (window.JERSEYS && window.JERSEYS[info.id]) return then(prepare(info.id));
+    const s = document.createElement('script');
+    s.src = info.file + '?v=' + Date.now().toString().slice(0, -5);   // fresh copy every ~2 minutes
+    s.onload = () => then(prepare(info.id));
+    s.onerror = () => { $('results').innerHTML = '<p class="empty">Couldn’t load the jerseys.</p>'; };
+    document.head.appendChild(s);
+  }
+
+  const cache = {};
+  function prepare(id) {
+    if (cache[id]) return cache[id];
+    const d = window.JERSEYS[id];
+    const season = Object.fromEntries(d.seasons.map(s => [s.key, s]));
+    const nameFor = (code, year) => { const t = d.teams[code]; return t.names.filter(n => year >= n[0]).pop()[1]; };
+    const items = d.items.map((r, i) => {
+      const s = season[r[0]] || { key: r[0], label: r[0], year: +r[1].slice(0, 4), order: 0 };
+      return { i, season: s, date: r[1], code: r[2], number: r[3], player: r[4], img: r[5],
+        w: r[6], h: r[7], added: r[8], approx: !!r[9],
+        sortDate: r[1] || isoDay(r[8]),
+        team: nameFor(r[2], s.year), franchise: d.teams[r[2]].franchise };
+    });
+    const byDate = new Map();
+    for (const it of items.filter(it => it.date)) { if (!byDate.has(it.date)) byDate.set(it.date, []); byDate.get(it.date).push(it); }
+    const dates = [...byDate.keys()].sort();
+    return cache[id] = { id, name: d.name, seasons: d.seasons, items, byDate, dates,
+      franchises: [...new Set(items.map(it => it.franchise))].sort(),
+      numbers: [...new Set(items.map(it => it.number))].sort(numSort),
+      players: [...new Set(items.map(it => it.player))].sort(lastNameSort) };
+  }
+
+  // ---------- Sorting / labels ----------
+  function numKey(n) { return n === '' ? 1000 : parseInt(n, 10) + (n.length > 1 && n[0] === '0' ? 0.5 : 0); }
+  function numSort(a, b) { return numKey(a) - numKey(b); }
+  const lastName = p => { const w = p.split(' '); return (w.length > 1 ? w.slice(1).join(' ') + ' ' : '') + w[0]; };
+  function lastNameSort(a, b) { return lastName(a).localeCompare(lastName(b)); }
+  const day = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const longDate = s => { const d = day(s); return `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; };
+  const shortDate = s => { const d = day(s); return `${MONTHS[d.getMonth()].slice(0, 3)} ${d.getDate()}, ${d.getFullYear()}`; };
+  const isoDay = t => { const d = new Date(t * 1000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  // Offseason names have no date: those use the day the file was made ("Posted ..."), or none at all
+  const dateShort = it => it.date ? (it.approx ? 'Posted ' : '') + shortDate(it.date) : esc(it.season.label);
+  const num = n => n === '' ? 'No number' : `#${n}`;
+  const plural = (n, w) => `${n.toLocaleString()} ${w}${n === 1 ? '' : 's'}`;
+  const shortTeam = t => t.replace(/^(Los Angeles|New York|San Francisco|San Diego|St\. Louis|Kansas City|Tampa Bay|Chicago|[A-Z][a-z]+) /, '');
+
+  // Shortcut links (same addresses the filters use, so the back button works)
+  const link = (view, params) => {
+    const p = new URLSearchParams();
+    if (leagues.length > 1) p.set('league', L.id);
+    for (const [k, v] of Object.entries(params)) if (v !== undefined) p.set(k, k === 'number' && v === '' ? 'none' : v);
+    return `#${view}?${p}`;
+  };
+  const a = (href, text, title) => `<a href="${esc(href)}" title="${esc(title)}">${text}</a>`;
+  const numLink = it => a(link('browse', { team: it.franchise, number: it.number }), esc(num(it.number)), `Every ${shortTeam(it.team)} ${num(it.number)}`);
+  const playerLink = it => a(link('browse', { player: it.player, group: 'season' }), esc(it.player), `Every jersey for ${it.player}`);
+  const teamLink = it => a(link('browse', { team: it.franchise, season: it.season.key, group: 'date' }), esc(it.team), `${shortTeam(it.team)} · ${it.season.label}`);
+  const seasonLink = it => a(link('browse', { season: it.season.key, group: 'team' }), esc(it.season.label), `Every jersey in the ${it.season.label}`);
+  const dateLink = it => it.date
+    ? (it.approx ? 'Posted ' : '') + a(link('calendar', { date: it.date }), shortDate(it.date), `Every jersey on ${longDate(it.date)}`)
+    : seasonLink(it);
+
+  const card = (it, sub) => {
+    return `<div class="jersey">
+      <img src="${esc(it.img)}" width="${it.w}" height="${it.h}" alt="${esc(it.team)} ${esc(num(it.number))} ${esc(it.player)}, ${dateShort(it)}" loading="lazy" decoding="async">
+      <b>${numLink(it)} ${playerLink(it)}</b><span>${sub(it)}</span></div>`;
+  };
+  const subFull = it => `${teamLink(it)} · ${dateLink(it)}`;
+
+  // Draws groups a page of cards at a time (a big group is split across pages)
+  function drawGroups(groups, sub = subFull) {
+    $('results').innerHTML = '';
+    let gi = 0, ii = 0, grid = null;
+    const left = () => groups.slice(gi).reduce((a, g) => a + g.items.length, 0) - ii;
+    drawMore = () => {
+      $('results').querySelector('.more')?.remove();
+      let n = 0;
+      while (gi < groups.length && n < PAGE) {
+        const g = groups[gi];
+        if (ii === 0) {
+          $('results').insertAdjacentHTML('beforeend', `<section class="group" id="${esc(g.id)}"><h3>${g.title}${g.sub ? `<span class="sub">${g.sub}</span>` : ''}</h3><div class="grid"></div></section>`);
+          grid = $('results').lastElementChild.querySelector('.grid');
+        }
+        const take = g.items.slice(ii, ii + PAGE - n);
+        grid.insertAdjacentHTML('beforeend', take.map(it => card(it, g.cardSub || sub)).join(''));
+        n += take.length; ii += take.length;
+        if (ii >= g.items.length) { gi++; ii = 0; }
+      }
+      if (gi < groups.length) $('results').insertAdjacentHTML('beforeend', `<button class="more">Show more (${plural(left(), 'more jersey')})</button>`);
+    };
+    if (!groups.length) $('results').innerHTML = '<p class="empty">No jerseys match.</p>';
+    else drawMore();
+  }
+
+  // ---------- Views ----------
+  function showLatest() {
+    const recent = [...L.dates].reverse();
+    const groups = recent.map(d => ({
+      id: 'd' + d, title: longDate(d), sub: plural(L.byDate.get(d).length, 'jersey'),
+      items: [...L.byDate.get(d)].sort((a, b) => b.added - a.added || a.team.localeCompare(b.team)),
+      cardSub: it => teamLink(it) + (it.season.phase === 'off' ? ' · ' + seasonLink(it) : '') }));
+    $('section-title').textContent = 'Latest Updates';
+    $('section-count').textContent = recent.length ? `Last updated ${longDate(recent[0])}` : '';
+    drawGroups(groups);
+  }
+
+  function fillFilters() {
+    const f = state;
+    $('f-season').innerHTML = `<option value="">All seasons</option>` +
+      [...L.seasons].reverse().map(s => `<option value="${esc(s.key)}"${s.key === f.season ? ' selected' : ''}>${esc(s.label)}</option>`).join('');
+    $('f-team').innerHTML = `<option value="">All teams</option>` +
+      L.franchises.map(t => `<option${t === f.team ? ' selected' : ''}>${esc(t)}</option>`).join('');
+    $('f-number').innerHTML = `<option value="">Any</option>` +
+      L.numbers.map(n => `<option value="${n === '' ? 'none' : esc(n)}"${n === f.number ? ' selected' : ''}>${n === '' ? 'None' : esc(n)}</option>`).join('');
+    $('players').innerHTML = L.players.map(p => `<option value="${esc(p)}">`).join('');
+    $('f-player').value = f.player || '';
+    $('f-group').value = f.group || 'season';
+  }
+
+  function showBrowse() {
+    const f = state, q = (f.player || '').trim().toLowerCase();
+    const exact = L.players.some(p => p.toLowerCase() === q);
+    const list = L.items.filter(it =>
+      (!f.season || it.season.key === f.season) && (!f.team || it.franchise === f.team) &&
+      (f.number === undefined || it.number === f.number) &&
+      (!q || (exact ? it.player.toLowerCase() === q : it.player.toLowerCase().includes(q))));
+    const by = f.group || 'season';
+    const keyOf = { season: it => it.season.key, team: it => it.franchise, player: it => it.player,
+                    number: it => it.number, date: it => it.date || '' }[by];
+    const map = new Map();
+    for (const it of list) { const k = keyOf(it); if (!map.has(k)) map.set(k, []); map.get(k).push(it); }
+    const order = {
+      season: (a, b) => map.get(b)[0].season.order - map.get(a)[0].season.order,
+      team: (a, b) => a.localeCompare(b), player: lastNameSort, number: numSort, date: (a, b) => (!a) - (!b) || b.localeCompare(a) }[by];
+    const groups = [...map.keys()].sort(order).map(k => {
+      const items = map.get(k).sort((a, b) => a.sortDate.localeCompare(b.sortDate) || a.added - b.added);
+      const g = { id: by + '-' + slug(k || 'none'), items };
+      if (by === 'season') { g.title = esc(items[0].season.label); g.sub = plural(items.length, 'jersey'); }
+      if (by === 'team') {
+        g.title = esc(k);
+        const old = [...new Set(items.map(it => it.team))].filter(t => t !== k);
+        g.sub = plural(items.length, 'jersey') + (old.length ? ` · also as the ${old.map(esc).join(', ')}` : '');
+        g.cardSub = it => `${it.team !== k ? teamLink(it) + ' · ' : ''}${dateLink(it)}`;
+      }
+      if (by === 'player') {
+        g.title = esc(k);
+        // e.g. "Rangers #2 → Rangers #40"
+        const path = [];
+        for (const it of items) { const s = `${shortTeam(it.team)} ${num(it.number)}`; if (path[path.length - 1] !== s) path.push(s); }
+        g.sub = esc(path.join(' → '));
+        g.cardSub = it => `${teamLink(it)} · ${dateLink(it)}`;
+      }
+      if (by === 'number') {
+        g.title = num(k);
+        g.sub = `${plural(items.length, 'jersey')} · ${plural(new Set(items.map(it => it.player)).size, 'player')}`;
+      }
+      if (by === 'date') { g.title = k ? longDate(k) : 'No date'; g.sub = plural(items.length, 'jersey'); g.cardSub = it => teamLink(it); }
+      return g;
+    });
+    const bits = [f.season && L.seasons.find(s => s.key === f.season)?.label, f.team,
+      f.number !== undefined && num(f.number), q && (exact ? f.player : `“${f.player}”`)].filter(Boolean);
+    $('section-title').textContent = bits.length ? bits.join(' · ') : `All ${L.name} Jerseys`;
+    $('section-count').textContent = `${plural(list.length, 'jersey')} · ${plural(new Set(list.map(it => it.player)).size, 'player')}`;
+    drawGroups(groups);
+  }
+
+  // Calendar
+  function showCalendar() {
+    if (!state.date) state.date = L.dates[L.dates.length - 1];
+    if (!state.month) state.month = state.date.slice(0, 7);
+    const [y, m] = state.month.split('-').map(Number);
+    const first = new Date(y, m - 1, 1), daysIn = new Date(y, m, 0).getDate();
+    $('cal-month').textContent = `${MONTHS[m - 1]} ${y}`;
+    const firstMonth = L.dates[0].slice(0, 7), lastMonth = L.dates[L.dates.length - 1].slice(0, 7);
+    $('cal-prev').disabled = state.month <= firstMonth;
+    $('cal-next').disabled = state.month >= lastMonth;
+    $('cal-date').min = L.dates[0]; $('cal-date').max = L.dates[L.dates.length - 1];
+    let html = DOW.map(d => `<div class="dow">${d}</div>`).join('') + '<div></div>'.repeat(first.getDay());
+    for (let d = 1; d <= daysIn; d++) {
+      const key = `${state.month}-${String(d).padStart(2, '0')}`, n = (L.byDate.get(key) || []).length;
+      html += n ? `<button class="day has" data-date="${key}" aria-pressed="${key === state.date}" aria-label="${longDate(key)}: ${plural(n, 'jersey')}">${d}<small>${n}</small></button>`
+                : `<div class="day">${d}</div>`;
+    }
+    $('cal-grid').innerHTML = html;
+    const list = L.byDate.get(state.date) || [];
+    $('cal-date').value = state.date;
+    $('section-title').textContent = longDate(state.date);
+    $('section-count').textContent = list.length ? plural(list.length, 'jersey') : 'No jerseys on this day';
+    const before = L.dates.filter(d => d < state.date).pop(), after = L.dates.find(d => d > state.date);
+    $('day-prev').hidden = !before; $('day-next').hidden = !after;
+    $('day-prev').dataset.date = before || ''; $('day-next').dataset.date = after || '';
+    const teams = new Map();
+    for (const it of list) { if (!teams.has(it.team)) teams.set(it.team, []); teams.get(it.team).push(it); }
+    drawGroups([...teams.keys()].sort().map(t => ({ id: 'team-' + slug(t), title: esc(t), items: teams.get(t), cardSub: it => teamLink(it) + ' · ' + seasonLink(it) })));
+    if (!list.length) $('results').innerHTML = '<p class="empty">No jerseys on this day — pick a highlighted day.</p>';
+  }
+
+  // ---------- Switching + links ----------
+  function render() {
+    const v = state.view;
+    document.querySelectorAll('.tab[data-view]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+    $('filters').hidden = v !== 'browse';
+    $('cal').hidden = v !== 'calendar';
+    document.title = $('title').textContent = `${L.name} Jersey Numbers`;
+    $('league-tabs').hidden = leagues.length < 2;
+    $('league-tabs').innerHTML = leagues.map(l => `<button class="tab" role="tab" data-league="${l.id}" aria-selected="${l.id === L.id}">${esc(l.name)}</button>`).join('');
+    if (v === 'browse') { fillFilters(); showBrowse(); }
+    else if (v === 'calendar') showCalendar();
+    else showLatest();
+    const p = new URLSearchParams();
+    if (leagues.length > 1) p.set('league', L.id);
+    for (const k of ['season', 'team', 'number', 'player', 'group']) if (v === 'browse' && state[k] != null && state[k] !== '' && !(k === 'group' && state[k] === 'season')) p.set(k, state[k]);
+    if (v === 'browse' && state.number === '') p.set('number', 'none');
+    if (v === 'calendar') p.set('date', state.date);
+    history.replaceState(null, '', `#${v}${p.toString() ? '?' + p : ''}`);
+  }
+  function go(next) { state = { ...next }; render(); window.scrollTo(0, 0); }
+
+  function fromHash() {
+    const [v, qs] = location.hash.slice(1).split('?');
+    const p = new URLSearchParams(qs || '');
+    const view = ['recent', 'browse', 'calendar'].includes(v) ? v : 'recent';
+    const s = { view };
+    for (const k of ['season', 'team', 'player', 'group']) if (p.get(k)) s[k] = p.get(k);
+    if (p.has('number')) s.number = p.get('number') === 'none' ? '' : p.get('number');
+    if (p.get('date')) { s.date = p.get('date'); s.month = s.date.slice(0, 7); }
+    loadLeague(p.get('league') || (L && L.id) || leagues[0].id, data => {
+      L = data;
+      if (s.date && !/^\d{4}-\d{2}-\d{2}$/.test(s.date)) delete s.date;
+      state = s; render();
+    });
+  }
+
+  // Filters
+  const setFilter = () => {
+    const n = $('f-number').value;
+    state = { view: 'browse', season: $('f-season').value, team: $('f-team').value,
+      number: n === '' ? undefined : n === 'none' ? '' : n,
+      player: $('f-player').value, group: $('f-group').value };
+    render();
+  };
+  ['f-season', 'f-team', 'f-number', 'f-group'].forEach(id => $(id).onchange = setFilter);
+  let typing; $('f-player').oninput = () => { clearTimeout(typing); typing = setTimeout(setFilter, 250); };
+  $('f-clear').onclick = () => go({ view: 'browse' });
+
+  document.querySelector('.tabs:not(#league-tabs)').onclick = e => {
+    const b = e.target.closest('.tab'); if (!b) return;
+    go(b.dataset.view === 'browse' ? { view: 'browse', group: 'season' } : { view: b.dataset.view, date: state.date, month: state.month });
+  };
+  $('league-tabs').onclick = e => {
+    const b = e.target.closest('.tab'); if (!b || b.dataset.league === L.id) return;
+    loadLeague(b.dataset.league, data => { L = data; go({ view: state.view === 'browse' ? 'browse' : state.view }); });
+  };
+
+  // Calendar controls
+  const shiftMonth = by => { const [y, m] = state.month.split('-').map(Number); const d = new Date(y, m - 1 + by, 1);
+    state.month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    // land on the first day with jerseys in that month, if there is one
+    const inMonth = L.dates.filter(x => x.startsWith(state.month)); if (inMonth.length) state.date = by > 0 ? inMonth[0] : inMonth[inMonth.length - 1];
+    render(); };
+  $('cal-prev').onclick = () => shiftMonth(-1);
+  $('cal-next').onclick = () => shiftMonth(1);
+  $('cal-grid').onclick = e => { const b = e.target.closest('.day.has'); if (b) { state.date = b.dataset.date; render(); } };
+  $('cal-date').onchange = e => { if (!e.target.value) return; state.date = e.target.value; state.month = state.date.slice(0, 7); render(); };
+  const stepDay = e => { const d = e.target.dataset.date; if (d) { state.date = d; state.month = d.slice(0, 7); render(); } };
+  $('day-prev').onclick = stepDay; $('day-next').onclick = stepDay;
+
+  $('results').onclick = e => { if (e.target.closest('.more')) drawMore(); };
+
+  // Links: #recent, #browse?team=Texas+Rangers&number=40, #calendar?date=2024-09-04 (add &league=aaa for Triple-A)
+  window.addEventListener('hashchange', () => { fromHash(); window.scrollTo(0, 0); });
+  fromHash();
+})();
+</script>
+</body>
+</html>

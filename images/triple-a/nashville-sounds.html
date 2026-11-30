@@ -46,6 +46,12 @@
     
     <script>
         const path = "../../images/triple-a-teams/nashville-sounds/";
+// THROWBACK_NEEDS_YEAR: only throwbacks with a design year go to the Throwback section
+function throwbackHasYear(fileName) {
+    const base = fileName.replace(/\.png$/i, '');
+    const end = base.match(/\s(\d{4}(?:-(?:\d{4}|present))?(?:,\s*\d{4}(?:-(?:\d{4}|present))?)*)\s*$/i);
+    return /\b\d{4}s?\b/.test(end ? base.slice(0, end.index) : base);
+}
 // THROWBACK_GROUPS v2: grouped by the year of the design, then by the year worn
 const throwbackFiles = [];
 function queueThrowback(fileName) { throwbackFiles.push(fileName); }
@@ -101,18 +107,39 @@ function labelFrom(name) {
 "Affiliate hat logo 2024-present.png",
 "Affiliate jersey logo 2024-present.png",
 "Affiliate sleeve patch 2024-present.png",
+"Alt black guitar hat logo 2015-2018.png",
+"Alt black hat logo 2005-2014.png",
+"Alt black jersey logo 2015-2018.png",
+"Alt black MC hat logo 2015-2018.png",
 "Alt hat logo 2019-present.png",
+"Alt red hat logo 2015-2018.png",
+"Alt red jersey logo 2005-2014.png",
+"Alt white jersey logo 2013-2014.png",
+"Alternate guitar logo 2015-2018.png",
 "Alternate logo 2019-present.png",
+"Alternate MC logo 2015-2018.png",
+"Alternate music note logo 1997-2014.png",
 "Alternate NASH logo 2019-present.png",
+"Alternate S logo 2015-2018.png",
+"Black hat logo 1999-2014.png",
 "Blue hat logo 2019-present.png",
+"Home black hat logo 2015-2018.png",
+"Home white jersey logo 2005-2014.png",
+"Home white jersey logo 2015-2018.png",
 "Home white jersey logo 2019-present.png",
 "Nashville Elite Giants theme night jersey logo 2024-present.png",
+"Nashville Honky Tonks theme night hat logo 2017-2021.png",
+"Nashville Honky Tonks theme night jersey logo 2017-2021.png",
 "Nashville Hot Chickens theme night hat logo 2023-2025.png",
 "Nashville Hot Chickens theme night jersey logo 2023-2025.png",
 "Navy jersey logo 2019-present.png",
 "Primary logo 1993-1997.png",
+"Primary logo 2015-2018.png",
 "Primary logo 2019-present.png",
+"Red hat logo 1999-2014.png",
 "Red jersey logo 2019-present.png",
+"Road black hat logo 2015-2018.png",
+"Road gray jersey logo 2015-2018.png",
 "Road gray jersey logo 2019-present.png",
 "Throwback hat logo 2019-present.png",
 "Throwback jersey logo 2019-present.png",
@@ -228,7 +255,7 @@ allFiles.forEach(fileName => {
     } else {
         // Use the STANDARD card here so the years appear underneath the name
         let targetGrid;
-        if ((lowerName.includes("throwback") && !lowerName.includes("throwback weekend"))) { queueThrowback(fileName); return; }
+        if ((lowerName.includes("throwback") && throwbackHasYear(fileName) && !lowerName.includes("throwback weekend"))) { queueThrowback(fileName); return; }
         if (lowerName.includes("primary logo")) targetGrid = 'primary-logos';
         else if (lowerName.includes("alternate")) targetGrid = 'alternate-logos';
         else if (lowerName.includes("batting practice")) targetGrid = 'batting-practice';

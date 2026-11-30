@@ -46,6 +46,12 @@
     
     <script>
         const path = "../../images/triple-a-teams/new-orleans-baby-cakes/";
+// THROWBACK_NEEDS_YEAR: only throwbacks with a design year go to the Throwback section
+function throwbackHasYear(fileName) {
+    const base = fileName.replace(/\.png$/i, '');
+    const end = base.match(/\s(\d{4}(?:-(?:\d{4}|present))?(?:,\s*\d{4}(?:-(?:\d{4}|present))?)*)\s*$/i);
+    return /\b\d{4}s?\b/.test(end ? base.slice(0, end.index) : base);
+}
 // THROWBACK_GROUPS v2: grouped by the year of the design, then by the year worn
 const throwbackFiles = [];
 function queueThrowback(fileName) { throwbackFiles.push(fileName); }
@@ -109,13 +115,13 @@ function labelFrom(name) {
 "Alternate baby head logo 2017-2019.png",
 "Alternate laughing baby logo 2017-2019.png",
 "Alternate NO logo 2017-2019.png",
+"Alternate shield logo 2019.png",
 "Alternate swinging baby logo 2017-2019.png",
 "Home hat logo 2017-2019.png",
 "Home white jersey logo 2017-2019.png",
 "Navy jersey logo 2017-2019.png",
 "Road gray jersey logo 2019.png",
 "Road navy hat logo 2017-2019.png",
-"Shield alternate logo 2019.png",
 ];
 
 allFiles.sort((a, b) => {
@@ -223,7 +229,7 @@ allFiles.forEach(fileName => {
     } else {
         // Use the STANDARD card here so the years appear underneath the name
         let targetGrid;
-        if ((lowerName.includes("throwback") && !lowerName.includes("throwback weekend"))) { queueThrowback(fileName); return; }
+        if ((lowerName.includes("throwback") && throwbackHasYear(fileName) && !lowerName.includes("throwback weekend"))) { queueThrowback(fileName); return; }
         if (lowerName.includes("primary logo")) targetGrid = 'primary-logos';
         else if (lowerName.includes("alternate")) targetGrid = 'alternate-logos';
         else if (lowerName.includes("batting practice")) targetGrid = 'batting-practice';

@@ -46,6 +46,12 @@
     
     <script>
         const path = "../../images/triple-a-teams/indianapolis-indians/";
+// THROWBACK_NEEDS_YEAR: only throwbacks with a design year go to the Throwback section
+function throwbackHasYear(fileName) {
+    const base = fileName.replace(/\.png$/i, '');
+    const end = base.match(/\s(\d{4}(?:-(?:\d{4}|present))?(?:,\s*\d{4}(?:-(?:\d{4}|present))?)*)\s*$/i);
+    return /\b\d{4}s?\b/.test(end ? base.slice(0, end.index) : base);
+}
 // THROWBACK_GROUPS v2: grouped by the year of the design, then by the year worn
 const throwbackFiles = [];
 function queueThrowback(fileName) { throwbackFiles.push(fileName); }
@@ -119,16 +125,16 @@ function labelFrom(name) {
 "Native American jersey logo 2026-present.png",
 "Primary logo 1993-2025.png",
 "Primary logo 2026-present.png",
+"Prospects Weekend theme night hat logo 2025.png",
+"Prospects Weekend theme night jersey logo 2025.png",
 "Prospects Weekend theme night jersey logo 2026.png",
+"Prospects Weekend theme night pattern back 2025.png",
+"Prospects Weekend theme night pattern front 2025.png",
 "Red jersey logo 1998-2025.png",
 "Red sleeve pattern 2026-present.png",
 "Road black hat logo 1998-2025.png",
 "Road gray jersey logo 1998-2025.png",
 "Road gray jersey logo 2026-present.png",
-"Young Bucs hat logo 2025.png",
-"Young Bucs jersey logo 2025.png",
-"Young Bucs pattern back 2025.png",
-"Young Bucs pattern front 2025.png",
 ];
 
 allFiles.sort((a, b) => {
@@ -236,7 +242,7 @@ allFiles.forEach(fileName => {
     } else {
         // Use the STANDARD card here so the years appear underneath the name
         let targetGrid;
-        if ((lowerName.includes("throwback") && !lowerName.includes("throwback weekend"))) { queueThrowback(fileName); return; }
+        if ((lowerName.includes("throwback") && throwbackHasYear(fileName) && !lowerName.includes("throwback weekend"))) { queueThrowback(fileName); return; }
         if (lowerName.includes("primary logo")) targetGrid = 'primary-logos';
         else if (lowerName.includes("alternate")) targetGrid = 'alternate-logos';
         else if (lowerName.includes("batting practice")) targetGrid = 'batting-practice';

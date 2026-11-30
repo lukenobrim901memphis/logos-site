@@ -40,7 +40,8 @@ OTHER_HEADING = "Other throwbacks"
 
 PATH_LINE = re.compile(r"""(const\s+path\s*=\s*["'][./]*images/([^/"']+)/[^"']*["'];?[ \t]*\n)""")
 MLB_RULE = "document.getElementById('throwback').innerHTML += cardHtml;"
-MILB_RULE = re.compile(r"""if \(lowerName\.includes\("throwback"\)\) targetGrid = 'throwback';[ \t]*\n([ \t]*)else if""")
+# Triple-A rule, with or without the "throwback weekend" exclusion
+MILB_RULE = re.compile(r"""if \(([^\n]*?lowerName\.includes\("throwback"\)[^\n]*?)\) targetGrid = 'throwback';[ \t]*\n([ \t]*)else if""")
 
 HELPERS = r"""// THROWBACK_GROUPS v2: grouped by the year of the design, then by the year worn
 const throwbackFiles = [];
@@ -85,6 +86,18 @@ document.addEventListener('DOMContentLoaded', () => {
 """.replace("OTHER_HEADING", OTHER_HEADING)
 OLD_HELPERS = re.compile(r"// THROWBACK_GROUPS.*?\n\}\);\n", re.DOTALL)
 
+# Throwbacks with no design year ("Throwback hat logo 2011-2023") are regular uniforms:
+# they go to Hat Logos / Jersey Logos / Patches like any other logo
+YEAR_RULE = r"""// THROWBACK_NEEDS_YEAR: only throwbacks with a design year go to the Throwback section
+function throwbackHasYear(fileName) {
+    const base = fileName.replace(/\.png$/i, '');
+    const end = base.match(/\s(\d{4}(?:-(?:\d{4}|present))?(?:,\s*\d{4}(?:-(?:\d{4}|present))?)*)\s*$/i);
+    return /\b\d{4}s?\b/.test(end ? base.slice(0, end.index) : base);
+}
+"""
+# the Throwback rule itself — not a "!lowerName.includes("throwback")" that keeps throwbacks OUT of another section
+THROWBACK_TEST = re.compile(r'(?<!!)lowerName\.includes\("throwback"\)(?! && throwbackHasYear)')
+
 # Theme-night styles copied into mlb-style.css if it doesn't have them
 STYLE_SOURCE = os.path.join(SITE_DIR, "triple-a-style.css")
 STYLE_TARGETS = [os.path.join(SITE_DIR, "mlb-style.css")]
@@ -92,8 +105,22 @@ STYLE_RULE = re.compile(r"[^{}]*\.(?:identity-header|year-row-label)\b[^{}]*\{[^
 
 
 def group(text):
+    text, status = group_sections(text)
+    if text is None:
+        return None, status
+    if "THROWBACK_NEEDS_YEAR" not in text:
+        text = THROWBACK_TEST.sub('lowerName.includes("throwback") && throwbackHasYear(fileName)', text)
+        m = PATH_LINE.search(text)
+        text = text[:m.end()] + YEAR_RULE + text[m.end():]
+        status = (status + "; " if status != "already grouped" else "") + "throwbacks without a design year moved to the regular sections"
+    elif status == "already grouped":
+        return None, status
+    return text, status
+
+
+def group_sections(text):
     if "THROWBACK_GROUPS v2" in text:
-        return None, "already grouped"
+        return text, "already grouped"
     if "THROWBACK_GROUPS" in text:      # grouped by an earlier version: swap in the new layout
         return OLD_HELPERS.sub(lambda m: HELPERS, text, count=1), "updated to the theme-night layout"
     if 'id="throwback"' not in text:
@@ -101,8 +128,8 @@ def group(text):
     if MLB_RULE in text:
         text = text.replace(MLB_RULE, "queueThrowback(fileName);", 1)
     elif MILB_RULE.search(text):
-        text = MILB_RULE.sub(lambda m: 'if (lowerName.includes("throwback")) { queueThrowback(fileName); return; }\n'
-                                       + m.group(1) + "if", text, count=1)
+        text = MILB_RULE.sub(lambda m: f'if ({m.group(1)}) {{ queueThrowback(fileName); return; }}\n'
+                                       + m.group(2) + "if", text, count=1)
     else:
         return None, "couldn't find the Throwback rule"
     m = PATH_LINE.search(text)

@@ -46,6 +46,12 @@
     
     <script>
         const path = "../../images/triple-a-teams/reno-aces/";
+// THROWBACK_NEEDS_YEAR: only throwbacks with a design year go to the Throwback section
+function throwbackHasYear(fileName) {
+    const base = fileName.replace(/\.png$/i, '');
+    const end = base.match(/\s(\d{4}(?:-(?:\d{4}|present))?(?:,\s*\d{4}(?:-(?:\d{4}|present))?)*)\s*$/i);
+    return /\b\d{4}s?\b/.test(end ? base.slice(0, end.index) : base);
+}
 // THROWBACK_GROUPS v2: grouped by the year of the design, then by the year worn
 const throwbackFiles = [];
 function queueThrowback(fileName) { throwbackFiles.push(fileName); }
@@ -99,10 +105,10 @@ function labelFrom(name) {
 }
         const allFiles = [
 "Cream jersey logo 2025-present.png",
-"Donate Life jersey logo 2026.png",
-"Micheladas de Reno hat logo 2023-2025.png",
-"Micheladas de Reno jersey logo 2023-2025.png",
-"Micheladas de Reno jersey logo 2026.png",
+"Donate Life theme night jersey logo 2026.png",
+"Micheladas de Reno copa hat logo 2023-2025.png",
+"Micheladas de Reno copa jersey logo 2023-2025.png",
+"Micheladas de Reno copa jersey logo 2026.png",
 "Navy A hat logo 2009-present.png",
 "Navy jersey logo 2025-present.png",
 "Navy R hat logo 2022-present.png",
@@ -219,7 +225,7 @@ allFiles.forEach(fileName => {
     } else {
         // Use the STANDARD card here so the years appear underneath the name
         let targetGrid;
-        if ((lowerName.includes("throwback") && !lowerName.includes("throwback weekend"))) { queueThrowback(fileName); return; }
+        if ((lowerName.includes("throwback") && throwbackHasYear(fileName) && !lowerName.includes("throwback weekend"))) { queueThrowback(fileName); return; }
         if (lowerName.includes("primary logo")) targetGrid = 'primary-logos';
         else if (lowerName.includes("alternate")) targetGrid = 'alternate-logos';
         else if (lowerName.includes("batting practice")) targetGrid = 'batting-practice';

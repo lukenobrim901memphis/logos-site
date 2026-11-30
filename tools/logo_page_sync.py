@@ -416,6 +416,21 @@ def icloud_import(dry_run):
     settings = f"scale{SCALE}|max{MAX_SIDE}|{USE_PNGQUANT and bool(find_tool('pngquant'))}"
 
     to_copy, upgraded = [], False
+    reasons = {}
+    # Renaming a logo in iCloud (a new year, a fixed typo, a different folder) keeps its
+    # date and size. Those are matched to the site copy made before the rename, which is
+    # reused instead of downloading the logo from iCloud again.
+    # Only counts when the old iCloud file is gone (it really was renamed) and no other
+    # logo has the same date and size, so the wrong picture can never be reused.
+    by_file, clash = {}, set()
+    for old_dest, rec in manifest.items():
+        if len(rec) == 6 and isinstance(rec[4], int) and os.path.exists(old_dest) and not os.path.exists(rec[0]):
+            k = (rec[1], rec[2], rec[3])
+            if k in by_file:
+                clash.add(k)
+            by_file[k] = old_dest
+    for k in clash:
+        del by_file[k]
     for key, (dest, src) in desired.items():
         if key in unsettled:
             continue
@@ -429,14 +444,33 @@ def icloud_import(dry_run):
             upgraded = True
         # Redo it if the iCloud logo or the settings changed, the copy is missing,
         # or something else has since replaced the copy (e.g. an older file put back)
+        # Only a different SIZE counts as replaced. Git (autopush, pulls, stashes) rewrites
+        # files with a new date but the same contents - that must not make every logo get
+        # downloaded from iCloud and redone again.
         replaced = False
         if os.path.exists(dest) and len(recorded) == 6:
             dst = os.stat(dest)
-            replaced = [dst.st_size, int(dst.st_mtime)] != recorded[4:6]
+            replaced = dst.st_size != recorded[4]
+            if not replaced and int(dst.st_mtime) != recorded[5] and recorded[:4] == sig:
+                recorded[5] = int(dst.st_mtime)       # same file, new date: just remember the new date
+                upgraded = True
         if recorded[:4] == sig and recorded[-2:] == ["failed", "image"]:
             continue   # the image itself couldn't be read, and the file hasn't changed since — don't retry every run
+        if (len(recorded) == 6 and recorded[1:4] == sig[1:4] and recorded[0] != sig[0]
+                and os.path.exists(dest) and not replaced):
+            recorded[0] = sig[0]          # only the iCloud folder/name changed, same picture: nothing to redo
+            upgraded = True
+            continue
         if recorded[:4] != sig or not os.path.exists(dest) or replaced:
             to_copy.append((dest, src, sig))
+            old = by_file.get((sig[1], sig[2], sig[3]))
+            why = ("renamed (no download)" if old and old != dest else
+                   "new logo" if not recorded else
+                   "settings changed" if recorded[3:4] != sig[3:4] else
+                   "changed in iCloud" if recorded[:3] != sig[:3] else
+                   "site copy missing" if not os.path.exists(dest) else
+                   "site copy was replaced")
+            reasons[why] = reasons.get(why, 0) + 1
 
     # Folders that have at least one iCloud logo are kept as exact copies;
     # folders with none are left alone (team not done yet).
@@ -451,10 +485,26 @@ def icloud_import(dry_run):
                     to_remove.append(path)
 
     prefix = "(dry run) " if dry_run else ""
+    if to_copy:
+        log(f"{prefix}{len(to_copy)} logo(s) to update: " +
+            ", ".join(f"{n} {why}" for why, n in sorted(reasons.items(), key=lambda x: -x[1])))
     if to_copy or to_remove:
         backup_site_images_once(dry_run)
     changed, failed_any = set(), False
+    reused = 0
     for i, (dest, src, sig) in enumerate(sorted(to_copy), 1):
+        old = by_file.get((sig[1], sig[2], sig[3]))
+        if old and old != dest and os.path.exists(old) and os.path.getsize(old) == manifest[old][4]:
+            # Renamed in iCloud: reuse the site copy already made - nothing to download
+            if not dry_run:
+                os.makedirs(os.path.dirname(dest), exist_ok=True)
+                shutil.copy2(old, dest)
+                dst = os.stat(dest)
+                manifest[dest] = sig + [dst.st_size, int(dst.st_mtime)]
+            changed.add(os.path.dirname(dest))
+            reused += 1
+            log(f"{prefix}Renamed: {os.path.relpath(old, SITE_DIR)} -> {os.path.relpath(dest, SITE_DIR)} (no download needed)")
+            continue
         if not dry_run:
             try:
                 compress_copy(src, dest)

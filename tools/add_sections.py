@@ -29,7 +29,7 @@ TOOL_DIR = os.path.dirname(os.path.abspath(__file__))
 BACKUP_DIR = os.path.join(TOOL_DIR, "backups")
 
 # One line per section:
-#   (league folder in images/, heading on the page, word in the file name,
+#   (league folder in images/, heading on the page, word in the file name (or a list of them),
 #    put it before the first of these headings that the page has,
 #    optional: words that keep a file OUT of the section)
 # The section's id is made from the heading ("Classic Edition" -> classic-edition).
@@ -38,13 +38,28 @@ SECTIONS = [
     ("triple-a-teams", "Throwback",       "throwback", ["Theme Night Logos", "Copa de la Diversión Logos", "Batting Practice", "Other"], ["throwback weekend"]),
     ("nba-teams",      "Classic Edition", "classic",   ["Holiday", "Court Logos", "Other"]),
     ("mlb-teams",      "Negro League",    "negro league", ["Holiday", "Spring Training", "Batting Practice", "Other"]),
+    ("mlb-teams",      "Player's Weekend", ["players weekend", "player's weekend", "player’s weekend"], ["Holiday", "Spring Training", "Batting Practice", "Other"]),
+    ("mlb-teams",      "Championship",    ["world series", "gold collection"], ["Holiday", "Spring Training", "Batting Practice", "Other"], ["throwback", "anniversary"]),
     # Example of a new one:
     # ("mlb-teams",    "All-Star Game",   "all star",  ["Holiday", "Other"]),
 ]
 
 
 def section_id(heading):
-    return re.sub(r"[^a-z0-9]+", "-", heading.lower()).strip("-")
+    heading = heading.lower().replace("'", "").replace("\u2019", "")   # Player's -> players
+    return re.sub(r"[^a-z0-9]+", "-", heading).strip("-")
+
+
+def update_existing(text, heading, sid, cond):
+    """Section already on the page: make its heading and sorting rule match the current settings."""
+    new = re.sub(r'(<div class="category-header">)[^<]*(</div>\s*<div id="%s")' % re.escape(sid),
+                 lambda m: m.group(1) + heading + m.group(2), text, count=1)
+    # the rule that fills this section (either page style)
+    new = re.sub(r"(else if \()[^\n]*(\) \{\s*[^\n]*?(?:document\.getElementById\(|queueYearRow\()'%s')" % re.escape(sid),
+                 lambda m: m.group(1) + cond + m.group(2), new, count=1)
+    new = re.sub(r"(if \()[^\n]*(\) targetGrid = '%s';)" % re.escape(sid),
+                 lambda m: m.group(1) + cond + m.group(2), new, count=1)
+    return new
 
 PATH_LINE = re.compile(r"""const\s+path\s*=\s*["'][./]*images/([^/"']+)/""")
 
@@ -55,8 +70,17 @@ GRID_STYLE = re.compile(r'(\n([ \t]*)if \(lowerName\.includes\("primary logo"\)\
 
 def add_section(text, heading, word, before, exclude=()):
     sid = section_id(heading)
+    words = [word] if isinstance(word, str) else list(word)
+    cond = " || ".join(f'lowerName.includes("{w}")' for w in words)
+    if len(words) > 1:
+        cond = f"({cond})"
+    cond += "".join(f' && !lowerName.includes("{x}")' for x in exclude)
+    if exclude or len(words) > 1:
+        cond = f"({cond})"
+
     if f'id="{sid}"' in text:
-        return None, "already has it"
+        new = update_existing(text, heading, sid, cond)
+        return (new, "updated") if new != text else (None, "already has it")
 
     # 1. heading + grid, before the first of the listed headings that exists
     block = (f'<div class="category-header">{heading}</div>\n'
@@ -68,10 +92,6 @@ def add_section(text, heading, word, before, exclude=()):
             break
     else:
         return None, "couldn't find where to put the section"
-
-    cond = f'lowerName.includes("{word}")' + "".join(f' && !lowerName.includes("{x}")' for x in exclude)
-    if exclude:
-        cond = f"({cond})"
 
     # 2. the sorting rule, just before the "primary logo" rule
     m = CARD_STYLE.search(text)
@@ -117,11 +137,11 @@ def main():
                         problems.append(f"{rel} ({heading}): {status} — not changed")
                     continue
                 text = new
-                changed.append(heading)
+                changed.append(f"{heading} ({status})")
             if not changed:
                 continue
             done += 1
-            print(f"{'(dry run) ' if dry_run else ''}{rel}: added {', '.join(changed)}")
+            print(f"{'(dry run) ' if dry_run else ''}{rel}: {', '.join(changed)}")
             if not dry_run:
                 os.makedirs(BACKUP_DIR, exist_ok=True)
                 shutil.copy2(page, os.path.join(BACKUP_DIR, f"{datetime.now():%Y%m%d-%H%M%S}__{rel.replace(os.sep, '__')}"))

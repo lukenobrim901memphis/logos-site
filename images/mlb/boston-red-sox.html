@@ -35,6 +35,12 @@
     <div class="category-header">Negro League</div>
     <div id="negro-league" class="grid"></div>
 
+    <div class="category-header">Player's Weekend</div>
+    <div id="players-weekend" class="grid"></div>
+
+    <div class="category-header">Championship</div>
+    <div id="championship" class="grid"></div>
+
     <div class="category-header">Holiday</div>
     <div id="holiday" class="grid"></div>
 
@@ -49,6 +55,56 @@
     
     <script>
         const path = "../../images/mlb-teams/boston-red-sox/";
+// YEAR_ROW_GROUPS v2: some sections (or part of one) are laid out by the year worn
+const yearRowFiles = {};
+const yearRowRemove = {};
+const yearRowTitle = {};
+function queueYearRow(sectionId, fileName, remove, title) {
+    (yearRowFiles[sectionId] = yearRowFiles[sectionId] || []).push(fileName);
+    yearRowRemove[sectionId] = remove;
+    if (title) yearRowTitle[sectionId] = title;
+}
+document.addEventListener('DOMContentLoaded', () => {
+    for (const [sectionId, files] of Object.entries(yearRowFiles)) {
+        const section = document.getElementById(sectionId);
+        if (!section) continue;
+        const others = section.innerHTML.trim();   // cards in this section that aren't laid out by year
+        section.classList.remove('grid');
+        const rows = new Map();
+        for (const fileName of files) {
+            const base = fileName.replace(/\.png$/i, '');
+            const end = base.match(/\s(\d{4}(?:-(?:\d{4}|present))?(?:,\s*\d{4}(?:-(?:\d{4}|present))?)*)\s*$/i);
+            const worn = end ? end[1] : '';
+            let label = end ? base.slice(0, end.index) : base;
+            if (yearRowRemove[sectionId]) label = label.replace(new RegExp(yearRowRemove[sectionId], 'ig'), '');
+            label = label.replace(/logo\d*/gi, '').replace(/\s+/g, ' ').trim();
+            label = label ? label[0].toUpperCase() + label.slice(1) : '';
+            const card = `
+        <div class="logo-card" onclick="openLightbox('${path}${fileName}')">
+            <div class="logo-image-wrapper">
+                <img src="${path}${fileName}" alt="${base}" loading="lazy">
+            </div>
+            <div class="logo-caption">
+                <div class="logo-name">${label}</div>
+            </div>
+        </div>`;
+            if (!rows.has(worn)) rows.set(worn, []);
+            rows.get(worn).push(card);
+        }
+        const byYear = (a, b) => (a === '') - (b === '') || parseInt(a) - parseInt(b) || a.localeCompare(b);
+        section.innerHTML = (others ? `<div class="grid">${others}</div>` : '') +
+            (yearRowTitle[sectionId] ? `<h3 class="identity-header">${yearRowTitle[sectionId]}</h3>` : '') +
+            [...rows.keys()].sort(byYear).map(w => `
+    <div class="year-row-label">${w}</div>
+    <div class="grid">${rows.get(w).join('')}</div>`).join('');
+    }
+});
+// THROWBACK_NEEDS_YEAR: only throwbacks with a design year go to the Throwback section
+function throwbackHasYear(fileName) {
+    const base = fileName.replace(/\.png$/i, '');
+    const end = base.match(/\s(\d{4}(?:-(?:\d{4}|present))?(?:,\s*\d{4}(?:-(?:\d{4}|present))?)*)\s*$/i);
+    return /\b\d{4}s?\b/.test(end ? base.slice(0, end.index) : base);
+}
 // NEGRO_LEAGUE_GROUPS v4: grouped by "<design year> <team>", ordered by when the MLB team wore it
 const negroLeagueFiles = [];
 function queueNegroLeague(fileName) { negroLeagueFiles.push(fileName); }
@@ -307,11 +363,11 @@ function labelFrom(name) {
 "Mother's Day sleeve patch 2016.png",
 "Navy Tim Wakefield 49 memorial patch 2024.png",
 "Patriot's Day jersey logo 2013-present.png",
-"Players Weekend hat logo 2017.png",
-"Players Weekend hat logo 2018.png",
-"Players Weekend hat logo 2019.png",
-"Players Weekend jersey logo 2017-2018.png",
-"Players Weekend jersey logo 2019.png",
+"Player's Weekend hat logo 2017.png",
+"Player's Weekend hat logo 2018.png",
+"Player's Weekend hat logo 2019.png",
+"Player's Weekend jersey logo 2017-2018.png",
+"Player's Weekend jersey logo 2019.png",
 "Primary logo 2009-present.png",
 "Red Sox Foundation 15th year patch 2017.png",
 "Red Sox Foundation 20th year patch 2022.png",
@@ -408,11 +464,17 @@ allFiles.forEach(fileName => {
     else if (lowerName.includes("spring training")) {
         document.getElementById('spring-training').innerHTML += cardHtml;
     } 
-    else if ((lowerName.includes("throwback") && !lowerName.includes("throwback weekend"))) {
+    else if ((lowerName.includes("throwback") && throwbackHasYear(fileName) && !lowerName.includes("throwback weekend"))) {
         queueThrowback(fileName);
     }
     else if (lowerName.includes("negro league")) {
         queueNegroLeague(fileName);
+    }
+    else if (((lowerName.includes("players weekend") || lowerName.includes("player's weekend") || lowerName.includes("player’s weekend")))) {
+        queueYearRow('players-weekend', fileName, "player['\u2019]?s['\u2019]? weekend");
+    }
+    else if (((lowerName.includes("world series") || lowerName.includes("gold collection")) && !lowerName.includes("throwback") && !lowerName.includes("anniversary"))) {
+        if (new RegExp("gold collection|world series champion", 'i').test(fileName)) queueYearRow('championship', fileName, "gold collection", "Gold Collection"); else document.getElementById('championship').innerHTML += cardHtml;
     }
     else if (lowerName.includes("primary logo")) {
         document.getElementById('primary-logos').innerHTML += cardHtml;

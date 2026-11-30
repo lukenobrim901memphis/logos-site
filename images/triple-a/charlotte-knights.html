@@ -46,6 +46,12 @@
     
     <script>
         const path = "../../images/triple-a-teams/charlotte-knights/";
+// THROWBACK_NEEDS_YEAR: only throwbacks with a design year go to the Throwback section
+function throwbackHasYear(fileName) {
+    const base = fileName.replace(/\.png$/i, '');
+    const end = base.match(/\s(\d{4}(?:-(?:\d{4}|present))?(?:,\s*\d{4}(?:-(?:\d{4}|present))?)*)\s*$/i);
+    return /\b\d{4}s?\b/.test(end ? base.slice(0, end.index) : base);
+}
 // THROWBACK_GROUPS v2: grouped by the year of the design, then by the year worn
 const throwbackFiles = [];
 function queueThrowback(fileName) { throwbackFiles.push(fileName); }
@@ -110,11 +116,11 @@ function labelFrom(name) {
 "Caballeros de Charlotte copa hat logo 2019-2025.png",
 "Caballeros de Charlotte copa jersey logo 2019-2025.png",
 "Caballeros de Charlotte copa sleeve pattern 2019-2025.png",
-"Carolina Sweet Teas CTS sleeve patch 2026-present.png",
-"Carolina Sweet Teas hat logo 2026-present.png",
-"Carolina Sweet Teas jersey logo 2026-present.png",
-"Carolina Sweet Teas lemon sleeve patch 2026-present.png",
-"Carolina Sweet Teas picnic blanket pattern 2026-present.png",
+"Carolina Sweet Teas theme night CTS sleeve patch 2026-present.png",
+"Carolina Sweet Teas theme night hat logo 2026-present.png",
+"Carolina Sweet Teas theme night jersey logo 2026-present.png",
+"Carolina Sweet Teas theme night lemon sleeve patch 2026-present.png",
+"Carolina Sweet Teas theme night picnic blanket pattern 2026-present.png",
 "Charlotte O's theme night hat logo 2023-present.png",
 "Charlotte O's theme night jersey logo 2023-present.png",
 "Fauxback hat logo 2019-present.png",
@@ -244,7 +250,7 @@ allFiles.forEach(fileName => {
     } else {
         // Use the STANDARD card here so the years appear underneath the name
         let targetGrid;
-        if ((lowerName.includes("throwback") && !lowerName.includes("throwback weekend"))) { queueThrowback(fileName); return; }
+        if ((lowerName.includes("throwback") && throwbackHasYear(fileName) && !lowerName.includes("throwback weekend"))) { queueThrowback(fileName); return; }
         if (lowerName.includes("primary logo")) targetGrid = 'primary-logos';
         else if (lowerName.includes("alternate")) targetGrid = 'alternate-logos';
         else if (lowerName.includes("batting practice")) targetGrid = 'batting-practice';

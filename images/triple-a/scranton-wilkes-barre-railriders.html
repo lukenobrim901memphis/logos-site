@@ -46,6 +46,12 @@
     
     <script>
         const path = "../../images/triple-a-teams/scranton-wilkes-barre-railriders/";
+// THROWBACK_NEEDS_YEAR: only throwbacks with a design year go to the Throwback section
+function throwbackHasYear(fileName) {
+    const base = fileName.replace(/\.png$/i, '');
+    const end = base.match(/\s(\d{4}(?:-(?:\d{4}|present))?(?:,\s*\d{4}(?:-(?:\d{4}|present))?)*)\s*$/i);
+    return /\b\d{4}s?\b/.test(end ? base.slice(0, end.index) : base);
+}
 // THROWBACK_GROUPS v2: grouped by the year of the design, then by the year worn
 const throwbackFiles = [];
 function queueThrowback(fileName) { throwbackFiles.push(fileName); }
@@ -105,8 +111,8 @@ function labelFrom(name) {
 "Road gray jersey logo 2013-2026.png",
 "Scranton:Wilkes-Barre Baby Bombers theme night hat logo 2020-2026.png",
 "Scranton:Wilkes-Barre Baby Bombers theme night jersey logo 2020-2026.png",
-"Scranton:Wilkes-Barre Red Barons theme night hat logo 2026.png",
-"Scranton:Wilkes-Barre Red Barons theme night jersey logo 2026.png",
+"Scranton:Wilkes-Barre Red Barons theme night hat logo 2012, 2014, 2019.png",
+"Scranton:Wilkes-Barre Red Barons theme night jersey logo 2012, 2014, 2019.png",
 "Vejigantes de Scranton:Wilkes-Barre copa hat logo 2021-2026.png",
 "Vejigantes de Scranton:Wilkes-Barre copa jersey logo 2021-2026.png",
 ];
@@ -216,7 +222,7 @@ allFiles.forEach(fileName => {
     } else {
         // Use the STANDARD card here so the years appear underneath the name
         let targetGrid;
-        if ((lowerName.includes("throwback") && !lowerName.includes("throwback weekend"))) { queueThrowback(fileName); return; }
+        if ((lowerName.includes("throwback") && throwbackHasYear(fileName) && !lowerName.includes("throwback weekend"))) { queueThrowback(fileName); return; }
         if (lowerName.includes("primary logo")) targetGrid = 'primary-logos';
         else if (lowerName.includes("alternate")) targetGrid = 'alternate-logos';
         else if (lowerName.includes("batting practice")) targetGrid = 'batting-practice';

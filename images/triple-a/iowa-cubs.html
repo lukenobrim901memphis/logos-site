@@ -46,6 +46,12 @@
     
     <script>
         const path = "../../images/triple-a-teams/iowa-cubs/";
+// THROWBACK_NEEDS_YEAR: only throwbacks with a design year go to the Throwback section
+function throwbackHasYear(fileName) {
+    const base = fileName.replace(/\.png$/i, '');
+    const end = base.match(/\s(\d{4}(?:-(?:\d{4}|present))?(?:,\s*\d{4}(?:-(?:\d{4}|present))?)*)\s*$/i);
+    return /\b\d{4}s?\b/.test(end ? base.slice(0, end.index) : base);
+}
 // THROWBACK_GROUPS v2: grouped by the year of the design, then by the year worn
 const throwbackFiles = [];
 function queueThrowback(fileName) { throwbackFiles.push(fileName); }
@@ -98,12 +104,12 @@ function labelFrom(name) {
                .replace(/\s+/g, ' ').replace(/^-+|-+$/g, '').trim();
 }
         const allFiles = [
-"Capital City 515 logo 2026-present.png",
-"Capital City capitol dome sleeve patch 2026-present.png",
-"Capital City hat logo 2026-present.png",
-"Capital City Iowa Cubs sleeve patch 2026-present.png",
-"Capital City jersey logo 2026-present.png",
-"Capital City state logo 2026-present.png",
+"Capital City Cubs theme night 515 logo 2026-present.png",
+"Capital City Cubs theme night capitol dome sleeve patch 2026-present.png",
+"Capital City Cubs theme night hat logo 2026-present.png",
+"Capital City Cubs theme night Iowa Cubs sleeve patch 2026-present.png",
+"Capital City Cubs theme night jersey logo 2026-present.png",
+"Capital City Cubs theme night state logo 2026-present.png",
 "Demonios de Des Moines copa hat logo 2021-present.png",
 "Demonios de Des Moines copa jersey logo 2021-present.png",
 "Hat logo 2021-present.png",
@@ -221,7 +227,7 @@ allFiles.forEach(fileName => {
     } else {
         // Use the STANDARD card here so the years appear underneath the name
         let targetGrid;
-        if ((lowerName.includes("throwback") && !lowerName.includes("throwback weekend"))) { queueThrowback(fileName); return; }
+        if ((lowerName.includes("throwback") && throwbackHasYear(fileName) && !lowerName.includes("throwback weekend"))) { queueThrowback(fileName); return; }
         if (lowerName.includes("primary logo")) targetGrid = 'primary-logos';
         else if (lowerName.includes("alternate")) targetGrid = 'alternate-logos';
         else if (lowerName.includes("batting practice")) targetGrid = 'batting-practice';
