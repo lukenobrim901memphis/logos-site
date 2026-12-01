@@ -176,6 +176,10 @@
     document.head.appendChild(s);
   }
 
+  // For matching names: no accents, no capitals, straight apostrophes, single spaces
+  const plain = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const nameKey = s => plain(s).toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
+
   const cache = {};
   function prepare(id) {
     if (cache[id]) return cache[id];
@@ -189,6 +193,17 @@
         sortDate: r[1] || isoDay(r[8]),
         team: nameFor(r[2], s.year), franchise: d.teams[r[2]].franchise };
     });
+    // One player, one name: "Jonathan Loaisiga" and "Jonathan Loáisiga" are the same person.
+    // Every jersey shows the accented spelling (the most recent one, if there are several).
+    const best = new Map();
+    for (const it of items) {
+      it.pkey = nameKey(it.player);
+      const cur = best.get(it.pkey);
+      const accented = it.player !== plain(it.player);
+      if (!cur || (accented && (!cur.accented || it.sortDate >= cur.date)) || (!cur.accented && !accented && it.sortDate >= cur.date))
+        best.set(it.pkey, { name: it.player, accented, date: it.sortDate });
+    }
+    for (const it of items) it.player = best.get(it.pkey).name;
     const byDate = new Map();
     for (const it of items.filter(it => it.date)) { if (!byDate.has(it.date)) byDate.set(it.date, []); byDate.get(it.date).push(it); }
     const dates = [...byDate.keys()].sort();
@@ -287,12 +302,12 @@
   }
 
   function showBrowse() {
-    const f = state, q = (f.player || '').trim().toLowerCase();
-    const exact = L.players.some(p => p.toLowerCase() === q);
+    const f = state, q = nameKey(f.player || '');
+    const exact = L.players.some(p => nameKey(p) === q);
     const list = L.items.filter(it =>
       (!f.season || it.season.key === f.season) && (!f.team || it.franchise === f.team) &&
       (f.number === undefined || it.number === f.number) &&
-      (!q || (exact ? it.player.toLowerCase() === q : it.player.toLowerCase().includes(q))));
+      (!q || (exact ? it.pkey === q : it.pkey.includes(q))));
     const by = f.group || 'season';
     const keyOf = { season: it => it.season.key, team: it => it.franchise, player: it => it.player,
                     number: it => it.number, date: it => it.date || '' }[by];

@@ -83,15 +83,15 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 0,P,Jhan Mariñez,R,Estrellas Orientales,Active
 25,P,Luis García,R,Estrellas Orientales,Active
 36,P,Patrick Weigel,R,Estrellas Orientales,Active
+41,P,Eduarniel Núñez,R,Estrellas Orientales,Active
 42,P,Spencer Bivens,R,Estrellas Orientales,Active
 51,P,Carlos Belen,R,Estrellas Orientales,Active
-67,P,Railin Perez,R,Estrellas Orientales,Active
 76,P,Felipe De La Cruz,L,Estrellas Orientales,Active
 77,P,Melkis Hernández,L,Estrellas Orientales,Active
-83,P,Eduarniel Núñez,R,Estrellas Orientales,Active
 94,P,Eddy Yean,R,Estrellas Orientales,Active
 97,P,Geronimo Franzua,L,Estrellas Orientales,Active
 99,P,Jefry Yan,L,Estrellas Orientales,Active
+,P,Railin Perez,R,Estrellas Orientales,Active
 26,C,Edgar Quero,S,Estrellas Orientales,Active
 70,C,Leo Bernal,S,Estrellas Orientales,Active
 3,INF,Jorge Mateo,R,Estrellas Orientales,Active
@@ -229,13 +229,13 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 49,P,Robinson Martínez,R,Leones del Escogido,Active
 56,P,Jarlín García,L,Leones del Escogido,Active
 62,P,Brian McKenna,R,Leones del Escogido,Active
-64,P,Yosver Zulueta,R,Leones del Escogido,Active
 66,P,Emmanuel Reyes,R,Leones del Escogido,Active
 72,P,Rolddy Muñoz,R,Leones del Escogido,Active
 75,P,Brayan Castillo,R,Leones del Escogido,Active
 84,P,Hansel Marcelino,R,Leones del Escogido,Active
 85,P,Jorge Gonzalez,R,Leones del Escogido,Active
 87,P,Nick Vespi,L,Leones del Escogido,Active
+,P,Yosver Zulueta,R,Leones del Escogido,Active
 65,C,Randy Florentino,L,Leones del Escogido,Active
 68,C,Oscar Campos,R,Leones del Escogido,Active
 9,INF,Jonathan Guzmán,R,Leones del Escogido,Active
@@ -310,18 +310,17 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 60,P,Yordanny Monegro,R,Tigres del Licey,Active
 63,P,Wander Suero,R,Tigres del Licey,Active
 79,P,Carlos Duran,R,Tigres del Licey,Active
+85,P,Gerald Ogando,R,Tigres del Licey,Active
 89,P,Andrew Pérez,L,Tigres del Licey,Active
-91,P,Gerald Ogando,R,Tigres del Licey,Active
 21,C,Francisco Mejía,S,Tigres del Licey,Active
 71,C,Bryan Lavastida,R,Tigres del Licey,Active
 93,C,Kody Huff,R,Tigres del Licey,Active
 25,INF,Ronny Mauricio,S,Tigres del Licey,Active
 28,INF,José Barrero,R,Tigres del Licey,Active
-34,INF,Triston Casas,L,Tigres del Licey,Active
 37,INF,Michael De León,S,Tigres del Licey,Active
 41,INF,Ramon Hernandez,R,Tigres del Licey,Active
 51,INF,Cristhian Adames,S,Tigres del Licey,Active
-15,OF,Luis Barrera,L,Tigres del Licey,Active
+77,INF,Triston Casas,L,Tigres del Licey,Active
 26,OF,Mel Rojas Jr.,S,Tigres del Licey,Active
 29,OF,Elier Hernandez,R,Tigres del Licey,Active
 39,OF,Miguel Andujar,R,Tigres del Licey,Active
@@ -329,6 +328,7 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 74,OF,Angel Ortiz,L,Tigres del Licey,Active
 76,OF,Estevan Florial,L,Tigres del Licey,Active
 94,OF,Yamal Encarnacion,S,Tigres del Licey,Active
+,OF,Luis Barrera,L,Tigres del Licey,Active
 00,P,Jordi Martinez,L,Tigres del Licey,Inactive
 18,P,Luis Gil,R,Tigres del Licey,Inactive
 23,P,Adonis Medina,R,Tigres del Licey,Inactive
@@ -366,9 +366,7 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 ,INF,Orelvis Martinez,R,Tigres del Licey,Inactive
 13,OF,Kevin Alcántara,R,Tigres del Licey,Inactive
 57,OF,Braiden Ward,L,Tigres del Licey,Inactive
-18,P,Luis Manuel Rodriguez,R,Toros del Este,Active
 26,P,Cam Robinson,R,Toros del Este,Active
-30,P,Jaime Barria,R,Toros del Este,Active
 38,P,Janser Lara,R,Toros del Este,Active
 41,P,Misael Tamarez,R,Toros del Este,Active
 44,P,Evan Grills,L,Toros del Este,Active
@@ -399,6 +397,7 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 16,P,Hector Yan,L,Toros del Este,Inactive
 18,P,Luis Rodriguez,Unknown,Toros del Este,Inactive
 20,P,Roansy Contreras,R,Toros del Este,Inactive
+30,P,Jaime Barria,R,Toros del Este,Inactive
 30,P,Jhony Brito,R,Toros del Este,Inactive
 32,P,Gabriel Ponce,R,Toros del Este,Inactive
 32,P,Spencer Turnbull,R,Toros del Este,Inactive

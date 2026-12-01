@@ -32,6 +32,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import traceback
 import unicodedata
 from datetime import datetime
 
@@ -408,6 +409,31 @@ def estimate(desired):
     return total / len(sample) * len(desired)
 
 
+def save_manifest(manifest):
+    tmp = MANIFEST + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, separators=(",", ":"))
+    os.replace(tmp, MANIFEST)
+
+
+def adopt_thumb(dest, src_stat):
+    """(w, h) if dest is already a finished thumbnail of the current iCloud file, else None.
+    Only reads the small site copy, never the iCloud original."""
+    try:
+        if os.path.getmtime(dest) < src_stat.st_mtime:
+            return None                     # the jersey was changed after this thumbnail was made
+        from PIL import Image
+        with Image.open(dest) as im:
+            if im.format == "JPEG" and im.width == THUMB_WIDTH:
+                return im.size
+    except OSError:
+        pass
+    return None
+
+
+CHECKPOINT_EVERY = 200   # during a big run, save progress and update the page every this many jerseys
+
+
 def sync_league(league_id, league, manifest, dry_run, report):
     prefix = "(dry run) " if dry_run else ""
     problems = []
@@ -418,7 +444,7 @@ def sync_league(league_id, league, manifest, dry_run, report):
     settings = f"thumb{THUMB_WIDTH}|q{JPEG_QUALITY}"
     out_dir = os.path.join(SITE_DIR, "images", "jersey-numbers", league_id)   # its own folder: images/jerseys holds your uniform templates
 
-    to_copy, waiting = [], 0
+    to_copy, waiting, adopted_count = [], 0, 0
     for dest, d in desired.items():
         rec = manifest.get(dest) or {}
         if d["placeholder"]:
@@ -438,6 +464,15 @@ def sync_league(league_id, league, manifest, dry_run, report):
         if rec.get("sig") == sig and (rec.get("status") == "failed" or
                                       os.path.exists(dest)):
             continue
+        adopted = adopt_thumb(dest, st)
+        if adopted:
+            # A thumbnail made by an earlier run that stopped before saving its records:
+            # keep it - no need to download the jersey from iCloud again
+            w, h = adopted
+            added = rec.get("added") or int(getattr(st, "st_birthtime", st.st_mtime))
+            manifest[dest] = {"sig": sig, "status": "ok", "w": w, "h": h, "added": added}
+            adopted_count += 1
+            continue
         to_copy.append((dest, d, sig, st))
 
     # Mirror: anything in images/jersey-numbers/<league>/ that isn't wanted any more goes
@@ -450,9 +485,26 @@ def sync_league(league_id, league, manifest, dry_run, report):
                 if p not in wanted and not n.startswith("."):
                     to_remove.append(p)
 
-    changed = False
+    changed = bool(adopted_count)
+    if adopted_count and not dry_run:
+        log(f"Kept {adopted_count} thumbnail(s) already made by an earlier run (nothing downloaded for those)")
     copied = 0
-    for dest, d, sig, st in sorted(to_copy, key=lambda x: x[0]):
+    data_path = os.path.join(SITE_DIR, "data", f"jersey-numbers-{league_id}.js")
+
+    def checkpoint():
+        """Saves what's done so far, so a run that's stopped (Mac asleep, Terminal closed,
+        a crash) loses nothing, and the page already shows the jerseys finished so far."""
+        save_manifest(manifest)
+        text, n = data_file(league_id, league, desired, seasons, manifest)
+        write_if_changed(data_path, text)
+        return n
+
+    # Newest jerseys first, so today's are on the page within a minute even while a big run
+    # is still working through older seasons
+    def newest_first(x):
+        dest, d, sig, st = x
+        return (d["date"] or datetime.fromtimestamp(getattr(st, "st_birthtime", st.st_mtime)).strftime("%Y-%m-%d"), dest)
+    for dest, d, sig, st in sorted(to_copy, key=newest_first, reverse=True):
         if dry_run:
             copied += 1
             continue
@@ -477,6 +529,9 @@ def sync_league(league_id, league, manifest, dry_run, report):
         changed = True
         if len(to_copy) <= 40:
             log(f"{prefix}iCloud -> {os.path.relpath(dest, SITE_DIR)}")
+        elif copied % CHECKPOINT_EVERY == 0:
+            n = checkpoint()
+            log(f"  ... {copied} of {len(to_copy)} done; page updated ({n} jersey(s) on it so far)")
     if len(to_copy) > 40:
         per = {}
         for dest, d, _, _ in to_copy:
@@ -485,7 +540,10 @@ def sync_league(league_id, league, manifest, dry_run, report):
             log(f"{prefix}{league['name']} {s}: {n} jersey(s) {'to copy' if dry_run else 'copied'}")
     for p in sorted(to_remove):
         if not dry_run:
-            os.remove(p)
+            try:
+                os.remove(p)
+            except OSError as e:
+                log(f"  ! couldn't remove {os.path.relpath(p, SITE_DIR)}: {e}")
             manifest.pop(p, None)
             changed = True
         if len(to_remove) <= 40:
@@ -495,15 +553,17 @@ def sync_league(league_id, league, manifest, dry_run, report):
     if not dry_run:
         # empty season folders left behind
         for root, dirs, files in os.walk(out_dir, topdown=False):
-            if root != out_dir and not os.listdir(root):
-                os.rmdir(root)
+            try:
+                if root != out_dir and not os.listdir(root):
+                    os.rmdir(root)
+            except OSError:
+                pass
 
     report.append(f"== {league['name']}")
     report.extend(f"  {p}" for p in problems) if problems else report.append("  nothing to look at")
     if placeholders:
         report.append(f"  ({placeholders} file(s) aren't downloaded to this Mac right now; their site copies are kept)")
 
-    data_path = os.path.join(SITE_DIR, "data", f"jersey-numbers-{league_id}.js")
     count = None
     if not dry_run:
         text, count = data_file(league_id, league, desired, seasons, manifest)
@@ -555,18 +615,22 @@ def main():
 
     report, leagues, any_change = [], [], False
     for league_id, league in LEAGUES.items():
-        changed, count = sync_league(league_id, league, manifest, dry_run, report)
+        try:
+            changed, count = sync_league(league_id, league, manifest, dry_run, report)
+        except Exception:
+            log(f"! {league['name']}: the run stopped with an error:\n{traceback.format_exc()}")
+            changed, count = True, None
+            if not dry_run:
+                save_manifest(manifest)       # keep what was finished before the error
+            continue
         any_change |= changed
-        if count:
+        if count or os.path.exists(os.path.join(SITE_DIR, "data", f"jersey-numbers-{league_id}.js")):
             leagues.append({"id": league_id, "name": league["name"], "file": f"data/jersey-numbers-{league_id}.js"})
     if dry_run:
         write_if_changed(REPORT_FILE, "\n".join(report) + "\n")
         return 0
     if any_change:
-        tmp = MANIFEST + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(manifest, f, separators=(",", ":"))
-        os.replace(tmp, MANIFEST)
+        save_manifest(manifest)
     write_if_changed(REPORT_FILE, "\n".join(report) + "\n")
     write_if_changed(os.path.join(SITE_DIR, "data", "jersey-numbers-leagues.js"),
                      "window.JERSEY_LEAGUES = " + json.dumps(leagues) + ";\n")
