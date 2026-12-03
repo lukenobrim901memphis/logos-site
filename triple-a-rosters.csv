@@ -3,7 +3,6 @@
 63,P,Andrew Baker,R,Albuquerque,Active,No
 36,P,Jake Brooks,R,Albuquerque,Active,No
 40,P,Jarrod Cande,R,Albuquerque,Active,No
-,P,Eiberson Castellano,R,Albuquerque,Active,No
 24,INF,Charlie Condon,R,Albuquerque,Active,No
 30,C,Jose Cordova,R,Albuquerque,Active,No
 43,P,Mason Green,L,Albuquerque,Active,No
@@ -13,7 +12,8 @@
 6,INF,Roc Riggio,L,Albuquerque,Active,No
 61,P,Evan Shawver,L,Albuquerque,Active,No
 ,P,TJ Shook,R,Albuquerque,Active,No
-,INF,Chad Stevens,R,Albuquerque,Active,No
+,P,Bruce Zimmermann,L,Albuquerque,Active,No
+,INF,Jacob Amaya,R,Buffalo,Active,No
 ,P,Javen Coleman,L,Buffalo,Active,No
 ,P,Nic Enright,R,Buffalo,Active,No
 35,P,Lazaro Estrada,R,Buffalo,Active,No
@@ -26,6 +26,8 @@
 ,P,Yeuris Jimenez,R,Buffalo,Active,No
 4,INF,Josh Kasevich,R,Buffalo,Active,No
 ,OF,Rudy Martin Jr.,L,Buffalo,Active,No
+,C,Omar Martinez,L,Buffalo,Active,No
+,P,Thomas Pannone,L,Buffalo,Active,No
 24,INF,Josh Rivera,R,Buffalo,Active,No
 39,P,Yariel Rodríguez,R,Buffalo,Active,No
 10,P,Grant Rogers,R,Buffalo,Active,No
@@ -38,8 +40,10 @@
 46,P,Nick Altermatt,R,Charlotte,Active,No
 4,OF,Dru Baker,R,Charlotte,Active,No
 ,P,Ky Bush,L,Charlotte,Active,No
+,C,Jair Camargo,R,Charlotte,Active,No
 6,INF,Mario Camilletti,L,Charlotte,Active,No
 5,OF,Caden Connor,L,Charlotte,Active,No
+,INF,Oliver Dunn,L,Charlotte,Active,No
 16,INF,Ryan Galanie,R,Charlotte,Active,No
 ,OF,Eduardo Garcia,R,Charlotte,Active,No
 45,P,Pierce George,R,Charlotte,Active,No
@@ -70,26 +74,33 @@
 60,P,Chris Clark,R,Durham,Active,No
 ,P,Adisyn Coffey,R,Durham,Active,No
 ,P,Alexander Cornielle,R,Durham,Active,No
+,P,Jake Eder,L,Durham,Active,No
 54,P,Marcus Johnson,R,Durham,Active,No
 33,C,Tatem Levins,L,Durham,Active,No
+,P,Zack Littell,R,Durham,Active,No
 9,INF,Tre' Morgan,L,Durham,Active,No
 19,P,Evan Reifert,R,Durham,Active,No
 ,P,Julio Robaina,L,Durham,Active,No
 ,P,Levi Stoudt,R,Durham,Active,No
+,P,Albert Suárez,R,Durham,Active,No
 ,P,Austin Vernon,R,Durham,Active,No
 28,P,Kodi Whitley,R,Durham,Active,No
 34,P,Owen Wild,R,Durham,Active,No
 29,P,Logan Workman,R,Durham,Active,No
+,INF,Vinny Capra,R,El Paso,Active,No
 5,INF,Marcos Castañon,R,El Paso,Active,No
 ,INF,Jose Devers,R,El Paso,Active,No
+,OF,TJ Friedl,L,El Paso,Active,No
 50,P,Trevor Gott,R,El Paso,Active,No
 30,OF,Braedon Karpathios,L,El Paso,Active,No
+,P,Sauryn Lao,R,El Paso,Active,No
 11,C,Oswaldo Linares,R,El Paso,Active,No
 ,OF,Kai Murphy,L,El Paso,Active,No
 9,P,Abraham Parra,R,El Paso,Active,No
 14,INF,Nick Pratto,L,El Paso,Active,No
 ,C,Nelson Quiroz,L,El Paso,Active,No
 ,P,Roel Ramírez,R,El Paso,Active,No
+,OF,Luis Rengifo,S,El Paso,Active,No
 ,OF,Kala'i Rosario,R,El Paso,Active,No
 55,P,Ethan Routzahn,R,El Paso,Active,No
 ,OF,Cal Stevenson,L,El Paso,Active,No
@@ -109,15 +120,22 @@
 ,OF,Michael Helman,R,Gwinnett,Active,No
 ,P,Elieser Hernández,R,Gwinnett,Active,No
 ,P,Herick Hernandez,L,Gwinnett,Active,No
+,INF,Andy Ibáñez,R,Gwinnett,Active,No
 13,OF,Kevin Kilpatrick Jr.,R,Gwinnett,Active,No
+,P,José Leclerc,R,Gwinnett,Active,No
 24,INF,David McCabe,S,Gwinnett,Active,No
 ,P,Parker Mushinski,L,Gwinnett,Active,No
+,P,Luis Peralta,L,Gwinnett,Active,No
 ,P,Darlin Pinales,R,Gwinnett,Active,No
 12,C,Chuckie Robinson,R,Gwinnett,Active,No
+,P,Juan Sanchez,L,Gwinnett,Active,No
 64,P,Brett Sears,R,Gwinnett,Active,No
+,P,Peter Strzelecki,R,Gwinnett,Active,No
+,OF,Taylor Trammell,L,Gwinnett,Active,No
 66,P,Luis Vargas,R,Gwinnett,Active,No
 ,INF,Luke Williams,R,Gwinnett,Active,No
 32,C,Adam Zebrowski,R,Gwinnett,Active,No
+,P,Tyler Zuber,R,Gwinnett,Active,No
 31,C,Derek Berg,R,Indianapolis,Active,No
 2,INF,Jesus Castillo,R,Indianapolis,Active,No
 20,INF,Nick Cimillo,R,Indianapolis,Active,No
@@ -129,9 +147,14 @@
 ,P,Carlos Guzman,R,Indianapolis,Active,No
 16,INF,Mike Jarvis,R,Indianapolis,Active,No
 ,INF,Termarr Johnson,L,Indianapolis,Active,No
+,OF,Chas McCormick,R,Indianapolis,Active,No
 46,P,Justin Meis,R,Indianapolis,Active,No
+,P,Patrick Monteverde,L,Indianapolis,Active,No
+,P,Noah Murdock,R,Indianapolis,Active,No
 39,P,Brandon Neeck,L,Indianapolis,Active,No
 19,P,Cy Nielson,L,Indianapolis,Active,No
+,C,Yohel Pozo,R,Indianapolis,Active,No
+,P,Nick Robertson,R,Indianapolis,Active,No
 41,P,Landon Tomkins,R,Indianapolis,Active,No
 22,P,Cristhian Tortosa,L,Indianapolis,Active,No
 6,P,Michael Walsh,R,Indianapolis,Active,No
@@ -140,10 +163,16 @@
 ,P,Brandon Birdsell,R,Iowa,Active,No
 1,C,Daniel Campos,R,Iowa,Active,No
 8,INF,Ben Cowles,R,Iowa,Active,No
+,P,Michael Kelly,R,Iowa,Active,No
+,INF,Buddy Kennedy,R,Iowa,Active,No
 29,P,Grant Kipp,R,Iowa,Active,No
 36,P,Gabe Klobosits,R,Iowa,Active,No
+,P,Justin Lawrence,R,Iowa,Active,No
 ,P,Zac Leigh,R,Iowa,Active,No
 ,P,Bruno López,R,Iowa,Active,No
+,INF,Owen Miller,R,Iowa,Active,No
+,P,Sam Moll,L,Iowa,Active,No
+,INF,Yoán Moncada,S,Iowa,Active,No
 ,P,Jack Neely,R,Iowa,Active,No
 40,P,Doug Nikhazy,L,Iowa,Active,No
 38,P,Connor Noland,R,Iowa,Active,No
@@ -161,7 +190,6 @@
 ,P,Dylan MacLean,L,Jacksonville,Active,No
 25,P,Karson Milbrandt,R,Jacksonville,Active,No
 2,INF,Gage Miller,R,Jacksonville,Active,No
-,P,Patrick Monteverde,L,Jacksonville,Active,No
 5,INF,Johnny Olmstead,R,Jacksonville,Active,No
 ,P,Luis Palacios,L,Jacksonville,Active,No
 4,OF,Andrew Pintar,R,Jacksonville,Active,No
@@ -195,6 +223,7 @@
 ,C,Brian Serven,R,Las Vegas,Active,No
 6,INF,Drew Swift,R,Las Vegas,Active,No
 26,OF,Devin Taylor,L,Las Vegas,Active,No
+,OF,George Valera,L,Las Vegas,Active,No
 10,INF,Keaton Anthony,R,Lehigh Valley,Active,No
 69,OF,Wuilfredo Antunez,L,Lehigh Valley,Active,No
 3,IF,Nick Biddison,R,Lehigh Valley,Active,No
@@ -224,10 +253,14 @@
 22,OF,Jay Allen II,R,Louisville,Active,No
 ,INF,Leo Balcazar,R,Louisville,Active,No
 ,P,Sam Benschoter,R,Louisville,Active,No
+,P,Zach Brzykcy,R,Louisville,Active,No
 40,P,Kent Emanuel,L,Louisville,Active,No
+,P,CJ Van Eyk,R,Louisville,Active,No
 ,OF,Dominic Fletcher,L,Louisville,Active,No
+,C,P.J. Higgins,R,Louisville,Active,No
 31,P,Brandon Leibrandt,L,Louisville,Active,No
 20,C,Dayne Leonard,R,Louisville,Active,No
+,OF,Gavin Lux,L,Louisville,Active,No
 32,P,Jared Lyons,R,Louisville,Active,No
 49,P,Hunter Parks,R,Louisville,Active,No
 17,INF,Dominic Pitelli,L,Louisville,Active,No
@@ -251,6 +284,7 @@
 68,P,Bobby Olsen,R,Memphis,Active,No
 27,INF,Trey Paige,L,Memphis,Active,No
 ,P,Steven Pérez,L,Memphis,Active,No
+,P,Max Rajcic,R,Memphis,Active,No
 43,P,Sandro Santana,L,Memphis,Active,No
 30,P,Andrew Schultz,R,Memphis,Active,No
 7,C,Graysen Tarlow,R,Memphis,Active,No
@@ -266,6 +300,8 @@
 ,P,Jared Koenig,L,Nashville,Active,No
 ,P,Ben Moore,L,Nashville,Active,No
 1,INF,Ethan Murray,R,Nashville,Active,No
+,C,Andrick Nava,S,Nashville,Active,No
+,P,Christian Montes De Oca,R,Nashville,Active,No
 10,INF,Jonathan Ornelas,R,Nashville,Active,No
 40,P,Carlos Rodriguez,R,Nashville,Active,No
 ,INF,Braden Shewmake,L,Nashville,Active,No
@@ -299,10 +335,12 @@
 12,C,Creed Willems,L,Norfolk,Active,No
 18,P,Chris Campos,R,Oklahoma City,Active,No
 ,C,Christian Cerda,R,Oklahoma City,Active,No
+,P,Jake Cousins,R,Oklahoma City,Active,No
 4,OF,Zach Ehrhard,R,Oklahoma City,Active,No
 ,INF,Tyler Fitzgerald,R,Oklahoma City,Active,No
 ,INF,Alex Freeland,S,Oklahoma City,Active,Yes
 ,P,Tink Hence,R,Oklahoma City,Active,No
+,P,Zack Kelly,R,Oklahoma City,Active,No
 33,P,Antonio Knowles,R,Oklahoma City,Active,No
 56,P,Garrett McDaniels,L,Oklahoma City,Active,No
 12,P,Griff McGarry,R,Oklahoma City,Active,No
@@ -311,6 +349,7 @@
 ,P,Carlos Peña,L,Oklahoma City,Active,No
 45,P,Christian Romero,R,Oklahoma City,Active,No
 13,OF,Mike Sirota,R,Oklahoma City,Active,No
+,P,Robert Stephenson,R,Oklahoma City,Active,No
 3,OF,James Tibbs III,L,Oklahoma City,Active,No
 ,INF,Eric Wagaman,R,Oklahoma City,Active,No
 35,INF,Colton Becker,R,Omaha,Active,No
@@ -332,22 +371,31 @@
 ,P,Vince Velasquez,R,Omaha,Active,No
 59,P,Henry Williams,R,Omaha,Active,No
 1,INF,Peyton Wilson,S,Omaha,Active,No
+,P,Steven Wilson,R,Omaha,Active,No
 ,P,Kyle Amendt,R,Reno,Active,No
 52,P,Casey Anderson,R,Reno,Active,No
+,P,Anthony Banda,L,Reno,Active,No
 10,OF,Gavin Conticello,L,Reno,Active,No
 ,P,Kohl Franklin,R,Reno,Active,No
 35,C,Aramis Garcia,R,Reno,Active,No
 ,P,Sandy Gaston,R,Reno,Active,No
+,P,Ian Hamilton,R,Reno,Active,No
+,P,Jonathan Hernández,R,Reno,Active,No
 27,P,Bryce Jarvis,R,Reno,Active,No
 18,P,Yu-Min Lin,L,Reno,Active,No
+,INF,Miles Mastrobuoni,L,Reno,Active,No
+,P,Wyatt Mills,R,Reno,Active,No
 ,OF,Ismael Munguia,L,Reno,Active,No
 24,INF,Manuel Pena,L,Reno,Active,No
 3,INF,Anderdson Rojas,L,Reno,Active,No
+,P,Andrew Saalfrank,L,Reno,Active,No
 54,P,Landon Sims,R,Reno,Active,No
 33,OF,A.J. Vukovich,R,Reno,Active,No
+,OF,LaMonte Wade Jr.,L,Reno,Active,No
 21,OF,Trent Youngblood,L,Reno,Active,No
 53,P,Jack Cebert,R,Rochester,Active,No
 ,P,Marc Church,R,Rochester,Active,No
+,P,Tom Cosgrove,L,Rochester,Active,No
 ,P,Omar Cruz,L,Rochester,Active,No
 ,P,Luis Curvelo,R,Rochester,Active,No
 ,P,Hagen Danner,R,Rochester,Active,No
@@ -359,6 +407,7 @@
 7,INF,Trey Lipscomb,R,Rochester,Active,No
 40,P,Isaac Lyon,R,Rochester,Active,No
 ,INF,Carlos Mendoza,L,Rochester,Active,No
+,P,Carson Palmquist,L,Rochester,Active,No
 25,OF,Sam Petersen,R,Rochester,Active,No
 4,C,Maxwell Romero Jr.,L,Rochester,Active,No
 ,P,Jared Simpson,L,Rochester,Active,No
@@ -370,6 +419,7 @@
 ,P,Declan Cronin,R,Round Rock,Active,No
 ,P,Dylan File,R,Round Rock,Active,No
 24,INF,Theo Hardy,S,Round Rock,Active,No
+,P,Joe Jiménez,R,Round Rock,Active,No
 ,OF,Bryce Johnson,S,Round Rock,Active,No
 ,C,Cooper Johnson,R,Round Rock,Active,No
 19,P,Janser Lara,R,Round Rock,Active,No
@@ -389,28 +439,38 @@
 40,P,Eric Cerantola,R,Sacramento,Active,No
 ,OF,Kenedy Corona,R,Sacramento,Active,No
 ,P,Reggie Crawford,L,Sacramento,Active,No
+,C,Jason Delay,R,Sacramento,Active,No
+,P,Carlos Estévez,R,Sacramento,Active,No
 ,P,Jason Foley,R,Sacramento,Active,No
 2,INF,Thomas Gavello,L,Sacramento,Active,No
 48,C,Fernando Gonzalez,R,Sacramento,Active,No
+,P,Anthony Gose,L,Sacramento,Active,No
+,P,Javy Guerra,R,Sacramento,Active,No
 29,INF,Parks Harber,R,Sacramento,Active,No
 ,P,Blake Holub,R,Sacramento,Active,No
+,INF,Leo Jiménez,R,Sacramento,Active,No
 ,P,Seth Lonsway,L,Sacramento,Active,No
 49,P,Logan Martin,R,Sacramento,Active,No
+,P,Nick Mears,R,Sacramento,Active,No
 ,P,Erick Mejia,R,Sacramento,Active,No
 ,P,Erik Rivera,L,Sacramento,Active,No
 51,P,Darien Smith,R,Sacramento,Active,No
 38,P,Dale Stanavich,L,Sacramento,Active,No
+,INF,Chad Stevens,R,Sacramento,Active,No
 ,C,Adrián Sugastey,R,Sacramento,Active,No
 13,INF,Charlie Szykowny,L,Sacramento,Active,No
 26,INF,Diego Velasquez,S,Sacramento,Active,No
 75,P,Tyler Vogel,R,Sacramento,Active,No
 33,P,Trystan Vrieling,R,Sacramento,Active,No
 56,P,Joe Whitman,L,Sacramento,Active,No
+,P,Rowan Wick,R,Sacramento,Active,No
 12,INF,Zane Zielinski,R,Sacramento,Active,No
 52,P,Nick Zwack,L,Sacramento,Active,No
+,OF,Will Benson,L,Salt Lake,Active,No
 52,P,Brady Choban,R,Salt Lake,Active,No
 25,P,Ryan Costeiu,R,Salt Lake,Active,No
 49,P,Mason Erla,R,Salt Lake,Active,No
+,P,Bailey Falter,L,Salt Lake,Active,No
 12,P,Leonard Garcia,L,Salt Lake,Active,No
 41,INF,Ben Gobbel,R,Salt Lake,Active,No
 16,C,Zach Humphreys,R,Salt Lake,Active,No
@@ -419,6 +479,7 @@
 ,P,Brett Kerry,R,Salt Lake,Active,No
 ,P,Sammy Peralta,L,Salt Lake,Active,No
 ,P,Hayden Seig,R,Salt Lake,Active,No
+,INF,Zack Short,R,Salt Lake,Active,No
 33,P,Jared Southard,R,Salt Lake,Active,No
 44,P,Najer Victor,R,Salt Lake,Active,No
 ,P,Will Brian,L,Scranton/Wilkes-Barre,Active,No
@@ -429,12 +490,14 @@
 ,P,Chase Hampton,R,Scranton/Wilkes-Barre,Active,No
 36,INF,Tyler Hardman,R,Scranton/Wilkes-Barre,Active,No
 16,P,Brian Hendry,R,Scranton/Wilkes-Barre,Active,No
+,OF,Greg Jones,S,Scranton/Wilkes-Barre,Active,No
 41,P,Chris Kean,R,Scranton/Wilkes-Barre,Active,No
 6,INF,Connor McGinnis,L,Scranton/Wilkes-Barre,Active,No
 19,P,Hayden Merda,R,Scranton/Wilkes-Barre,Active,No
 29,P,Zach Messinger,R,Scranton/Wilkes-Barre,Active,No
 18,P,Eric Reyzelman,R,Scranton/Wilkes-Barre,Active,No
 33,P,Xavier Rivas,L,Scranton/Wilkes-Barre,Active,No
+,OF,Victor Robles,R,Scranton/Wilkes-Barre,Active,No
 31,P,Danny Watson,R,Scranton/Wilkes-Barre,Active,No
 47,P,Trent Baker,R,St. Paul,Active,No
 16,C,Noah Cardenas,R,St. Paul,Active,No
@@ -450,10 +513,16 @@
 64,P,Paulshawn Pasqualotto,R,St. Paul,Active,No
 20,INF,Jake Rucker,R,St. Paul,Active,No
 1,INF,Tanner Schobel,R,St. Paul,Active,No
+,P,Ricky Vanasco,R,St. Paul,Active,No
+,P,Blake Walston,L,St. Paul,Active,No
+,OF,Drew Waters,S,St. Paul,Active,No
 2,INF,Trevor Austin,R,Sugar Land,Active,No
+,INF,Jonah Bride,R,Sugar Land,Active,No
 3,INF,Pascanel Ferreras,R,Sugar Land,Active,No
 ,P,Jose Gonzalez,R,Sugar Land,Active,No
+,INF,Tristan Gray,L,Sugar Land,Active,No
 12,C,Garret Guillemette,R,Sugar Land,Active,No
+,OF,Nolan Jones,L,Sugar Land,Active,No
 54,P,Michael Knorr,R,Sugar Land,Active,No
 ,OF,Joey Loperfido,L,Sugar Land,Active,No
 ,P,Nestor Lorant,R,Sugar Land,Active,No
@@ -463,6 +532,7 @@
 31,P,Trey McLoughlin,R,Sugar Land,Active,No
 37,P,Brandon McPherson,R,Sugar Land,Active,No
 ,P,CD Pelham,L,Sugar Land,Active,No
+,P,Austin Roberts,R,Sugar Land,Active,No
 11,P,Alex Santos II,R,Sugar Land,Active,No
 ,P,Matt Sauer,R,Sugar Land,Active,No
 24,C,Jason Schiavone,R,Sugar Land,Active,No
@@ -471,6 +541,7 @@
 11,INF,Billy Amick,R,Syracuse,Active,No
 ,P,Matt Canterino,R,Syracuse,Active,No
 20,INF,Ryan Clifford,L,Syracuse,Active,No
+,P,Dietrich Enns,L,Syracuse,Active,No
 40,P,Zach Franklin,R,Syracuse,Active,No
 62,P,Saul Garcia,R,Syracuse,Active,No
 64,P,Ofreidy Gómez,R,Syracuse,Active,No
@@ -484,31 +555,41 @@
 45,P,Tyler McLoughlin,R,Syracuse,Active,No
 29,C,Kevin Parada,R,Syracuse,Active,No
 ,INF,Kyren Paris,R,Syracuse,Active,No
+,P,Joel Payamps,R,Syracuse,Active,No
 50,INF,Émilien Pitre,L,Syracuse,Active,No
+,P,Ethan Roberts,R,Syracuse,Active,No
 30,P,Jonathan Santucci,L,Syracuse,Active,No
 ,C,Hayden Senger,R,Syracuse,Active,No
 46,P,Ben Simon,R,Syracuse,Active,No
 70,OF,D'Andre Smith,R,Syracuse,Active,No
 49,P,Garrett Stratton,R,Syracuse,Active,No
+,OF,Leody Taveras,S,Syracuse,Active,No
 51,P,Matt Turner,L,Syracuse,Active,No
 57,P,Jack Wenninger,R,Syracuse,Active,No
 58,P,Peyton Alford,L,Tacoma,Active,No
 20,P,Charlie Beilenson,R,Tacoma,Active,No
+,OF,Steward Berroa,S,Tacoma,Active,No
+,P,Eiberson Castellano,R,Tacoma,Active,No
 ,P,Bryce Conley,R,Tacoma,Active,No
 9,C,Jake Harvey,R,Tacoma,Active,No
 ,INF,Josh Hood,R,Tacoma,Active,No
 ,P,Austin Kitchen,L,Tacoma,Active,No
 4,OF,Victor Labrada,L,Tacoma,Active,No
 ,P,Johnathan Lavallee,R,Tacoma,Active,No
+,C,Korey Lee,R,Tacoma,Active,No
+,P,Stephen Nogosek,R,Tacoma,Active,No
 ,OF,Spencer Packard,L,Tacoma,Active,No
 ,INF,Liover Peguero,R,Tacoma,Active,No
 36,C,Nick Raposo,R,Tacoma,Active,No
+,INF,Carlos Santana,S,Tacoma,Active,No
 33,P,Seth Shuman,R,Tacoma,Active,No
 10,P,Reid VanScoter,L,Tacoma,Active,No
+,INF,Taylor Young,R,Tacoma,Active,No
 3,OF,Justice Bigbie,R,Toledo,Active,No
 ,P,Connor Brogdon,R,Toledo,Active,No
 44,P,Yoniel Curet,R,Toledo,Active,No
 ,P,Yilber Díaz,R,Toledo,Active,No
+,P,Julian Fernández,R,Toledo,Active,No
 ,P,Sawyer Gipson-Long,R,Toledo,Active,No
 38,P,Andre Granillo,R,Toledo,Active,No
 ,P,Bailey Horn,L,Toledo,Active,No
@@ -519,6 +600,9 @@
 ,P,RJ Petit,R,Toledo,Active,No
 ,P,Anderson Pilar,R,Toledo,Active,No
 ,P,Nick Raquet,L,Toledo,Active,No
+,P,Dylan Ross,R,Toledo,Active,No
+,P,Gregory Santos,R,Toledo,Active,No
+,OF,Davis Schneider,R,Toledo,Active,No
 ,INF,Trey Sweeney,L,Toledo,Active,No
 32,P,Jackson Wolf,L,Toledo,Active,No
 ,C,Riley Adams,R,Worcester,Active,No
@@ -527,6 +611,7 @@
 67,C,Nate Baez,R,Worcester,Active,No
 ,P,Max Carlson,R,Worcester,Active,No
 ,P,Isaac Coffey,R,Worcester,Active,No
+,OF,Duke Ellis,L,Worcester,Active,No
 21,INF,Max Ferguson,L,Worcester,Active,No
 55,P,Patrick Halligan,R,Worcester,Active,No
 11,INF,Nathan Hickey,L,Worcester,Active,No
