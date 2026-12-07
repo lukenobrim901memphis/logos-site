@@ -1,0 +1,38 @@
+/* ═══════════════════════════════════════════════
+   Triple-A Chronicle — additions to style.css
+   (style.css is the MLB Chronicle's, unchanged)
+   ═══════════════════════════════════════════════ */
+
+/* Standings (IL, PCL) on the left, today's/tomorrow's games on the right */
+.aaa-top {
+  display:grid;
+  grid-template-columns:1fr 340px;
+  gap:0 10px;
+  align-items:start;
+}
+.aaa-letter { font-size:34px; min-width:58px; letter-spacing:-1px; }
+.aaa-divs > div { border-left:1px solid #111; padding-left:8px; }
+.aaa-divs > div:first-child { border-left:none; padding-left:0; }
+
+/* Box scores only: each cell is as tall as its box score (no recap space) */
+.aaa-cell { height:auto; min-height:0; }
+.aaa-cell .cell-stats { margin-top:4px; }
+.bsgrid { align-items:stretch; }
+.cell--ppd { min-height:0; }
+
+.ls-table td.ls-rhe { width:12px; }
+.aaa-lsub { margin-top:3px; }
+
+.aaa-empty { font-size:8px; font-style:italic; color:#555; padding:4px 0; }
+.aaa-nogames { font-size:11px; padding:20px 0; text-align:center; }
+
+/* Day-to-day links on the website (not printed) */
+.daynav {
+  max-width:1800px; margin:0 auto; padding:6px 10px 0;
+  display:flex; gap:14px; align-items:center; justify-content:flex-end;
+  font-family:'Ford Antenna Cond', sans-serif; font-size:11px; background:#f5f0e8;
+}
+.daynav a { color:#111; }
+.daynav select { font-family:inherit; font-size:11px; }
+
+@media print { .daynav { display:none; } }

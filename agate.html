@@ -11,11 +11,12 @@
            inherits bold from the card styles in style.css. */
         .agate-status { font-size: 0.8em; font-weight: normal; margin-top: 4px; opacity: 0.75; }
         .agate-archive { max-width: 1000px; margin: 30px auto 0; padding: 0 20px 40px; font-weight: normal; }
-        .agate-archive-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 30px; }
+        .agate-archive-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; }
         .agate-archive h2 { font-weight: bold; margin: 0 0 10px; }
         .agate-archive ul { list-style: none; padding: 0; margin: 0; columns: 2; }
         .agate-archive li { padding: 2px 0; font-weight: normal; }
         .agate-archive a { color: inherit; font-weight: normal; }
+        @media (max-width: 900px) { .agate-archive-grid { grid-template-columns: 1fr 1fr; } }
         @media (max-width: 640px) { .agate-archive-grid { grid-template-columns: 1fr; } }
     </style>
 </head>
@@ -59,6 +60,16 @@
                 </div>
             </a>
 
+            <a href="chronicle/aaa/index.html" class="logo-card" id="aaa-card">
+                <div class="logo-image-wrapper">
+                    <img src="images/navigation/baseball.png" alt="Triple-A Agate Page">
+                </div>
+                <div class="logo-caption">
+                    <div class="logo-name">Triple-A</div>
+                    <div class="agate-status" id="aaa-status">Triple-A box scores, IL and PCL</div>
+                </div>
+            </a>
+
         </div>
 
         <section class="agate-archive">
@@ -74,6 +85,10 @@
                 <div>
                     <h2>Past Baseball Pages</h2>
                     <ul id="mlb-archive"><li>Loading…</li></ul>
+                </div>
+                <div>
+                    <h2>Past Triple-A Pages</h2>
+                    <ul id="aaa-archive"><li>Loading…</li></ul>
                 </div>
             </div>
         </section>
@@ -103,12 +118,25 @@ Promise.all([
     getJSON('chronicle/status.json', {}),
     getJSON('chronicle/scoreboard/archive.json', []),
     getJSON('chronicle/mlb/archive.json', []),
-    getJSON('chronicle/weather/archive.json', [])
+    getJSON('chronicle/weather/archive.json', []),
+    getJSON('chronicle/aaa/archive.json', [])
 ]).then(function (res) {
-    var st = res[0], sbDates = res[1], mlbDates = res[2], wxDates = res[3];
+    var st = res[0], sbDates = res[1], mlbDates = res[2], wxDates = res[3], aaaDates = res[4];
     fillArchive('scoreboard-archive', 'chronicle/scoreboard', sbDates);
     fillArchive('mlb-archive', 'chronicle/mlb', mlbDates);
     fillArchive('weather-archive', 'chronicle/weather', wxDates);
+    fillArchive('aaa-archive', 'chronicle/aaa', aaaDates);
+
+    /* Triple-A: written by chronicle-src/aaa/build.py. Before the first page
+       (Opening Day is March 27, so the first page is March 28) there's no link. */
+    var aaaCard = document.getElementById('aaa-card'), aaaMsg = document.getElementById('aaa-status');
+    if (aaaDates.length) {
+        aaaMsg.textContent = 'Latest: ' + label(aaaDates.slice().sort().pop());
+    } else {
+        aaaCard.removeAttribute('href');
+        aaaCard.style.cursor = 'default';
+        aaaMsg.textContent = 'Starts March 28, 2027';
+    }
     if (st.weather_date) {
         document.getElementById('weather-status').textContent = 'Latest: ' + label(st.weather_date);
     }

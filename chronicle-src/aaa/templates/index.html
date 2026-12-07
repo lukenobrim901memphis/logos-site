@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Triple-A Chronicle — {{ date_str }}</title>
+<link rel="stylesheet" href="{{ static }}style.css">
+<link rel="stylesheet" href="{{ static }}aaa.css">
+</head>
+<body>
+{% if published %}
+<nav class="daynav" id="daynav" data-date="{{ paper_date }}"></nav>
+{% endif %}
+<div class="page">
+
+  <!-- ── Masthead ── -->
+  <div class="masthead-top">
+    <span class="mh-page">Triple-A</span>
+    <span class="mh-divider">|</span>
+    <span class="mh-date-bold">{{ date_str }}</span>
+    <span class="mh-rule"></span>
+    <span class="mh-site">The Chronicle</span>
+    <span class="mh-stars">★ ★ ★</span>
+  </div>
+  <div class="mh-banner"><span class="mh-banner-title">Triple-A Baseball</span></div>
+
+  <!-- ── Standings + schedule ── -->
+  <div class="aaa-top">
+    <div class="standings-wrap">
+      {% for lg in leagues %}
+      <div class="league-block">
+        <div class="league-row">
+          <div class="lg-letter aaa-letter">{{ league_letters[lg] }}</div>
+          <div class="divs-wrap aaa-divs" style="grid-template-columns:repeat({{ standings[lg]|length or 1 }},1fr)">
+            {% for div in standings[lg] %}
+            <div class="div-inner">
+              <table class="st">
+                <thead><tr>
+                  <th class="st-div">{{ div.name }}</th>
+                  <th>W</th><th>L</th><th>Pct</th><th>GB</th><th>Strk</th><th>L10</th><th>Home</th><th>Away</th>
+                </tr></thead>
+                <tbody>
+                {% for t in div.teams %}
+                  <tr class="st-row">
+                    <td class="st-name">{{ t.name }}</td>
+                    <td>{{ t.wins }}</td><td>{{ t.losses }}</td><td>{{ t.pct }}</td><td>{{ t.gb }}</td>
+                    <td>{{ t.streak }}</td><td>{{ t.l10 }}</td><td>{{ t.home }}</td><td>{{ t.away }}</td>
+                  </tr>
+                {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% else %}
+            <div class="div-inner aaa-empty">Standings aren't available.</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="sched-wrap">
+      <div class="sched-hdr">{{ schedule.today.label }}</div>
+      {% if schedule.today.games %}
+      <table class="sch">
+        <thead><tr><th>Visitor</th><th>Home</th><th>Time</th></tr></thead>
+        <tbody>
+        {% for g in schedule.today.games %}
+          <tr><td><b>{{ g.away }}</b> ({{ g.away_pitcher }})</td><td><b>{{ g.home }}</b> ({{ g.home_pitcher }})</td><td>{{ g.time }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="aaa-empty">No games scheduled.</div>
+      {% endif %}
+      <div class="tom-hdr">{{ schedule.tomorrow.label }}</div>
+      {% if schedule.tomorrow.games %}
+      <div class="tom-grid">
+        {% for g in schedule.tomorrow.games %}<div>{{ g.away }} at {{ g.home }}, {{ g.time }}</div>{% endfor %}
+      </div>
+      {% else %}
+      <div class="aaa-empty">No games scheduled.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <hr class="section-divider">
+
+  <!-- ── Box scores ── -->
+  {% if not boxscores %}
+  <div class="aaa-empty aaa-nogames">No Triple-A games were played on {{ games_date_str }}.</div>
+  {% endif %}
+  <div class="bsgrid">
+    {% for g in boxscores %}
+    {% if g.postponed %}
+    <div class="cell--ppd"><div class="ppd-title">{{ g.title }}</div></div>
+    {% else %}
+    <div class="cell aaa-cell">
+      <div class="cell-top"><div class="gtitle">{{ g.title }}</div></div>
+      <div class="cell-stats">
+        {% for side in [g.away, g.home] %}
+        <table class="bat">
+          <thead><tr><th class="bat-name">{{ side.name }}</th><th>AB</th><th>R</th><th>H</th><th>BI</th><th>BB</th><th>SO</th><th>Avg.</th></tr></thead>
+          <tbody>
+          {% for b in side.batters %}
+            <tr><td class="bat-name">{{ b.name }}</td><td>{{ b.ab }}</td><td>{{ b.r }}</td><td>{{ b.h }}</td><td>{{ b.bi }}</td><td>{{ b.bb }}</td><td>{{ b.so }}</td><td>{{ b.avg }}</td></tr>
+          {% endfor %}
+            <tr class="tot"><td class="bat-name">Totals</td><td>{{ side.totals.ab }}</td><td>{{ side.totals.r }}</td><td>{{ side.totals.h }}</td><td>{{ side.totals.bi }}</td><td>{{ side.totals.bb }}</td><td>{{ side.totals.so }}</td><td></td></tr>
+          </tbody>
+        </table>
+        {% if loop.first %}<div class="bat-gap"></div>{% endif %}
+        {% endfor %}
+
+        <div class="ls">
+          <table class="ls-table">
+            <tr><td class="ls-tm">{{ g.away.name }}</td><td class="ls-innings">{{ g.away_line }}</td><td class="ls-rhe">—</td><td class="ls-rhe">{{ g.away_runs }}</td><td class="ls-rhe">{{ g.away_hits }}</td><td class="ls-rhe">{{ g.away_errors }}</td></tr>
+            <tr><td class="ls-tm">{{ g.home.name }}</td><td class="ls-innings">{{ g.home_line }}</td><td class="ls-rhe">—</td><td class="ls-rhe">{{ g.home_runs }}</td><td class="ls-rhe">{{ g.home_hits }}</td><td class="ls-rhe">{{ g.home_errors }}</td></tr>
+          </table>
+        </div>
+        <hr class="thin">
+        <div class="nt">{{ g.bat_notes|safe }}</div>
+        <hr class="thin">
+
+        {% for side in [g.away, g.home] %}
+        <table class="pit">
+          <thead><tr><th class="pit-name">{{ side.name }}</th><th>IP</th><th>H</th><th>R</th><th>ER</th><th>BB</th><th>SO</th><th>NP</th><th>ERA</th></tr></thead>
+          <tbody>
+          {% for p in side.pitchers %}
+            <tr><td class="pit-name">{{ p.name }}</td><td>{{ p.ip }}</td><td>{{ p.h }}</td><td>{{ p.r }}</td><td>{{ p.er }}</td><td>{{ p.bb }}</td><td>{{ p.so }}</td><td>{{ p.np }}</td><td>{{ p.era }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        {% if loop.first %}<div class="pit-gap"></div>{% endif %}
+        {% endfor %}
+        <hr class="thin">
+        <div class="nt">{{ g.pit_notes|safe }}</div>
+      </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+
+    {% for lg in leagues %}
+    {% set L = leaders[lg] %}
+    {% if L and L.values()|select|list %}
+    <div class="cell cell--leaders aaa-cell">
+      <div class="leaders-inner">
+        <div class="leaders-block">
+          <div class="leaders-block-hdr">{{ league_names[lg] }} Leaders</div>
+          {% if L['BATTING AVG'] %}
+          <div class="lsub">Batting</div>
+          <table class="ltab">
+            <thead><tr><th class="lt-name"></th><th>G</th><th>AB</th><th>R</th><th>H</th><th>Pct.</th></tr></thead>
+            <tbody>
+            {% for e in L['BATTING AVG'] %}
+              <tr><td class="lt-name">{{ e.name }} <em>{{ e.team }}</em></td><td>{{ e.g }}</td><td>{{ e.ab }}</td><td>{{ e.r }}</td><td>{{ e.h }}</td><td>{{ e.value }}</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+          {% endif %}
+          {% for label in ['RUNS', 'HITS', 'HOME RUNS', 'RBI'] %}{% if L[label] %}
+          <div class="lnt"><b>{{ label }}</b>—{% for e in L[label] %}{{ e.name }}, {{ e.team }}, {{ e.value }}{% if not loop.last %}; {% endif %}{% endfor %}.</div>
+          {% endif %}{% endfor %}
+          <div class="lsub aaa-lsub">Pitching</div>
+          {% for label in ['WINS', 'ERA', 'STRIKEOUTS'] %}{% if L[label] %}
+          <div class="lnt"><b>{{ label }}</b>—{% for e in L[label] %}{{ e.name }}, {{ e.team }}, {{ e.value }}{% if not loop.last %}; {% endif %}{% endfor %}.</div>
+          {% endif %}{% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+  </div>
+</div>
+{% if published %}
+<script src="archive.js"></script>
+{% endif %}
+</body>
+</html>

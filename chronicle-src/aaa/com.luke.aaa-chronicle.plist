@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.luke.aaa-chronicle</string>
+    <!-- Every morning: build the Triple-A Chronicle and push it to the site.
+         Days without games are skipped, so this can stay on all year. -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>/Users/luke/logos-site/chronicle-src/aaa/build.py</string>
+        <string>--push</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>/Users/luke/logos-site/chronicle-src/aaa</string>
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>5</integer>
+        <key>Minute</key>
+        <integer>37</integer>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>/Users/luke/logos-site/chronicle-src/aaa/build.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/luke/logos-site/chronicle-src/aaa/build.log</string>
+</dict>
+</plist>

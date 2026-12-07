@@ -2,8 +2,8 @@
 var userHome = Folder.myDocuments.parent.fsName; 
 var icloudRoot = userHome + "/Library/Mobile Documents/com~apple~CloudDocs/Sports/Jerseys/MLB";
 
-var sourceFolder = new Folder(icloudRoot + "/MLB Templates/2026 MLB Full jerseys");
-var exportFolder = new Folder(icloudRoot + "/MLB Jersey Numbers/MLB Jersey numbers 2026");
+var sourceFolder = new Folder(icloudRoot + "/MLB Templates/2013 MLB Full jerseys");
+var exportFolder = new Folder(icloudRoot + "/MLB Jersey Numbers/MLB Jersey numbers 2013");
 
 // --- TIMING SETTINGS (raise these if you still get errors) ---
 // All times are in milliseconds: 1000 = 1 second.
@@ -18,60 +18,7 @@ var PURGE_EVERY             = 10;     // clear Photoshop's memory caches every N
 // PASTE DATA HERE: Wrap each copied spreadsheet line in single quotes, ending with a comma.
 var lines = [
 // var lines = [ ... ]; of jersey_numbers_fixed.jsx to redo just these.
-"2026/03/26	Jonathan Loáisiga	ARI	43	Road gray black hat Avnet ad patch	2026/03/26 dbacks43 Jonathan Loáisiga",
-"2026/03/26	Christian Vázquez	HOU	2	Home white Oxy ad patch	2026/03/26 astros2 Christian Vázquez",
-"2026/03/26	Walbert Ureña	LAA	57	Road red FBM ad patch	2026/03/26 angels57 Walbert Ureña",
-"2026/03/26	Ramón Urías	STL	29	Home white Stifel ad patch	2026/03/26 cardinals29 Ramón Urías",
-"2026/03/26	Cionel Pérez	WSN	51	Road gray AARP ad patch	2026/03/26 nationals51 Cionel Pérez",
-"2026/03/30	Martín Pérez	ATL	33	Home white Quikrete ad patch	2026/03/30 braves33 Martín Pérez",
-"2026/03/30	Leo Jiménez	MIA	19	Home white ADT ad patch	2026/03/30 marlins19 Leo Jiménez",
-"2026/04/12	Eloy Jiménez	TOR	74	Home royal throwback hat 50th season patch TD ad patch	2026/04/12 bluejays74 Eloy Jiménez",
-"2026/04/12	Johnathan Rodríguez	BAL	62	Home white T. Rowe Price ad patch	2026/04/12 orioles62 Johnathan Rodríguez",
-"2026/04/19	Elias Díaz	KCR	43	Road royal QuikTrip ad patch	2026/04/19 royals43 Elias Díaz",
-"2026/04/25	Yohendrick Piñango	TOR	24	Home royal throwback hat 50th season patch TD ad patch	2026/04/25 bluejays24 Yohendrick Piñango",
-"2026/04/26	Blas Castaño	COL	63	Road purple York Space Systems ad patch	2026/04/26 rockies63 Blas Castaño",
-"2026/04/26	Yacksel Ríos	CHC	57	Road gray 150th season patch Motorola ad patch	2026/04/26 cubs57 Yacksel Ríos",
-"2026/04/28	Luis García	MIN	40	Home white Securian Financial ad patch	2026/04/28 twins40 Luis García",
-"2026/04/29	Elmer Rodríguez	NYY	71	Road gray Starr ad patch	2026/04/29 yankees71 Elmer Rodríguez",
-"2026/05/01	Andy Ibáñez	NYM	77	Road gray Davey Johnson DAVEY memorial patch New York-Presbyterian ad patch	2026/05/01 mets77 Andy Ibáñez",
-"2026/05/03	José Azocar	ATL	38	Road gray Quikrete ad patch	2026/05/03 braves38 José Azocar",
-"2026/05/04	José Suarez	SEA	62	Home white 50th season patch Nintendo ad patch	2026/05/04 mariners62 José Suarez",
-"2026/05/04	Jesús Rodríguez	SFG	79	Home cream Airwallex ad patch	2026/05/04 giants79 Jesús Rodríguez",
-"2026/05/07	Rodolfo Durán	SDP	48	Home white Randy Jones 35 memorial patch Motorola ad patch	2026/05/07 padres48 Rodolfo Durán",
-"2026/05/08	Yoendrys Gómez	MIN	94	Road gray Securian Financial ad patch	2026/05/08 twins94 Yoendrys Gómez",
-"2026/05/08	Omar Martínez	LAA	66	Road red Garret Anderson GA memorial patch FBM ad patch	2026/05/08 angels66 Omar Martínez",
-"2026/05/11	Domingo González	SEA	46	Road navy 50th season patch Nintendo ad patch	2026/05/11 mariners46 Domingo González",
-"2026/05/12	Sandy León	ATL	9	Home white Quikrete ad patch	2026/05/12 braves9 Sandy León",
-"2026/05/15	José Suarez	ATH	54	Home white Armed Forces hat 125th season patch Las Vegas ad patch	2026/05/15 athletics54 José Suarez",
-"2026/05/18	Jonathan Hernández	LAD	29	Road royal Guggenheim ad patch	2026/05/18 dodgers29 Jonathan Hernández",
-"2026/05/22	Pedro Ramírez	CHC	75	Home powder Motorola ad patch	2026/05/22 cubs75 Pedro Ramírez",
-"2026/05/29	Nelson Velázquez	STL	38	City connect Stifel ad patch	2026/05/29 cardinals38 Nelson Velázquez",
-"2026/05/30	Cionel Pérez	NYM	52	City connect Davey Johnson DAVEY memorial patch New York-Presbyterian ad patch	2026/05/30 mets52 Cionel Pérez",
-"2026/06/06	Elias Díaz	TEX	35	Home white blue hat Energy Transfer ad patch	2026/06/06 rangers35 Elias Díaz",
-"2026/06/06	Ali Sánchez	NYY	39	Home white John Sterling memorial patch Starr ad patch	2026/06/06 yankees39 Ali Sánchez",
-"2026/06/22	Luis Urías	TOR	48	Home white throwback hat 50th season patch TD ad patch	2026/06/22 bluejays48 Luis Urías",
-"2026/07/05	Guillo Zuñiga	NYM	46	Road royal Davey Johnson DAVEY memorial patch New York-Presbyterian ad patch	2026/07/05 mets46 Guillo Zuñiga",
-"2026/07/19	Elieser Hernández	ATL	57	Home white Quikrete ad patch	2026/07/19 braves57 Elieser Hernández",
-"2026/08/03	Jonathan Hernández	LAD	26	Road gray Dodgers Guggenheim ad patch	2026/08/03 dodgers26 Jonathan Hernández",
-"2026/08/03	Luis García Jr.	NYY	26	Home white John Sterling memorial patch Starr ad patch	2026/08/03 yankees26 Luis García Jr.",
-"2026/08/04	Carlos Narváez	BAL	75	Home white T. Rowe Price ad patch	2026/08/04 orioles75 Carlos Narváez",
-"2026/08/04	Huascar Brazobán	CHW	50	Road black CME Group ad patch	2026/08/04 whitesox50 Huascar Brazobán",
-"2026/08/04	Héctor Rodríguez	CIN	43	Home white Kroger ad patch	2026/08/04 reds43 Héctor Rodríguez",
-"2026/08/04	Yilber Díaz	DET	62	Road gray Meijer ad patch	2026/08/04 tigers62 Yilber Díaz",
-"2026/08/04	Moisés Ballesteros	LAA	13	Road red Garret Anderson GA memorial patch FBM ad patch	2026/08/04 angels13 Moisés Ballesteros",
-"2026/08/04	Seranthony Domínguez	SEA	58	Home white 50th season patch Nintendo ad patch	2026/08/04 mariners58 Seranthony Domínguez",
-"2026/08/04	José Soriano	TOR	40	Road gray 50th season patch TD ad patch	2026/08/04 bluejays40 José Soriano",
-"2026/08/11	Nelson Velázquez	HOU	30	Road gray Oxy ad patch	2026/08/11 astros30 Nelson Velázquez",
-"2026/08/14	José Urquidy	CHW	70	Road black CME Group ad patch	2026/08/14 whitesox70 José Urquidy",
-"2026/08/15	Joshua Báez	STL	22	Road powder Stifel ad patch	2026/08/15 cardinals22 Joshua Báez",
-"2026/08/29	Wikelman González	MIA	67	Road black ADT ad patch	2026/08/29 marlins67 Wikelman González",
-"2026/09/01	Luis De León	BAL	81	Road orange T. Rowe Price ad patch	2026/09/01 orioles81 Luis De León",
-"2026/09/05	Vimael Machín	COL	25	Home white York Space Systems ad patch	2026/09/05 rockies25 Vimael Machín",
-"2026/09/15	Jesús Sánchez	ARI	18	Home cream Roberto Clemente Day patch Avnet ad patch	2026/09/15 dbacks18 Jesús Sánchez",
-"2026/09/16	José Barrero	BAL	54	Road black B hat T. Rowe Price ad patch	2026/09/16 orioles54 José Barrero",
-"2026/09/18	José Rodríguez	TOR	64	Road gray 50th season patch TD ad patch	2026/09/18 bluejays64 José Rodríguez",
-"2026/09/18	José Urquidy	PHI	70	Road gray IBX ad patch	2026/09/18 phillies70 José Urquidy",
-"2026/09/18	Michel Otañez	TEX	58	City connect Energy Transfer ad patch	2026/09/18 rangers58 Michel Otañez",
+"2013/04/01	Ender Inciarte	PHI	43	Road gray Sandy Hook patch	2013/04/01 phillies43 Ender Inciarte"
 ];
 
 // BACK-OF-JERSEY NAME OVERRIDES

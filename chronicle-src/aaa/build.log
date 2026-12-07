@@ -1,0 +1,2 @@
+usage: build.py [-h] [--date DATE] [--push] [--force]
+build.py: error: unrecognized arguments: /Users/luke/logos-site/tools/logo_page_sync.py
