@@ -69,6 +69,12 @@ MAX_SOURCE_MEGAPIXELS = 1000   # Pillow refuses images over ~179 megapixels by d
                                # files from the internet); your own logos can be bigger than that
 IMAGES_BACKUP_DIR = "/Users/luke/logos-site-images-backup"   # outside the site; made once
 MANIFEST = os.path.join(TOOL_DIR, "icloud-import.json")
+# "Recently added" on the logos page: when each site logo was added or last changed in iCloud
+LOGO_TIMES = os.path.join(TOOL_DIR, "logo-times.json")
+RECENT_FILE = os.path.join(SITE_DIR, "data", "recent-logos.js")
+RECENT_COUNT = 10
+LEAGUE_LABELS = {"mlb-teams": "MLB", "triple-a-teams": "Triple-A", "lmb-teams": "LMB",
+                 "lidom-teams": "LIDOM", "nba-teams": "NBA", "nfl-teams": "NFL", "wbc-teams": "WBC"}
 SETTLE_SECONDS = 10                   # leave files alone until they've stopped changing (still copying)
 NOTIFY = True                         # macOS notification when a page is updated
 
@@ -412,11 +418,12 @@ def icloud_import(dry_run):
         manifest = json.load(open(MANIFEST, encoding="utf-8"))
     except (OSError, ValueError):
         manifest = {}
+    times = load_times()
     # Changing any of these redoes every logo on the next run
     settings = f"scale{SCALE}|max{MAX_SIDE}|{USE_PNGQUANT and bool(find_tool('pngquant'))}"
 
     to_copy, upgraded = [], False
-    reasons = {}
+    reasons, why_by_dest = {}, {}
     # Renaming a logo in iCloud (a new year, a fixed typo, a different folder) keeps its
     # date and size. Those are matched to the site copy made before the rename, which is
     # reused instead of downloading the logo from iCloud again.
@@ -471,6 +478,7 @@ def icloud_import(dry_run):
                    "site copy missing" if not os.path.exists(dest) else
                    "site copy was replaced")
             reasons[why] = reasons.get(why, 0) + 1
+            why_by_dest[dest] = why
 
     # Folders that have at least one iCloud logo are kept as exact copies;
     # folders with none are left alone (team not done yet).
@@ -501,6 +509,8 @@ def icloud_import(dry_run):
                 shutil.copy2(old, dest)
                 dst = os.stat(dest)
                 manifest[dest] = sig + [dst.st_size, int(dst.st_mtime)]
+                if old in times:
+                    times[dest] = times[old]       # a rename isn't a new logo: it keeps its place
             changed.add(os.path.dirname(dest))
             reused += 1
             log(f"{prefix}Renamed: {os.path.relpath(old, SITE_DIR)} -> {os.path.relpath(dest, SITE_DIR)} (no download needed)")
@@ -524,6 +534,12 @@ def icloud_import(dry_run):
                 continue
             dst = os.stat(dest)
             manifest[dest] = sig + [dst.st_size, int(dst.st_mtime)]
+            why = why_by_dest.get(dest)
+            if why == "new logo":
+                times[dest] = [int(time.time()), "added"]
+            elif why == "changed in iCloud":
+                times[dest] = [int(time.time()), "updated"]
+            # (redone for a setting change or a missing copy: not news, keeps its time)
         changed.add(os.path.dirname(dest))
         if len(to_copy) <= 40:
             log(f"{prefix}iCloud -> {os.path.relpath(dest, SITE_DIR)}")
@@ -546,6 +562,8 @@ def icloud_import(dry_run):
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(manifest, f, indent=0)
         os.replace(tmp, MANIFEST)
+    if not dry_run:
+        save_times(times)
 
     # Things to look at (logged only when something changed, or on a dry run, to keep the log short)
     if dry_run or changed:
@@ -570,6 +588,100 @@ def icloud_import(dry_run):
     return changed
 
 
+def load_times():
+    try:
+        return json.load(open(LOGO_TIMES, encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def save_times(times):
+    tmp = LOGO_TIMES + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(times, f, indent=0)
+    os.replace(tmp, LOGO_TIMES)
+
+
+def page_title(page):
+    """'Chicago Cubs' from a team page's <h1> or <title>, without words like 'Logos'."""
+    try:
+        text = open(page, encoding="utf-8").read()
+    except (OSError, UnicodeDecodeError):
+        return None
+    for pat in (r"<h1[^>]*>(.*?)</h1>", r"<title>(.*?)</title>"):
+        m = re.search(pat, text, re.S | re.I)
+        if m:
+            t = re.sub(r"<[^>]+>", "", m.group(1)).strip()
+            t = re.sub(r"\s*[-|–—]\s*.*$", "", t)                  # "Chicago Cubs | Luke's Logos"
+            t = re.sub(r"\s+(Logos?|Logo History)$", "", t, flags=re.I).strip()
+            if t:
+                return t
+    return None
+
+
+def update_recent(pages_by_folder, dry_run):
+    """Writes data/recent-logos.js: the RECENT_COUNT logos most recently added or
+    changed in iCloud, for the "Recently added" section of the logos page."""
+    try:
+        manifest = json.load(open(MANIFEST, encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    times = load_times()
+    seeded = False
+    entries = []
+    for dest, rec in manifest.items():
+        if len(rec) != 6 or not isinstance(rec[4], int) or not os.path.exists(dest):
+            continue
+        if dest not in times:
+            # Logos copied before this feature: use when the iCloud file was last changed
+            times[dest] = [int(rec[1]), "added"]
+            seeded = True
+        when, kind = times[dest]
+        entries.append((when, dest, kind))
+    # forget logos that are gone
+    live = {d for _, d, _ in entries}
+    for d in [d for d in times if d not in live]:
+        del times[d]
+        seeded = True
+    if seeded and not dry_run:
+        save_times(times)
+
+    titles = {}
+    out = []
+    for when, dest, kind in sorted(entries, reverse=True)[:RECENT_COUNT]:
+        folder = os.path.dirname(dest)
+        league_folder = os.path.basename(os.path.dirname(folder))
+        pages = pages_by_folder.get(os.path.normpath(folder), [])
+        page = pages[0] if pages else None
+        if page and page not in titles:
+            titles[page] = page_title(page)
+        team = (titles.get(page) if page else None) or os.path.basename(folder).replace("-", " ").title()
+        out.append({
+            "name":   os.path.splitext(os.path.basename(dest))[0],
+            "img":    os.path.relpath(dest, SITE_DIR).replace(os.sep, "/"),
+            "page":   os.path.relpath(page, SITE_DIR).replace(os.sep, "/") if page else None,
+            "team":   team,
+            "league": LEAGUE_LABELS.get(league_folder, ""),
+            "kind":   kind,
+            "time":   when,
+        })
+    text = "window.RECENT_LOGOS = " + json.dumps(out, ensure_ascii=False, indent=1) + ";\n"
+    try:
+        if open(RECENT_FILE, encoding="utf-8").read() == text:
+            return
+    except OSError:
+        pass
+    if dry_run:
+        log(f"(dry run) Would update {os.path.relpath(RECENT_FILE, SITE_DIR)}")
+        return
+    os.makedirs(os.path.dirname(RECENT_FILE), exist_ok=True)
+    with open(RECENT_FILE + ".tmp", "w", encoding="utf-8") as f:
+        f.write(text)
+    os.replace(RECENT_FILE + ".tmp", RECENT_FILE)
+    log(f"Updated {os.path.relpath(RECENT_FILE, SITE_DIR)} (newest: {out[0]['team']} — {out[0]['name']})" if out else
+        f"Updated {os.path.relpath(RECENT_FILE, SITE_DIR)}")
+
+
 def main():
     dry_run = "--dry-run" in sys.argv
     # Only one copy runs at a time (the 30-second schedule vs. a run you started yourself)
@@ -583,7 +695,8 @@ def main():
         log(f"! Site folder not found: {SITE_DIR}")
         return 1
     icloud_import(dry_run)
-    for folder, pages in sorted(find_pages().items()):
+    pages_by_folder = find_pages()
+    for folder, pages in sorted(pages_by_folder.items()):
         if not os.path.isdir(folder):
             # A cleared/removed team folder: its page should list no logos
             for page in pages:
@@ -616,6 +729,7 @@ def main():
                 log(f"    - {n}")
             if not dry_run:
                 notify("Logo page updated", f"{team}: {summary}")
+    update_recent(pages_by_folder, dry_run)
 
 
 if __name__ == "__main__":

@@ -6,6 +6,15 @@
     <title>Luke's Logos</title>
     <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/png" href="images/navigation/favicon.png">
+    <style>
+        /* Recently added logos (filled in from data/recent-logos.js, which the logo sync rewrites) */
+        .recent-logos { max-width: 1200px; margin: 40px auto 0; padding: 0 20px 40px; }
+        .recent-logos h2 { text-align: center; margin: 0 0 18px; }
+        .recent-logos .logo-name { font-size: 0.95em; }
+        .recent-logos .recent-meta { font-size: 0.8em; font-weight: normal; opacity: 0.75; margin-top: 3px; }
+        .recent-logos .logo-image-wrapper img { object-fit: contain; }
+        .recent-logos[hidden] { display: none; }
+    </style>
 </head>
 <body>
     <a href="index.html" class="back-btn">← Back to Home</a>
@@ -79,6 +88,43 @@
         </div>
     </a>
 </div>
+
+        <section class="recent-logos" id="recent-logos" hidden>
+            <h2>Recently Added</h2>
+            <div class="logo-grid" id="recent-grid"></div>
+        </section>
     </main>
+
+<script src="data/recent-logos.js"></script>
+<script>
+/* The 10 logos most recently added or changed. data/recent-logos.js is rewritten by
+   tools/logo_page_sync.py whenever logos change, so this page never needs editing.
+   Each card opens the team page the logo is on. */
+(function () {
+    var logos = window.RECENT_LOGOS || [];
+    if (!logos.length) return;
+    var esc = function (s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    };
+    var when = function (t) {
+        return new Date(t * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    };
+    document.getElementById('recent-grid').innerHTML = logos.map(function (l) {
+        var inner =
+            '<div class="logo-image-wrapper"><img src="' + esc(encodeURI(l.img)) + '" alt="' + esc(l.team + ' ' + l.name) + '" loading="lazy"></div>' +
+            '<div class="logo-caption">' +
+                '<div class="logo-name">' + esc(l.name) + '</div>' +
+                '<div class="recent-meta">' + esc(l.team) + (l.league ? ' · ' + esc(l.league) : '') + '</div>' +
+                '<div class="recent-meta">' + (l.kind === 'updated' ? 'Updated ' : 'Added ') + when(l.time) + '</div>' +
+            '</div>';
+        return l.page
+            ? '<a href="' + esc(encodeURI(l.page)) + '" class="logo-card">' + inner + '</a>'
+            : '<div class="logo-card">' + inner + '</div>';
+    }).join('');
+    document.getElementById('recent-logos').hidden = false;
+})();
+</script>
 </body>
 </html>
