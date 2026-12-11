@@ -92,10 +92,10 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 63,P,Oddy Nunez,L,Estrellas Orientales,Active
 64,P,Oscar De La Cruz,R,Estrellas Orientales,Active
 65,P,Geison Urbaez,R,Estrellas Orientales,Active
+71,P,Thyago Vieira,R,Estrellas Orientales,Active
 76,P,Felipe De La Cruz,L,Estrellas Orientales,Active
 78,P,Gregory Santos,R,Estrellas Orientales,Active
 82,P,Robinson Piña,R,Estrellas Orientales,Active
-91,P,Thyago Vieira,R,Estrellas Orientales,Active
 99,P,Jefry Yan,L,Estrellas Orientales,Active
 2,C,Carlos Martínez,R,Estrellas Orientales,Active
 70,C,Leo Bernal,S,Estrellas Orientales,Active
@@ -323,7 +323,7 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 22,OF,Victor Robles,R,Leones del Escogido,Inactive
 38,OF,Jimmy Paredes,S,Leones del Escogido,Inactive
 50,OF,Carlos Jimenez,L,Leones del Escogido,Inactive
-0,P,Jordi Martinez,L,Tigres del Licey,Active
+00,P,Jordi Martinez,L,Tigres del Licey,Active
 40,P,J.C. Mejía,R,Tigres del Licey,Active
 47,P,Ofreidy Gómez,R,Tigres del Licey,Active
 48,P,Koh Nakagawa,R,Tigres del Licey,Active
@@ -332,10 +332,10 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 73,P,Robinson Ortiz,L,Tigres del Licey,Active
 83,P,Oliver Ortega,R,Tigres del Licey,Active
 84,P,Ulises Joaquin,R,Tigres del Licey,Active
+85,P,Gerald Ogando,R,Tigres del Licey,Active
 89,P,Andrew Pérez,L,Tigres del Licey,Active
-91,P,Gerald Ogando,R,Tigres del Licey,Active
 21,C,Francisco Mejía,S,Tigres del Licey,Active
-32,C,Korey Lee,R,Tigres del Licey,Active
+33,C,Korey Lee,R,Tigres del Licey,Active
 93,C,Kody Huff,R,Tigres del Licey,Active
 6,INF,Domingo Leyba,S,Tigres del Licey,Active
 16,INF,Gustavo Nunez,S,Tigres del Licey,Active
@@ -351,6 +351,7 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 74,OF,Angel Ortiz,L,Tigres del Licey,Active
 76,OF,Estevan Florial,L,Tigres del Licey,Active
 94,OF,Yamal Encarnacion,S,Tigres del Licey,Active
+,OF,Carlos Jimenez,L,Tigres del Licey,Active
 18,P,Luis Gil,R,Tigres del Licey,Inactive
 23,P,Adonis Medina,R,Tigres del Licey,Inactive
 43,P,Nico Tellache,L,Tigres del Licey,Inactive
