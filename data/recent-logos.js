@@ -1,92 +1,92 @@
 window.RECENT_LOGOS = [
  {
-  "name": "Wordmark logo 2014-present",
-  "img": "images/nba-teams/new-orleans-pelicans/Wordmark logo 2014-present.png",
-  "page": "images/nba/new-orleans-pelicans.html",
-  "team": "New Orleans Pelicans",
-  "league": "NBA",
+  "name": "Primary logo 2021-present",
+  "img": "images/triple-a-teams/worcester-red-sox/Primary logo 2021-present.png",
+  "page": "images/triple-a/worcester-red-sox.html",
+  "team": "Worcester Red Sox",
+  "league": "Triple-A",
   "kind": "added",
-  "time": 1797107086
+  "time": 1797228446
  },
  {
-  "name": "Primary logo 2024-present",
-  "img": "images/nba-teams/new-orleans-pelicans/Primary logo 2024-present.png",
-  "page": "images/nba/new-orleans-pelicans.html",
-  "team": "New Orleans Pelicans",
-  "league": "NBA",
+  "name": "Primary logo 2015-present",
+  "img": "images/triple-a-teams/tacoma-rainiers/Primary logo 2015-present.png",
+  "page": "images/triple-a/tacoma-rainiers.html",
+  "team": "Tacoma Rainiers",
+  "league": "Triple-A",
   "kind": "added",
-  "time": 1797107086
+  "time": 1797228445
  },
  {
-  "name": "Primary logo 2014-2023",
-  "img": "images/nba-teams/new-orleans-pelicans/Primary logo 2014-2023.png",
-  "page": "images/nba/new-orleans-pelicans.html",
-  "team": "New Orleans Pelicans",
-  "league": "NBA",
+  "name": "Primary logo 2019-present",
+  "img": "images/triple-a-teams/syracuse-mets/Primary logo 2019-present.png",
+  "page": "images/triple-a/syracuse-mets.html",
+  "team": "Syracuse Mets",
+  "league": "Triple-A",
   "kind": "added",
-  "time": 1797107085
+  "time": 1797228444
  },
  {
-  "name": "Alternate red N logo 2014-present",
-  "img": "images/nba-teams/new-orleans-pelicans/Alternate red N logo 2014-present.png",
-  "page": "images/nba/new-orleans-pelicans.html",
-  "team": "New Orleans Pelicans",
-  "league": "NBA",
+  "name": "Primary logo 2022-present",
+  "img": "images/triple-a-teams/sugar-land-space-cowboys/Primary logo 2022-present.png",
+  "page": "images/triple-a/sugar-land-space-cowboys.html",
+  "team": "Sugar Land Space Cowboys",
+  "league": "Triple-A",
   "kind": "added",
-  "time": 1797107083
+  "time": 1797228443
  },
  {
-  "name": "Alternate gold N logo 2014-present",
-  "img": "images/nba-teams/new-orleans-pelicans/Alternate gold N logo 2014-present.png",
-  "page": "images/nba/new-orleans-pelicans.html",
-  "team": "New Orleans Pelicans",
-  "league": "NBA",
+  "name": "Primary logo 2021-present",
+  "img": "images/triple-a-teams/st-paul-saints/Primary logo 2021-present.png",
+  "page": "images/triple-a/st-paul-saints.html",
+  "team": "St. Paul Saints",
+  "league": "Triple-A",
   "kind": "added",
-  "time": 1797107082
+  "time": 1797228442
  },
  {
-  "name": "Alternate circle logo 2014-present",
-  "img": "images/nba-teams/new-orleans-pelicans/Alternate circle logo 2014-present.png",
-  "page": "images/nba/new-orleans-pelicans.html",
-  "team": "New Orleans Pelicans",
-  "league": "NBA",
+  "name": "Primary logo 2025-present",
+  "img": "images/triple-a-teams/salt-lake-bees/Primary logo 2025-present.png",
+  "page": "images/triple-a/salt-lake-bees.html",
+  "team": "Salt Lake Bees",
+  "league": "Triple-A",
   "kind": "added",
-  "time": 1797107081
+  "time": 1797228440
  },
  {
-  "name": "Alternate blue N logo 2014-present",
-  "img": "images/nba-teams/new-orleans-pelicans/Alternate blue N logo 2014-present.png",
-  "page": "images/nba/new-orleans-pelicans.html",
-  "team": "New Orleans Pelicans",
-  "league": "NBA",
+  "name": "Primary logo 2014-present",
+  "img": "images/triple-a-teams/rochester-red-wings/Primary logo 2014-present.png",
+  "page": "images/triple-a/rochester-red-wings.html",
+  "team": "Rochester Red Wings",
+  "league": "Triple-A",
   "kind": "added",
-  "time": 1797107079
+  "time": 1797228439
  },
  {
-  "name": "Alternate bird-de-lis logo 2014-present",
-  "img": "images/nba-teams/new-orleans-pelicans/Alternate bird-de-lis logo 2014-present.png",
-  "page": "images/nba/new-orleans-pelicans.html",
-  "team": "New Orleans Pelicans",
-  "league": "NBA",
+  "name": "Primary logo 2009-present",
+  "img": "images/triple-a-teams/reno-aces/Primary logo 2009-present.png",
+  "page": "images/triple-a/reno-aces.html",
+  "team": "Reno Aces",
+  "league": "Triple-A",
   "kind": "added",
-  "time": 1797107079
+  "time": 1797228438
  },
  {
-  "name": "Alternate bird logo 2014-present",
-  "img": "images/nba-teams/new-orleans-pelicans/Alternate bird logo 2014-present.png",
-  "page": "images/nba/new-orleans-pelicans.html",
-  "team": "New Orleans Pelicans",
-  "league": "NBA",
+  "name": "Primary logo 2011-present",
+  "img": "images/triple-a-teams/omaha-storm-chasers/Primary logo 2011-present.png",
+  "page": "images/triple-a/omaha-storm-chasers.html",
+  "team": "Omaha Storm Chasers",
+  "league": "Triple-A",
   "kind": "added",
-  "time": 1797107077
+  "time": 1797228437
  },
  {
-  "name": "Alternate NOLA logo 2014-2023",
-  "img": "images/nba-teams/new-orleans-pelicans/Alternate NOLA logo 2014-2023.png",
-  "page": "images/nba/new-orleans-pelicans.html",
-  "team": "New Orleans Pelicans",
-  "league": "NBA",
+  "name": "Primary logo 2016-present",
+  "img": "images/triple-a-teams/norfolk-tides/Primary logo 2016-present.png",
+  "page": "images/triple-a/norfolk-tides.html",
+  "team": "Norfolk Tides",
+  "league": "Triple-A",
   "kind": "added",
-  "time": 1797107075
+  "time": 1797228436
  }
 ];
