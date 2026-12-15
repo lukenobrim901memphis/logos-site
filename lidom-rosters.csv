@@ -326,7 +326,7 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 22,OF,Victor Robles,R,Leones del Escogido,Inactive
 38,OF,Jimmy Paredes,S,Leones del Escogido,Inactive
 50,OF,Carlos Jimenez,L,Leones del Escogido,Inactive
-0,P,Jordi Martinez,L,Tigres del Licey,Active
+00,P,Jordi Martinez,L,Tigres del Licey,Active
 23,P,Adonis Medina,R,Tigres del Licey,Active
 40,P,J.C. Mejía,R,Tigres del Licey,Active
 48,P,Koh Nakagawa,R,Tigres del Licey,Active

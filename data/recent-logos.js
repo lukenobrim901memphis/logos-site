@@ -1,92 +1,92 @@
 window.RECENT_LOGOS = [
  {
-  "name": "Primary logo 2021-present",
-  "img": "images/triple-a-teams/worcester-red-sox/Primary logo 2021-present.png",
-  "page": "images/triple-a/worcester-red-sox.html",
-  "team": "Worcester Red Sox",
-  "league": "Triple-A",
-  "kind": "added",
-  "time": 1797228446
- },
- {
-  "name": "Primary logo 2015-present",
-  "img": "images/triple-a-teams/tacoma-rainiers/Primary logo 2015-present.png",
-  "page": "images/triple-a/tacoma-rainiers.html",
-  "team": "Tacoma Rainiers",
-  "league": "Triple-A",
-  "kind": "added",
-  "time": 1797228445
- },
- {
-  "name": "Primary logo 2019-present",
-  "img": "images/triple-a-teams/syracuse-mets/Primary logo 2019-present.png",
-  "page": "images/triple-a/syracuse-mets.html",
-  "team": "Syracuse Mets",
-  "league": "Triple-A",
-  "kind": "added",
-  "time": 1797228444
- },
- {
-  "name": "Primary logo 2022-present",
-  "img": "images/triple-a-teams/sugar-land-space-cowboys/Primary logo 2022-present.png",
-  "page": "images/triple-a/sugar-land-space-cowboys.html",
-  "team": "Sugar Land Space Cowboys",
-  "league": "Triple-A",
-  "kind": "added",
-  "time": 1797228443
- },
- {
-  "name": "Primary logo 2021-present",
-  "img": "images/triple-a-teams/st-paul-saints/Primary logo 2021-present.png",
-  "page": "images/triple-a/st-paul-saints.html",
-  "team": "St. Paul Saints",
-  "league": "Triple-A",
-  "kind": "added",
-  "time": 1797228442
- },
- {
-  "name": "Primary logo 2025-present",
-  "img": "images/triple-a-teams/salt-lake-bees/Primary logo 2025-present.png",
-  "page": "images/triple-a/salt-lake-bees.html",
-  "team": "Salt Lake Bees",
-  "league": "Triple-A",
-  "kind": "added",
-  "time": 1797228440
- },
- {
-  "name": "Primary logo 2014-present",
-  "img": "images/triple-a-teams/rochester-red-wings/Primary logo 2014-present.png",
-  "page": "images/triple-a/rochester-red-wings.html",
-  "team": "Rochester Red Wings",
-  "league": "Triple-A",
-  "kind": "added",
-  "time": 1797228439
- },
- {
-  "name": "Primary logo 2009-present",
-  "img": "images/triple-a-teams/reno-aces/Primary logo 2009-present.png",
+  "name": "Micheladas de Reno copa hat logo 2026",
+  "img": "images/triple-a-teams/reno-aces/Micheladas de Reno copa hat logo 2026.png",
   "page": "images/triple-a/reno-aces.html",
   "team": "Reno Aces",
   "league": "Triple-A",
   "kind": "added",
-  "time": 1797228438
+  "time": 1797240869
  },
  {
-  "name": "Primary logo 2011-present",
-  "img": "images/triple-a-teams/omaha-storm-chasers/Primary logo 2011-present.png",
-  "page": "images/triple-a/omaha-storm-chasers.html",
-  "team": "Omaha Storm Chasers",
+  "name": "Los Corazones de Reno copa hat logo 2022",
+  "img": "images/triple-a-teams/reno-aces/Los Corazones de Reno copa hat logo 2022.png",
+  "page": "images/triple-a/reno-aces.html",
+  "team": "Reno Aces",
   "league": "Triple-A",
   "kind": "added",
-  "time": 1797228437
+  "time": 1797240803
  },
  {
-  "name": "Primary logo 2016-present",
-  "img": "images/triple-a-teams/norfolk-tides/Primary logo 2016-present.png",
-  "page": "images/triple-a/norfolk-tides.html",
-  "team": "Norfolk Tides",
+  "name": "Los Corazones de Reno copa jersey logo 2022",
+  "img": "images/triple-a-teams/reno-aces/Los Corazones de Reno copa jersey logo 2022.png",
+  "page": "images/triple-a/reno-aces.html",
+  "team": "Reno Aces",
   "league": "Triple-A",
   "kind": "added",
-  "time": 1797228436
+  "time": 1797240769
+ },
+ {
+  "name": "Los Corazones de Reno copa jersey logo 2019-2021",
+  "img": "images/triple-a-teams/reno-aces/Los Corazones de Reno copa jersey logo 2019-2021.png",
+  "page": "images/triple-a/reno-aces.html",
+  "team": "Reno Aces",
+  "league": "Triple-A",
+  "kind": "added",
+  "time": 1797240767
+ },
+ {
+  "name": "Los Corazones de Reno copa hat logo 2019-2021",
+  "img": "images/triple-a-teams/reno-aces/Los Corazones de Reno copa hat logo 2019-2021.png",
+  "page": "images/triple-a/reno-aces.html",
+  "team": "Reno Aces",
+  "league": "Triple-A",
+  "kind": "added",
+  "time": 1797240766
+ },
+ {
+  "name": "La Familia de Tacoma copa jersey logo 2019-2020",
+  "img": "images/triple-a-teams/tacoma-rainiers/La Familia de Tacoma copa jersey logo 2019-2020.png",
+  "page": "images/triple-a/tacoma-rainiers.html",
+  "team": "Tacoma Rainiers",
+  "league": "Triple-A",
+  "kind": "added",
+  "time": 1797238631
+ },
+ {
+  "name": "La Familia de Tacoma copa hat logo 2019-2020",
+  "img": "images/triple-a-teams/tacoma-rainiers/La Familia de Tacoma copa hat logo 2019-2020.png",
+  "page": "images/triple-a/tacoma-rainiers.html",
+  "team": "Tacoma Rainiers",
+  "league": "Triple-A",
+  "kind": "added",
+  "time": 1797238630
+ },
+ {
+  "name": "White hat logo 2009-2021",
+  "img": "images/triple-a-teams/reno-aces/White hat logo 2009-2021.png",
+  "page": "images/triple-a/reno-aces.html",
+  "team": "Reno Aces",
+  "league": "Triple-A",
+  "kind": "added",
+  "time": 1797238597
+ },
+ {
+  "name": "Red jersey logo 2022-2024",
+  "img": "images/triple-a-teams/reno-aces/Red jersey logo 2022-2024.png",
+  "page": "images/triple-a/reno-aces.html",
+  "team": "Reno Aces",
+  "league": "Triple-A",
+  "kind": "added",
+  "time": 1797238597
+ },
+ {
+  "name": "Navy jersey logo 2022-2024",
+  "img": "images/triple-a-teams/reno-aces/Navy jersey logo 2022-2024.png",
+  "page": "images/triple-a/reno-aces.html",
+  "team": "Reno Aces",
+  "league": "Triple-A",
+  "kind": "added",
+  "time": 1797238596
  }
 ];
