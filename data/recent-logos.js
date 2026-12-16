@@ -1,5 +1,32 @@
 window.RECENT_LOGOS = [
  {
+  "name": "Road gray jersey logo 2015-2020",
+  "img": "images/triple-a-teams/pawtucket-red-sox/Road gray jersey logo 2015-2020.png",
+  "page": "images/triple-a/pawtucket-red-sox.html",
+  "team": "Pawtucket Red Sox",
+  "league": "Triple-A",
+  "kind": "added",
+  "time": 1797378228
+ },
+ {
+  "name": "Red jersey logo 2015-2020",
+  "img": "images/triple-a-teams/pawtucket-red-sox/Red jersey logo 2015-2020.png",
+  "page": "images/triple-a/pawtucket-red-sox.html",
+  "team": "Pawtucket Red Sox",
+  "league": "Triple-A",
+  "kind": "added",
+  "time": 1797378228
+ },
+ {
+  "name": "Navy jersey logo 2015-2020",
+  "img": "images/triple-a-teams/pawtucket-red-sox/Navy jersey logo 2015-2020.png",
+  "page": "images/triple-a/pawtucket-red-sox.html",
+  "team": "Pawtucket Red Sox",
+  "league": "Triple-A",
+  "kind": "added",
+  "time": 1797378227
+ },
+ {
   "name": "Micheladas de Reno copa hat logo 2026",
   "img": "images/triple-a-teams/reno-aces/Micheladas de Reno copa hat logo 2026.png",
   "page": "images/triple-a/reno-aces.html",
@@ -61,32 +88,5 @@ window.RECENT_LOGOS = [
   "league": "Triple-A",
   "kind": "added",
   "time": 1797238630
- },
- {
-  "name": "White hat logo 2009-2021",
-  "img": "images/triple-a-teams/reno-aces/White hat logo 2009-2021.png",
-  "page": "images/triple-a/reno-aces.html",
-  "team": "Reno Aces",
-  "league": "Triple-A",
-  "kind": "added",
-  "time": 1797238597
- },
- {
-  "name": "Red jersey logo 2022-2024",
-  "img": "images/triple-a-teams/reno-aces/Red jersey logo 2022-2024.png",
-  "page": "images/triple-a/reno-aces.html",
-  "team": "Reno Aces",
-  "league": "Triple-A",
-  "kind": "added",
-  "time": 1797238597
- },
- {
-  "name": "Navy jersey logo 2022-2024",
-  "img": "images/triple-a-teams/reno-aces/Navy jersey logo 2022-2024.png",
-  "page": "images/triple-a/reno-aces.html",
-  "team": "Reno Aces",
-  "league": "Triple-A",
-  "kind": "added",
-  "time": 1797238596
  }
 ];
