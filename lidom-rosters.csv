@@ -171,10 +171,10 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 54,P,Ryan Anderson,L,Gigantes del Cibao,Active
 57,P,Hansel Robles,R,Gigantes del Cibao,Active
 60,P,Alimber Santa,R,Gigantes del Cibao,Active
-61,P,Kelvin Cáceres,R,Gigantes del Cibao,Active
 70,P,Tyler Thomas,L,Gigantes del Cibao,Active
 72,P,Anderson Pilar,R,Gigantes del Cibao,Active
 85,P,Domingo Gonzalez,R,Gigantes del Cibao,Active
+,P,Kelvin Cáceres,R,Gigantes del Cibao,Active
 16,C,Frank Rodriguez,R,Gigantes del Cibao,Active
 63,C,Jair Camargo,R,Gigantes del Cibao,Active
 99,C,Gary Sánchez,R,Gigantes del Cibao,Active
@@ -333,13 +333,13 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 48,P,Koh Nakagawa,R,Tigres del Licey,Active
 53,P,Vladimir Gutierrez,R,Tigres del Licey,Active
 58,P,Michael Arias,R,Tigres del Licey,Active
-60,P,José Marte,R,Tigres del Licey,Active
 65,P,Luis Frías,R,Tigres del Licey,Active
 73,P,Robinson Ortiz,L,Tigres del Licey,Active
 79,P,Carlos Duran,R,Tigres del Licey,Active
 83,P,Oliver Ortega,R,Tigres del Licey,Active
 84,P,Ulises Joaquin,R,Tigres del Licey,Active
 89,P,Andrew Pérez,L,Tigres del Licey,Active
+,P,José Marte,R,Tigres del Licey,Active
 21,C,Francisco Mejía,S,Tigres del Licey,Active
 71,C,Bryan Lavastida,R,Tigres del Licey,Active
 91,C,Korey Lee,R,Tigres del Licey,Active
@@ -425,7 +425,7 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 62,INF,Manuel Pena,L,Toros del Este,Active
 66,INF,Wilmer Difo,S,Toros del Este,Active
 8,OF,Gilberto Celestino,R,Toros del Este,Active
-26,OF,Mike Rosario,L,Toros del Este,Active
+16,OF,Mike Rosario,L,Toros del Este,Active
 36,OF,Ronny Simon,S,Toros del Este,Active
 65,OF,Ismael Alcantara,R,Toros del Este,Active
 67,OF,Felix Reyes,R,Toros del Este,Active
