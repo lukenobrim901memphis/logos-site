@@ -22,6 +22,7 @@
 ,INF,Casey Yamauchi,R,Albuquerque,Active,No
 ,P,Bruce Zimmermann,L,Albuquerque,Active,No
 ,INF,Jacob Amaya,R,Buffalo,Active,No
+,INF,Rodolfo Castro,R,Buffalo,Active,No
 ,P,Javen Coleman,L,Buffalo,Active,No
 ,P,Nic Enright,R,Buffalo,Active,No
 35,P,Lazaro Estrada,R,Buffalo,Active,No
@@ -186,8 +187,10 @@
 22,P,Cristhian Tortosa,L,Indianapolis,Active,No
 6,P,Michael Walsh,R,Indianapolis,Active,No
 33,P,Connor Wietgrefe,L,Indianapolis,Active,No
+,INF,Francisco Acuna,R,Iowa,Active,No
 4,C,Owen Ayers,S,Iowa,Active,No
 ,P,Brandon Birdsell,R,Iowa,Active,No
+,P,Cody Bolton,R,Iowa,Active,No
 1,C,Daniel Campos,R,Iowa,Active,No
 ,C,Connor Charping,R,Iowa,Active,No
 ,P,Michael Kelly,R,Iowa,Active,No
@@ -211,6 +214,7 @@
 1,OF,Cam Cannarella,L,Jacksonville,Active,No
 10,OF,Brandon Compton,L,Jacksonville,Active,No
 ,P,Tucker Davidson,L,Jacksonville,Active,No
+,C,Logan Driscoll,L,Jacksonville,Active,No
 3,OF,Matthew Etzel,L,Jacksonville,Active,No
 19,C,Garret Forrester,R,Jacksonville,Active,No
 17,OF,Brendan Jones,L,Jacksonville,Active,No
@@ -302,6 +306,7 @@
 ,OF,Jack Hurley,L,Louisville,Active,No
 31,P,Brandon Leibrandt,L,Louisville,Active,No
 20,C,Dayne Leonard,R,Louisville,Active,No
+,INF,Alejo Lopez,S,Louisville,Active,No
 ,OF,Gavin Lux,L,Louisville,Active,No
 32,P,Jared Lyons,R,Louisville,Active,No
 49,P,Hunter Parks,R,Louisville,Active,No
@@ -310,6 +315,7 @@
 26,C,Michael Trautwein,L,Louisville,Active,No
 ,P,Ben Wereski,L,Louisville,Active,No
 ,OF,Tyler Whitaker,R,Louisville,Active,No
+,P,Bryse Wilson,R,Louisville,Active,No
 50,P,Jurrangelo Cijntje,S,Memphis,Active,No
 ,P,Alex Cornwell,L,Memphis,Active,No
 ,INF,Ben Cowles,R,Memphis,Active,No
@@ -376,6 +382,7 @@
 66,P,Christian Herberholz,R,Norfolk,Active,No
 13,OF,Tavian Josenberger,L,Norfolk,Active,No
 25,P,Ryan Long,R,Norfolk,Active,No
+,INF,Ernesto Martinez Jr.,L,Norfolk,Active,No
 ,P,Robinson Martínez,R,Norfolk,Active,No
 ,P,Ernesto Mercedes,R,Norfolk,Active,No
 ,C,Zach Morgan,R,Norfolk,Active,No
@@ -564,6 +571,7 @@
 6,INF,Connor McGinnis,L,Scranton/Wilkes-Barre,Active,No
 19,P,Hayden Merda,R,Scranton/Wilkes-Barre,Active,No
 ,P,Eli Morgan,R,Scranton/Wilkes-Barre,Active,No
+,P,Taylor Rashi,R,Scranton/Wilkes-Barre,Active,No
 18,P,Eric Reyzelman,R,Scranton/Wilkes-Barre,Active,No
 33,P,Xavier Rivas,L,Scranton/Wilkes-Barre,Active,No
 ,OF,Victor Robles,R,Scranton/Wilkes-Barre,Active,No
@@ -635,6 +643,7 @@
 ,P,Tommy McCollum,R,Syracuse,Active,No
 45,P,Tyler McLoughlin,R,Syracuse,Active,No
 ,P,Rafael Montero,R,Syracuse,Active,No
+,OF,Cristian Pache,R,Syracuse,Active,No
 29,C,Kevin Parada,R,Syracuse,Active,No
 ,INF,Kyren Paris,R,Syracuse,Active,No
 ,P,Joel Payamps,R,Syracuse,Active,No
