@@ -1,0 +1,31 @@
+<script>
+/* Printing: print the page exactly as it looks on screen, on one sheet of
+   paper the size of the page (two sheets on Mondays with the NFL page),
+   instead of letting the browser reflow it to fit Letter paper. The printer
+   then shrinks that sheet to fit the paper it's loaded with. */
+(function () {
+  var tag = null;
+  function sizeForPrint() {
+    if (tag) return;
+    window._printing = true;
+    var pages = document.querySelectorAll('.page'), w = 0, h = 0;
+    pages.forEach(function (p) { w = Math.max(w, p.offsetWidth); h = Math.max(h, p.scrollHeight); });
+    if (!w || !h) return;
+    tag = document.createElement('style');
+    tag.textContent = '@page{size:' + w + 'px ' + (h + 2) + 'px;margin:0}' +
+                      '@media print{html,body{margin:0;width:' + w + 'px}.spread{margin:0}.page{margin:0}}';
+    document.head.appendChild(tag);
+  }
+  function done() {
+    if (tag) { tag.remove(); tag = null; }
+    window._printing = false;
+  }
+  window.addEventListener('beforeprint', sizeForPrint);
+  window.addEventListener('afterprint', done);
+  if (window.matchMedia) {                       /* Safari */
+    var mq = window.matchMedia('print');
+    var fn = function (e) { if (e.matches) sizeForPrint(); else done(); };
+    if (mq.addEventListener) mq.addEventListener('change', fn); else if (mq.addListener) mq.addListener(fn);
+  }
+})();
+</script>

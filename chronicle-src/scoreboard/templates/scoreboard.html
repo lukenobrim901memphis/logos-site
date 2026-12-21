@@ -248,9 +248,13 @@ document.querySelectorAll('[data-goto]').forEach(function (a) {
       flipTo(location.hash === '#nfl' ? 'nfl-sheet' : 'main-sheet', true);
     });
   });
-  window.addEventListener('resize', function () { clearTimeout(window._agt); window._agt = setTimeout(layoutAll, 150); });
+  window.addEventListener('resize', function () {
+    if (window._printing) return;            /* keep the screen layout while printing */
+    clearTimeout(window._agt); window._agt = setTimeout(layoutAll, 150);
+  });
 })();
 </script>
 {% include "_datenav_js.html" %}
+{% include "_print_js.html" %}
 </body>
 </html>
