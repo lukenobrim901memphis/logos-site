@@ -1,0 +1,222 @@
+.text-spurs {
+    color: #8D9093 !important;
+}
+.text-go-go {
+    color: #0C2340 !important;
+}
+.text-capitanes {
+    color: #1D4289 !important;
+}
+.text-charge {
+    color: #6F263D !important;
+}
+.text-lakers {
+    color: #FFC72C !important;
+}
+.text-skyhawks {
+    color: #C8102E !important;
+}
+.text-blue-coats {
+    color: #003DA5 !important;
+}
+.text-gold {
+    color: #FFC72C !important;
+}
+.text-swarm {
+    color: #211747 !important;
+}
+.text-wolves {
+    color: #1D4289 !important;
+}
+.text-squadron {
+    color: #C8102E !important;
+}
+.text-nets {
+    color: #003DA5 !important;
+}
+.text-celtics {
+    color: #007A33 !important;
+}
+.text-hustle {
+    color: #DA291C !important;
+}
+.text-cruise {
+    color: #1D4289 !important;
+}
+.text-boom {
+    color: #0C2340 !important;
+}
+.text-blue {
+    color: #0072CE !important;
+}
+.text-magic {
+    color: #0050B5 !important;
+}
+.text-raptors-905 {
+    color: #BA0C2F !important;
+}
+.text-vipers {
+    color: #BA0C2F !important;
+}
+.text-remix {
+    color: #C8102E !important;
+}
+.text-stars {
+    color: #330072 !important;
+}
+.text-clippers {
+    color: #0C2340 !important;
+}
+.text-warriors {
+    color: #1D4289 !important;
+}
+.text-skyforce {
+    color: #862633 !important;
+}
+.text-kings {
+    color: #582C83 !important;
+}
+.text-legends {
+    color: #0050B5 !important;
+}
+.text-suns {
+    color: #582C83 !important;
+}
+.text-knicks {
+    color: #003DA5 !important;
+}
+.text-bulls {
+    color: #BA0C2F !important;
+}
+.text-herd {
+    color: #2C5234 !important;
+}
+.text-agua-caliente-clippers-of-ontario {
+    color: #C8102E !important;
+}
+.text-austin-toros {
+    color: #8D9093 !important;
+}
+.text-bakersfield-jam {
+    color: #0C2340 !important;
+}
+.text-birmingham-squadron {
+    color: #C8102E !important;
+}
+.text-canton-charge {
+    color: #6F263D !important;
+}
+.text-delaware-87ers {
+    color: #D50032 !important;
+}
+.text-erie-bayhawks {
+    color: #A6192E !important;
+}
+.text-fort-wayne-mad-ants {
+    color: #041E42 !important;
+}
+.text-grand-rapids-drive {
+    color: #1D4289 !important;
+}
+.text-idaho-stampede {
+    color: #C8102E !important;
+}
+.text-indiana-mad-ants {
+    color: #041E42 !important;
+}
+.text-iowa-energy {
+    color: #0C2340 !important;
+}
+.text-lakeland-magic {
+    color: #0057B7 !important;
+}
+.text-los-angeles-d-fenders {
+    color: #702F8A !important;
+}
+.text-maine-red-claws {
+    color: #D50032 !important;
+}
+.text-nba-g-league-ignite {
+    color: #981E97 !important;
+}
+.text-northern-arizona-suns {
+    color: #211747 !important;
+}
+.text-ontario-clippers {
+    color: #C8102E !important;
+}
+.text-reno-bighorns {
+    color: #582C83 !important;
+}
+.text-south-bay-lakers {
+    color: #582C83 !important;
+}
+.text-springfield-armor {
+    color: #D50032 !important;
+}
+.text-tulsa-66ers {
+    color: #0072CE !important;
+}
+
+/* Throwback groups (same look as the Triple-A theme nights) */
+.identity-header {
+    display: block !important;
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif !important;
+    font-size: 1.25rem !important;
+    font-weight: 700 !important;
+    color: #000000 !important;
+    text-transform: none !important;
+    margin: 0px 0px 0px 20px !important;
+    padding-bottom: 0px !important;
+    line-height: 1.1 !important;
+}
+
+.year-row-label {
+    display: block !important;
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif !important;
+    font-size: 0.75rem !important;
+    font-weight: normal !important;
+    color: #555 !important;
+    margin: 0px 0px 0px 20px !important;
+}
+
+@media (prefers-color-scheme: dark) {
+    .identity-header { color: #ffffff !important; }
+    .year-row-label { color: #bbbbbb !important; }
+}
+
+/* Team names too dark to read on the dark-mode background */
+@media (prefers-color-scheme: dark) {
+    .text-go-go,
+    .text-capitanes,
+    .text-charge,
+    .text-blue-coats,
+    .text-swarm,
+    .text-wolves,
+    .text-nets,
+    .text-cruise,
+    .text-boom,
+    .text-magic,
+    .text-stars,
+    .text-clippers,
+    .text-warriors,
+    .text-skyforce,
+    .text-kings,
+    .text-legends,
+    .text-suns,
+    .text-knicks,
+    .text-herd,
+    .text-bakersfield-jam,
+    .text-canton-charge,
+    .text-erie-bayhawks,
+    .text-fort-wayne-mad-ants,
+    .text-grand-rapids-drive,
+    .text-indiana-mad-ants,
+    .text-iowa-energy,
+    .text-los-angeles-d-fenders,
+    .text-northern-arizona-suns,
+    .text-reno-bighorns,
+    .text-south-bay-lakers {
+        color: #FDFBF7 !important;
+    }
+}

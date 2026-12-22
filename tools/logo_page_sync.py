@@ -54,9 +54,9 @@ IMAGE_EXTENSIONS = {".png"}          # add ".jpg", ".svg" etc. if you ever use t
 ICLOUD_LOGOS = "/Users/luke/Library/Mobile Documents/com~apple~CloudDocs/Sports/Logos"
 LEAGUE_FOLDERS = {      # first word of the iCloud file name -> folder in images/
     "MLB": "mlb-teams", "MiLB": "triple-a-teams", "LMB": "lmb-teams", "LIDOM": "lidom-teams",
-    "NBA": "nba-teams", "NFL": "nfl-teams", "WBC": "wbc-teams",
+    "NBA": "nba-teams", "NBAGL": "g-league-teams", "NFL": "nfl-teams", "WBC": "wbc-teams",
 }
-ICLOUD_SUBFOLDERS = ["MLB", "MiLB", "LMB", "LIDOM", "NBA", "NFL", "WBC"]   # under ICLOUD_LOGOS
+ICLOUD_SUBFOLDERS = ["MLB", "MiLB", "LMB", "LIDOM", "NBA", "NBAGL", "NFL", "WBC"]   # under ICLOUD_LOGOS
 SKIP_SOURCE_FOLDERS = {"not on site"}  # folders (any depth, any capitalization) never copied
 TEAM_LIST = os.path.join(TOOL_DIR, "logo-teams.txt")
 SCALE = 0.70             # each logo on the site is 70% of its original width and height
@@ -74,7 +74,8 @@ LOGO_TIMES = os.path.join(TOOL_DIR, "logo-times.json")
 RECENT_FILE = os.path.join(SITE_DIR, "data", "recent-logos.js")
 RECENT_COUNT = 10
 LEAGUE_LABELS = {"mlb-teams": "MLB", "triple-a-teams": "Triple-A", "lmb-teams": "LMB",
-                 "lidom-teams": "LIDOM", "nba-teams": "NBA", "nfl-teams": "NFL", "wbc-teams": "WBC"}
+                 "lidom-teams": "LIDOM", "nba-teams": "NBA", "g-league-teams": "NBA G League",
+                 "nfl-teams": "NFL", "wbc-teams": "WBC"}
 SETTLE_SECONDS = 10                   # leave files alone until they've stopped changing (still copying)
 NOTIFY = True                         # macOS notification when a page is updated
 
@@ -612,7 +613,7 @@ def page_title(page):
         m = re.search(pat, text, re.S | re.I)
         if m:
             t = re.sub(r"<[^>]+>", "", m.group(1)).strip()
-            t = re.sub(r"\s*[-|–—]\s*.*$", "", t)                  # "Chicago Cubs | Luke's Logos"
+            t = re.sub(r"\s+[-|–—]\s+.*$", "", t)                  # "Chicago Cubs | Luke's Logos" (keeps "Go-Go")
             t = re.sub(r"\s+(Logos?|Logo History)$", "", t, flags=re.I).strip()
             if t:
                 return t

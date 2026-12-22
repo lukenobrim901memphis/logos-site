@@ -1,7 +1,7 @@
 # Logo team list for build-logos.mjs
 #
 # Each line:  LEAGUE  CODE  site-folder  [years]
-#   LEAGUE  the first word of the iCloud file name (MLB, NBA, NFL, MiLB, LIDOM, LMB, WBC)
+#   LEAGUE  the first word of the iCloud file name (MLB, NBA, NBAGL, NFL, MiLB, LIDOM, LMB, WBC)
 #   CODE    the second word (DET, AZU, ...)
 #   folder  the team's folder inside images/<league>-teams/
 #   years   optional, for teams that changed names. The script uses the LAST year in the
@@ -46,11 +46,7 @@ MLB TEX texas-rangers
 MLB TOR toronto-blue-jays
 MLB WSN washington-nationals
 
-MLB * mlb
-MLB KCA -
-MLB BRK -
-MLB SEP -
-MLB WSS -
+MLB * -
 
 # ---------------- NBA -> images/nba-teams ----------------
 NBA ATL atlanta-hawks
@@ -73,6 +69,7 @@ NBA MIA miami-heat
 NBA MIL milwaukee-bucks
 NBA MIN minnesota-timberwolves
 NBA NOH new-orleans-hornets
+NBA NOJ utah-jazz
 NBA NOP new-orleans-pelicans
 NBA NYK new-york-knicks
 NBA OKC oklahoma-city-thunder
@@ -85,6 +82,62 @@ NBA SAS san-antonio-spurs
 NBA TOR toronto-raptors
 NBA UTA utah-jazz
 NBA WAS washington-wizards
+
+# ---------------- NBA G League -> images/g-league-teams ----------------
+NBAGL AUS austin-spurs
+NBAGL CCG capital-city-go-go
+NBAGL MXC capitanes-de-ciudad-de-mexico
+NBAGL CLC cleveland-charge
+NBAGL CVL coachella-valley-lakers
+NBAGL CPS college-park-skyhawks
+NBAGL DEL delaware-blue-coats
+NBAGL GRG grand-rapids-gold
+NBAGL GBO greensboro-swarm
+NBAGL IWA iowa-wolves
+NBAGL LKT laketown-squadron
+NBAGL LIN long-island-nets
+NBAGL MNE maine-celtics
+NBAGL MHU memphis-hustle
+NBAGL MCC motor-city-cruise
+NBAGL NOB noblesville-boom
+NBAGL OKL oklahoma-city-blue
+NBAGL OSC osceola-magic
+NBAGL RAP raptors-905
+NBAGL RGV rio-grande-valley-vipers
+NBAGL RCR rip-city-remix
+NBAGL SLC salt-lake-city-stars
+NBAGL SDC san-diego-clippers
+NBAGL SCW santa-cruz-warriors
+NBAGL SXF sioux-falls-skyforce
+NBAGL STO stockton-kings
+NBAGL TEX texas-legends
+NBAGL VAL valley-suns
+NBAGL WES westchester-knicks
+NBAGL WCB windy-city-bulls
+NBAGL WIS wisconsin-herd
+# Historical teams
+NBAGL ACC agua-caliente-clippers-of-ontario
+NBAGL AUT austin-toros
+NBAGL BAK bakersfield-jam
+NBAGL BIR birmingham-squadron
+NBAGL CTN canton-charge
+NBAGL DEV delaware-87ers
+NBAGL ERI erie-bayhawks
+NBAGL FWN fort-wayne-mad-ants
+NBAGL GRD grand-rapids-drive
+NBAGL IDA idaho-stampede
+NBAGL INM indiana-mad-ants
+NBAGL IOE iowa-energy
+NBAGL LAK lakeland-magic
+NBAGL LAD los-angeles-d-fenders
+NBAGL MRC maine-red-claws
+NBAGL IGN nba-g-league-ignite
+NBAGL NAS northern-arizona-suns
+NBAGL ONT ontario-clippers
+NBAGL RNO reno-bighorns
+NBAGL SBL south-bay-lakers
+NBAGL SPG springfield-armor
+NBAGL TUL tulsa-66ers
 
 # ---------------- NFL -> images/nfl-teams ----------------
 NFL ARI arizona-cardinals
@@ -125,7 +178,7 @@ NFL WAS washington-redskins -2019
 NFL WAS washington-football-team 2020-2021
 NFL WAS washington-commanders 2022-
 # League-wide NFL logos (Play 60, Super Bowl, Pink October, Kickoff, 100th, ...)
-NFL * nfl
+NFL * -
 
 # ---------------- MiLB -> images/triple-a-teams ----------------
 MiLB ABQ albuquerque-isotopes
@@ -174,6 +227,9 @@ MiLB TOL toledo-mud-hens
 MiLB TUC tucson-padres
 MiLB WCH wichita-wind-surge
 MiLB WOR worcester-red-sox
+
+# League-wide MiLB logos
+MiLB Copa -
 
 # ---------------- LIDOM -> images/lidom-teams ----------------
 LIDOM AGU aguilas-cibaenas

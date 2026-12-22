@@ -1,92 +1,92 @@
 window.RECENT_LOGOS = [
  {
-  "name": "Demonios de Des Moines copa hat logo 2026-present",
-  "img": "images/triple-a-teams/iowa-cubs/Demonios de Des Moines copa hat logo 2026-present.png",
-  "page": "images/triple-a/iowa-cubs.html",
-  "team": "Iowa Cubs",
-  "league": "Triple-A",
+  "name": "Alternate logo 2017-present",
+  "img": "images/g-league-teams/oklahoma-city-blue/Alternate logo 2017-present.png",
+  "page": "images/g-league/oklahoma-city-blue.html",
+  "team": "Oklahoma City Blue",
+  "league": "NBA G League",
   "kind": "added",
-  "time": 1797823182
+  "time": 1797926349
  },
  {
-  "name": "Home white jersey logo 2019-2020",
-  "img": "images/triple-a-teams/san-antonio-missions/Home white jersey logo 2019-2020.png",
-  "page": "images/triple-a/san-antonio-missions.html",
-  "team": "San Antonio Missions",
-  "league": "Triple-A",
-  "kind": "updated",
-  "time": 1797795382
+  "name": "Alternate logo 2015-2016",
+  "img": "images/g-league-teams/oklahoma-city-blue/Alternate logo 2015-2016.png",
+  "page": "images/g-league/oklahoma-city-blue.html",
+  "team": "Oklahoma City Blue",
+  "league": "NBA G League",
+  "kind": "added",
+  "time": 1797926346
  },
  {
-  "name": "Road gray jersey logo 2015-2024",
-  "img": "images/triple-a-teams/salt-lake-bees/Road gray jersey logo 2015-2024.png",
-  "page": "images/triple-a/salt-lake-bees.html",
-  "team": "Salt Lake Bees",
-  "league": "Triple-A",
+  "name": "Alternate logo 2022-2026",
+  "img": "images/g-league-teams/birmingham-squadron/Alternate logo 2022-2026.png",
+  "page": "images/g-league/birmingham-squadron.html",
+  "team": "Birmingham Squadron",
+  "league": "NBA G League",
   "kind": "added",
-  "time": 1797795350
+  "time": 1797926343
  },
  {
-  "name": "Military appreciation sleeve patch 2019",
-  "img": "images/triple-a-teams/salt-lake-bees/Military appreciation sleeve patch 2019.png",
-  "page": "images/triple-a/salt-lake-bees.html",
-  "team": "Salt Lake Bees",
-  "league": "Triple-A",
+  "name": "Alternate wave logo 2020-present",
+  "img": "images/g-league-teams/santa-cruz-warriors/Alternate wave logo 2020-present.png",
+  "page": "images/g-league/santa-cruz-warriors.html",
+  "team": "Santa Cruz Warriors",
+  "league": "NBA G League",
   "kind": "added",
-  "time": 1797795349
+  "time": 1797924422
  },
  {
-  "name": "Military appreciation jersey camo 2019",
-  "img": "images/triple-a-teams/salt-lake-bees/Military appreciation jersey camo 2019.png",
-  "page": "images/triple-a/salt-lake-bees.html",
-  "team": "Salt Lake Bees",
-  "league": "Triple-A",
+  "name": "Alternate circle wave logo 2020-present",
+  "img": "images/g-league-teams/santa-cruz-warriors/Alternate circle wave logo 2020-present.png",
+  "page": "images/g-league/santa-cruz-warriors.html",
+  "team": "Santa Cruz Warriors",
+  "league": "NBA G League",
   "kind": "added",
-  "time": 1797795349
+  "time": 1797924421
  },
  {
-  "name": "Military appreciation hat logo 2019",
-  "img": "images/triple-a-teams/salt-lake-bees/Military appreciation hat logo 2019.png",
-  "page": "images/triple-a/salt-lake-bees.html",
-  "team": "Salt Lake Bees",
-  "league": "Triple-A",
+  "name": "Alternate W logo 2020-present",
+  "img": "images/g-league-teams/santa-cruz-warriors/Alternate W logo 2020-present.png",
+  "page": "images/g-league/santa-cruz-warriors.html",
+  "team": "Santa Cruz Warriors",
+  "league": "NBA G League",
   "kind": "added",
-  "time": 1797795348
+  "time": 1797924419
  },
  {
-  "name": "Military appreciation hat camo 2019",
-  "img": "images/triple-a-teams/salt-lake-bees/Military appreciation hat camo 2019.png",
-  "page": "images/triple-a/salt-lake-bees.html",
-  "team": "Salt Lake Bees",
-  "league": "Triple-A",
+  "name": "Primary logo 2018-2023",
+  "img": "images/g-league-teams/lakeland-magic/Primary logo 2018-2023.png",
+  "page": "images/g-league/lakeland-magic.html",
+  "team": "Lakeland Magic",
+  "league": "NBA G League",
   "kind": "added",
-  "time": 1797795348
+  "time": 1797924418
  },
  {
-  "name": "Alternate logo 2009-2021",
-  "img": "images/triple-a-teams/reno-aces/Alternate logo 2009-2021.png",
-  "page": "images/triple-a/reno-aces.html",
-  "team": "Reno Aces",
-  "league": "Triple-A",
+  "name": "Primary logo 2019-2021",
+  "img": "images/g-league-teams/grand-rapids-drive/Primary logo 2019-2021.png",
+  "page": "images/g-league/grand-rapids-drive.html",
+  "team": "Grand Rapids Drive",
+  "league": "NBA G League",
   "kind": "added",
-  "time": 1797795347
+  "time": 1797924415
  },
  {
-  "name": "Primary logo 2015-2020",
-  "img": "images/triple-a-teams/pawtucket-red-sox/Primary logo 2015-2020.png",
-  "page": "images/triple-a/pawtucket-red-sox.html",
-  "team": "Pawtucket Red Sox",
-  "league": "Triple-A",
+  "name": "Primary logo 2015-2018",
+  "img": "images/g-league-teams/grand-rapids-drive/Primary logo 2015-2018.png",
+  "page": "images/g-league/grand-rapids-drive.html",
+  "team": "Grand Rapids Drive",
+  "league": "NBA G League",
   "kind": "added",
-  "time": 1797663743
+  "time": 1797924414
  },
  {
-  "name": "Royal OKC jersey logo 2015-2023",
-  "img": "images/triple-a-teams/oklahoma-city-dodgers/Royal OKC jersey logo 2015-2023.png",
-  "page": "images/triple-a/oklahoma-city-dodgers.html",
-  "team": "Oklahoma City Dodgers",
-  "league": "Triple-A",
+  "name": "Primary logo 2018-2023",
+  "img": "images/g-league-teams/fort-wayne-mad-ants/Primary logo 2018-2023.png",
+  "page": "images/g-league/fort-wayne-mad-ants.html",
+  "team": "Fort Wayne Mad Ants",
+  "league": "NBA G League",
   "kind": "added",
-  "time": 1797663741
+  "time": 1797924411
  }
 ];
