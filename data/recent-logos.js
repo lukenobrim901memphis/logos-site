@@ -1,92 +1,92 @@
 window.RECENT_LOGOS = [
  {
-  "name": "Alternate logo 2017-present",
-  "img": "images/g-league-teams/oklahoma-city-blue/Alternate logo 2017-present.png",
-  "page": "images/g-league/oklahoma-city-blue.html",
-  "team": "Oklahoma City Blue",
-  "league": "NBA G League",
+  "name": "White jersey logo 2027-present",
+  "img": "images/nba-teams/minnesota-timberwolves/White jersey logo 2027-present.png",
+  "page": "images/nba/minnesota-timberwolves.html",
+  "team": "Minnesota Timberwolves",
+  "league": "NBA",
   "kind": "added",
-  "time": 1797926349
+  "time": 1797974945
  },
  {
-  "name": "Alternate logo 2015-2016",
-  "img": "images/g-league-teams/oklahoma-city-blue/Alternate logo 2015-2016.png",
-  "page": "images/g-league/oklahoma-city-blue.html",
-  "team": "Oklahoma City Blue",
-  "league": "NBA G League",
+  "name": "Blue jersey logo 2027-present",
+  "img": "images/nba-teams/minnesota-timberwolves/Blue jersey logo 2027-present.png",
+  "page": "images/nba/minnesota-timberwolves.html",
+  "team": "Minnesota Timberwolves",
+  "league": "NBA",
   "kind": "added",
-  "time": 1797926346
+  "time": 1797974943
  },
  {
-  "name": "Alternate logo 2022-2026",
-  "img": "images/g-league-teams/birmingham-squadron/Alternate logo 2022-2026.png",
-  "page": "images/g-league/birmingham-squadron.html",
-  "team": "Birmingham Squadron",
-  "league": "NBA G League",
+  "name": "Black jersey logo 2027-present",
+  "img": "images/nba-teams/minnesota-timberwolves/Black jersey logo 2027-present.png",
+  "page": "images/nba/minnesota-timberwolves.html",
+  "team": "Minnesota Timberwolves",
+  "league": "NBA",
   "kind": "added",
-  "time": 1797926343
+  "time": 1797974942
  },
  {
-  "name": "Alternate wave logo 2020-present",
-  "img": "images/g-league-teams/santa-cruz-warriors/Alternate wave logo 2020-present.png",
-  "page": "images/g-league/santa-cruz-warriors.html",
-  "team": "Santa Cruz Warriors",
-  "league": "NBA G League",
+  "name": "White jersey logo 2027-present",
+  "img": "images/nba-teams/houston-rockets/White jersey logo 2027-present.png",
+  "page": "images/nba/houston-rockets.html",
+  "team": "Houston Rockets",
+  "league": "NBA",
   "kind": "added",
-  "time": 1797924422
+  "time": 1797973339
  },
  {
-  "name": "Alternate circle wave logo 2020-present",
-  "img": "images/g-league-teams/santa-cruz-warriors/Alternate circle wave logo 2020-present.png",
-  "page": "images/g-league/santa-cruz-warriors.html",
-  "team": "Santa Cruz Warriors",
-  "league": "NBA G League",
+  "name": "Red jersey logo 2027-present",
+  "img": "images/nba-teams/houston-rockets/Red jersey logo 2027-present.png",
+  "page": "images/nba/houston-rockets.html",
+  "team": "Houston Rockets",
+  "league": "NBA",
   "kind": "added",
-  "time": 1797924421
+  "time": 1797973338
  },
  {
-  "name": "Alternate W logo 2020-present",
-  "img": "images/g-league-teams/santa-cruz-warriors/Alternate W logo 2020-present.png",
-  "page": "images/g-league/santa-cruz-warriors.html",
-  "team": "Santa Cruz Warriors",
-  "league": "NBA G League",
+  "name": "Black jersey logo 2027-present",
+  "img": "images/nba-teams/houston-rockets/Black jersey logo 2027-present.png",
+  "page": "images/nba/houston-rockets.html",
+  "team": "Houston Rockets",
+  "league": "NBA",
   "kind": "added",
-  "time": 1797924419
+  "time": 1797973338
  },
  {
-  "name": "Primary logo 2018-2023",
-  "img": "images/g-league-teams/lakeland-magic/Primary logo 2018-2023.png",
-  "page": "images/g-league/lakeland-magic.html",
-  "team": "Lakeland Magic",
+  "name": "Primary logo 2024-2025",
+  "img": "images/g-league-teams/indiana-mad-ants/Primary logo 2024-2025.png",
+  "page": "images/g-league/indiana-mad-ants.html",
+  "team": "Indiana Mad Ants",
   "league": "NBA G League",
   "kind": "added",
-  "time": 1797924418
+  "time": 1797964220
  },
  {
-  "name": "Primary logo 2019-2021",
-  "img": "images/g-league-teams/grand-rapids-drive/Primary logo 2019-2021.png",
-  "page": "images/g-league/grand-rapids-drive.html",
-  "team": "Grand Rapids Drive",
-  "league": "NBA G League",
-  "kind": "added",
-  "time": 1797924415
+  "name": "Primary logo 1997-2008",
+  "img": "images/nba-teams/minnesota-timberwolves/Primary logo 1997-2008.png",
+  "page": "images/nba/minnesota-timberwolves.html",
+  "team": "Minnesota Timberwolves",
+  "league": "NBA",
+  "kind": "updated",
+  "time": 1797963881
  },
  {
-  "name": "Primary logo 2015-2018",
-  "img": "images/g-league-teams/grand-rapids-drive/Primary logo 2015-2018.png",
-  "page": "images/g-league/grand-rapids-drive.html",
-  "team": "Grand Rapids Drive",
-  "league": "NBA G League",
+  "name": "Primary logo 1996-2008",
+  "img": "images/nba-teams/toronto-raptors/Primary logo 1996-2008.png",
+  "page": "images/nba/toronto-raptors.html",
+  "team": "Toronto Raptors",
+  "league": "NBA",
   "kind": "added",
-  "time": 1797924414
+  "time": 1797963846
  },
  {
-  "name": "Primary logo 2018-2023",
-  "img": "images/g-league-teams/fort-wayne-mad-ants/Primary logo 2018-2023.png",
-  "page": "images/g-league/fort-wayne-mad-ants.html",
-  "team": "Fort Wayne Mad Ants",
-  "league": "NBA G League",
+  "name": "Primary logo 2002-2008",
+  "img": "images/nba-teams/seattle-supersonics/Primary logo 2002-2008.png",
+  "page": "images/nba/seattle-supersonics.html",
+  "team": "Seattle SuperSonics",
+  "league": "NBA",
   "kind": "added",
-  "time": 1797924411
+  "time": 1797963845
  }
 ];

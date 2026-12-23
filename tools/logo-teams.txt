@@ -52,7 +52,6 @@ MLB * -
 NBA ATL atlanta-hawks
 NBA BOS boston-celtics
 NBA BRK brooklyn-nets
-NBA CHA charlotte-bobcats
 NBA CHO charlotte-hornets
 NBA CHI chicago-bulls
 NBA CLE cleveland-cavaliers
@@ -68,8 +67,6 @@ NBA MEM memphis-grizzlies
 NBA MIA miami-heat
 NBA MIL milwaukee-bucks
 NBA MIN minnesota-timberwolves
-NBA NOH new-orleans-hornets
-NBA NOJ utah-jazz
 NBA NOP new-orleans-pelicans
 NBA NYK new-york-knicks
 NBA OKC oklahoma-city-thunder
@@ -82,6 +79,10 @@ NBA SAS san-antonio-spurs
 NBA TOR toronto-raptors
 NBA UTA utah-jazz
 NBA WAS washington-wizards
+# Historical teams
+NBA CHA charlotte-bobcats
+NBA NOH new-orleans-hornets
+NBA SEA seattle-supersonics
 
 # ---------------- NBA G League -> images/g-league-teams ----------------
 NBAGL AUS austin-spurs
