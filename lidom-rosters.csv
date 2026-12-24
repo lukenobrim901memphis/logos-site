@@ -2,18 +2,15 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 0,P,Yoelvin Silven,R,Aguilas Cibaenas,Active
 5,P,Thomas Szapucki,L,Aguilas Cibaenas,Active
 35,P,Huascar Ynoa,R,Aguilas Cibaenas,Active
-38,P,Luis David Reyes,R,Aguilas Cibaenas,Active
-53,P,William Fauci Jr,R,Aguilas Cibaenas,Active
+48,P,Rafael Montero,R,Aguilas Cibaenas,Active
 54,P,Luis González,L,Aguilas Cibaenas,Active
-61,P,Carlos Peña,L,Aguilas Cibaenas,Active
-73,P,Rafael Montero,R,Aguilas Cibaenas,Active
-74,P,Junior Fernández,R,Aguilas Cibaenas,Active
+71,P,Fernando Vasquez,R,Aguilas Cibaenas,Active
+73,P,Junior Fernández,R,Aguilas Cibaenas,Active
 82,P,Francisco Pérez,L,Aguilas Cibaenas,Active
-83,P,Alfred Morillo,R,Aguilas Cibaenas,Active
-88,P,Fernando Vasquez,R,Aguilas Cibaenas,Active
+86,P,Alfred Morillo,R,Aguilas Cibaenas,Active
 90,P,Dario Agrazal,R,Aguilas Cibaenas,Active
 94,P,Pablo Aldonis,L,Aguilas Cibaenas,Active
-42,C,Jhon Núñez,S,Aguilas Cibaenas,Active
+42,C,Jhon Nuñez,S,Aguilas Cibaenas,Active
 56,C,Chris Suero,R,Aguilas Cibaenas,Active
 69,C,John Garcia,R,Aguilas Cibaenas,Active
 26,INF,Cavan Biggio,L,Aguilas Cibaenas,Active
@@ -25,8 +22,8 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 99,INF,Fernando Peguero,S,Aguilas Cibaenas,Active
 36,OF,Junior Franco,L,Aguilas Cibaenas,Active
 46,OF,Jorge Bonifacio,R,Aguilas Cibaenas,Active
-67,OF,Abraham Almonte,S,Aguilas Cibaenas,Active
 76,OF,Alberto Rodriguez,L,Aguilas Cibaenas,Active
+86,OF,Abraham Almonte,S,Aguilas Cibaenas,Active
 21,P,José Leclerc,R,Aguilas Cibaenas,Inactive
 34,P,Dylan File,R,Aguilas Cibaenas,Inactive
 34,P,Esmil Rogers,R,Aguilas Cibaenas,Inactive
@@ -38,10 +35,12 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 49,P,Jonathan Aro,R,Aguilas Cibaenas,Inactive
 52,P,Gerson Garabito,R,Aguilas Cibaenas,Inactive
 53,P,Sonny Fauci,R,Aguilas Cibaenas,Inactive
+53,P,William Fauci Jr,R,Aguilas Cibaenas,Inactive
 55,P,Deury Carrasco,R,Aguilas Cibaenas,Inactive
 57,P,Jhordany Mezquita,L,Aguilas Cibaenas,Inactive
 58,P,Erick Mejia,R,Aguilas Cibaenas,Inactive
 60,P,Joan Adon,R,Aguilas Cibaenas,Inactive
+61,P,Carlos Peña,L,Aguilas Cibaenas,Inactive
 63,P,Justin Martinez,R,Aguilas Cibaenas,Inactive
 66,P,Lisalverto Bonilla,R,Aguilas Cibaenas,Inactive
 70,P,Luis Pena,R,Aguilas Cibaenas,Inactive
@@ -98,7 +97,7 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 35,P,Luis Moreno,R,Estrellas Orientales,Active
 36,P,Patrick Weigel,R,Estrellas Orientales,Active
 50,P,Domingo Tapia,R,Estrellas Orientales,Active
-51,P,Nestor Cortes,L,Estrellas Orientales,Active
+55,P,Nestor Cortes,L,Estrellas Orientales,Active
 57,P,Darlin Saladin,R,Estrellas Orientales,Active
 61,P,Raffi Vizcaíno,R,Estrellas Orientales,Active
 62,P,Edwin Núñez,R,Estrellas Orientales,Active
@@ -109,7 +108,7 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 98,P,Listher Sosa,R,Estrellas Orientales,Active
 2,C,Carlos Martínez,R,Estrellas Orientales,Active
 26,C,Edgar Quero,S,Estrellas Orientales,Active
-60,C,Adrian De Leon,R,Estrellas Orientales,Active
+55,C,Adrian De Leon,R,Estrellas Orientales,Active
 66,C,Christian Cerda,R,Estrellas Orientales,Active
 7,INF,Euribiel Angeles,R,Estrellas Orientales,Active
 8,INF,Jansel Luis,S,Estrellas Orientales,Active
@@ -419,7 +418,6 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 18,P,Luis Rodriguez,R,Toros del Este,Active
 26,P,Cam Robinson,R,Toros del Este,Active
 28,P,Hector Yan,L,Toros del Este,Active
-39,P,Gerson Moreno,R,Toros del Este,Active
 51,P,Johan Simon,L,Toros del Este,Active
 61,P,Ricardo Smith,R,Toros del Este,Active
 76,P,Deyni Olivero,R,Toros del Este,Active
@@ -434,12 +432,10 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 33,INF,Francisco Urbaez,R,Toros del Este,Active
 37,INF,Rainer Nunez,R,Toros del Este,Active
 48,INF,Enmanuel Valdez,L,Toros del Este,Active
-52,INF,Erick Almonte Jr,S,Toros del Este,Active
 59,INF,Maick Collado,S,Toros del Este,Active
 62,INF,Manuel Pena,L,Toros del Este,Active
 66,INF,Wilmer Difo,S,Toros del Este,Active
 16,OF,Mike Rosario,L,Toros del Este,Active
-17,OF,Engel Beltré,L,Toros del Este,Active
 36,OF,Ronny Simon,S,Toros del Este,Active
 58,OF,Bladimir Restituyo,R,Toros del Este,Active
 69,OF,Zoilo Almonte,S,Toros del Este,Active
@@ -452,6 +448,7 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 32,P,Spencer Turnbull,R,Toros del Este,Inactive
 34,P,Joe Record,R,Toros del Este,Inactive
 38,P,Janser Lara,R,Toros del Este,Inactive
+39,P,Gerson Moreno,R,Toros del Este,Inactive
 40,P,Miguel Castro,R,Toros del Este,Inactive
 41,P,José Manuel Fernández,L,Toros del Este,Inactive
 41,P,Misael Tamarez,R,Toros del Este,Inactive
@@ -495,6 +492,7 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 4,OF,Jared Oliva,R,Toros del Este,Inactive
 8,OF,Gilberto Celestino,R,Toros del Este,Inactive
 14,OF,Bryan De La Cruz,R,Toros del Este,Inactive
+17,OF,Engel Beltré,L,Toros del Este,Inactive
 20,OF,Allan Castro,S,Toros del Este,Inactive
 23,OF,Jesús Sánchez,L,Toros del Este,Inactive
 43,OF,Jhonkensy Noel,R,Toros del Este,Inactive
