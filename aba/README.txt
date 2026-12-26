@@ -46,4 +46,5 @@ Fading players nobody signs can retire, at most 3 each summer.
 aba-2018.js has every 2018-19 score and Dogville's 100 real box scores, copied from the handwritten pages.
 roams: 1 (in ABA_STORY) makes a player come and go between the ABA and overseas or the D-League, like Scratch.
 aba-2017.js has Dogville's 95 real 2017-18 box scores, copied from the handwritten pages.
+The "made" line in it has imagined scores for the rest of the league that season, which fit the final standings.
 aba-replay.js makes up plays for those 195 games so they can be watched. Every game ends on the original box score.

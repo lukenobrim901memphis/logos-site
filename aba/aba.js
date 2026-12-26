@@ -134,9 +134,12 @@
   /* ---------- scores from around the league ---------- */
   function tlink(t, y) { return '<a href="#scores/' + (y || S.y) + "/" + encodeURIComponent(T[t].name) + '">' + esc(T[t].name) + "</a>"; }
   var gcache = {};
+  function parseMade(y) { // imagined scores for the games nobody wrote down
+    var o = []; REALG[y].made.split("|").forEach(function (day) { day.slice(5).split(" ").forEach(function (t) { var v = t.split(",").map(Number), g = { date: logDate(y, day.slice(0, 4)), a: v[0], as: v[1], h: v[2], hs: v[3], real: true }; if (v[4]) g.ot = v[4]; o.push(g); }); }); return o;
+  }
   function gamesOf(y) { // every game of a season, in order, playoffs included
     if (gcache[y]) return gcache[y]; var o = [];
-    if (REALG[y]) { o = realGames(y); if (o.length < 1000) o = L.schedule(y).filter(function (g) { return g.h !== DOG && g.a !== DOG; }).map(function (g) { return { date: g.date, h: g.h, a: g.a, real: true }; }).concat(o).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }); } else if (ABA_REAL[y]) {
+    if (REALG[y]) { o = realGames(y); if (REALG[y].made) o = parseMade(y).concat(o).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }); } else if (ABA_REAL[y]) {
       o = L.schedule(y).map(function (g) {
         var k = g.date.slice(5, 7) + g.date.slice(8, 10), z = { date: g.date, h: g.h, a: g.a, real: true };
         if (LOGS[y] && LOGS[y].games[k] && (g.h === DOG || g.a === DOG)) { var pt = 0; Object.keys(LOGS[y].players).forEach(function (n) { LOGS[y].players[n].forEach(function (r) { if (r[0] === k) pt += lpts(r); }); }); if (g.h === DOG) z.hp = pt; else z.ap = pt; }
@@ -153,7 +156,7 @@
   function scoresPage(y, x) {
     var gs = gamesOf(y), real = !!ABA_REAL[y], team = x && L.TI[x] !== undefined ? L.TI[x] : -1, first = gs[0].date, last = gs[gs.length - 1].date;
     var h = '<div class="aba-bar"><h2>' + (team < 0 ? "Scores" : dot(team) + esc(T[team].name)) + '</h2><select data-act="steam" data-y="' + y + '" aria-label="Team"><option value="">All teams</option>' + T.map(function (t) { return t.name; }).sort().map(function (n) { return "<option" + (team >= 0 && n === T[team].name ? " selected" : "") + ">" + esc(n) + "</option>"; }).join("") + "</select>" + picker("scores", y, true) + "</div>";
-    if (REALG[y]) h += '<p class="soft">Copied from the original handwritten schedule. Dogville\'s games have box scores.' + (realGames(y).length < 1000 ? " Scores for the other games this season were lost." : "") + "</p>"; else if (real) h += '<p class="soft">These are the real matchups and dates. ' + (LOGS[y] ? "Only Dogville\'s points were recorded." : "The scores have not been added yet.") + "</p>";
+    if (REALG[y]) h += '<p class="soft">Copied from the original handwritten schedule. Dogville\'s games have box scores.' + (realGames(y).length < 1000 ? " The other scores that season were lost, so they are imagined to fit the final standings." : "") + "</p>"; else if (real) h += '<p class="soft">These are the real matchups and dates. ' + (LOGS[y] ? "Only Dogville\'s points were recorded." : "The scores have not been added yet.") + "</p>";
     if (team >= 0) {
       var norec = REALG[y] && (team !== DOG || !tally(y)), w = 0, l = 0, body = gs.filter(function (g) { return g.h === team || g.a === team; }).map(function (g) {
         var home = g.h === team, op = home ? g.a : g.h, hid = hidden(g), done = g.hs !== undefined && !hid, us = home ? g.hs : g.as, th = home ? g.as : g.hs, res = "", rec = "";
