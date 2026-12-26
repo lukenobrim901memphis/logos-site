@@ -277,7 +277,6 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 15,INF,Ivan Castillo,S,Leones del Escogido,Active
 26,INF,Jesús  Báez,R,Leones del Escogido,Active
 29,INF,Marco Hernández,L,Leones del Escogido,Active
-30,INF,Orlando Calixte,R,Leones del Escogido,Active
 35,INF,Luis De Los Santos,R,Leones del Escogido,Active
 37,INF,Erik González,R,Leones del Escogido,Active
 0,OF,Junior Lake,R,Leones del Escogido,Active
@@ -328,6 +327,7 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 103,C,Guillermo Rosario,R,Leones del Escogido,Inactive
 2,INF,Vidal Bruján,S,Leones del Escogido,Inactive
 7,INF,John Gil,R,Leones del Escogido,Inactive
+30,INF,Orlando Calixte,R,Leones del Escogido,Inactive
 41,INF,Carlos Santana,S,Leones del Escogido,Inactive
 51,INF,José Marmolejos,L,Leones del Escogido,Inactive
 64,INF,Andy Ibáñez,R,Leones del Escogido,Inactive
@@ -415,7 +415,6 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 ,OF,Jhailyn Ortiz,R,Tigres del Licey,Inactive
 ,OF,Luis Barrera,L,Tigres del Licey,Inactive
 4,P,Rodrigo Benoit,R,Toros del Este,Active
-18,P,Luis Rodriguez,R,Toros del Este,Active
 26,P,Cam Robinson,R,Toros del Este,Active
 28,P,Hector Yan,L,Toros del Este,Active
 51,P,Johan Simon,L,Toros del Este,Active
@@ -441,6 +440,7 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 69,OF,Zoilo Almonte,S,Toros del Este,Active
 9,P,Carlos Rodriguez,R,Toros del Este,Inactive
 9,P,Juan Hillman,L,Toros del Este,Inactive
+18,P,Luis Rodriguez,R,Toros del Este,Inactive
 20,P,Roansy Contreras,R,Toros del Este,Inactive
 30,P,Jaime Barria,R,Toros del Este,Inactive
 30,P,Jhony Brito,R,Toros del Este,Inactive
