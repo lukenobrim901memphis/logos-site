@@ -68,7 +68,7 @@
     if (!gs.length) return '<p class="soft">No games on this day.</p>';
     return '<ul class="scores">' + gs.map(function (g) {
       var un = g.hs === undefined, hid = hidden(g), row = function (t, s, w) { return '<div class="' + (w && !hid ? "w" : "") + '"><span>' + dot(t) + esc(T[t].name) + "</span><span>" + (un || hid ? "" : s) + "</span></div>"; };
-      return "<li>" + row(g.a, g.as, g.as > g.hs) + row(g.h, g.hs, g.hs > g.as) + "<small>" + (g.real && g.hs === undefined ? (g.hp !== undefined || g.ap !== undefined ? "Dogville scored " + (g.hp === undefined ? g.ap : g.hp) : "") : un ? "Upcoming" : g.box ? '<a href="#game/' + g.key + (hid ? "/watch" : "") + '">' + (hid ? "Watch game" : g.real ? "Box score" : "Play-by-play") + "</a>" : "Final" + (g.ot ? " (" + (g.ot > 1 ? g.ot : "") + "OT)" : "")) + "</small></li>";
+      return "<li>" + row(g.a, g.as, g.as > g.hs) + row(g.h, g.hs, g.hs > g.as) + "<small>" + (g.real && g.hs === undefined ? (g.hp !== undefined || g.ap !== undefined ? "Dogville scored " + (g.hp === undefined ? g.ap : g.hp) : "") : un ? "Upcoming" : g.box ? '<a href="#game/' + g.key + (hid ? "/watch" : "") + '">' + (hid ? "Watch game" : g.real ? "Box score" : "Play-by-play") + "</a>" + (g.real ? ' <a href="#game/' + g.key + '/watch">Watch game</a>' : "") : "Final" + (g.ot ? " (" + (g.ot > 1 ? g.ot : "") + "OT)" : "")) + "</small></li>";
     }).join("") + "</ul>";
   }
   function dayGames(d) {
@@ -221,11 +221,12 @@
     var t = realStand(y).filter(function (x) { return T[L.TI[x[0]]].conf === conf; }).sort(function (a, b) { return b[1] - a[1]; });
     return t.map(function (x, n) { return { i: L.TI[x[0]], name: x[0], r: { w: x[1], l: x[2] }, gb: t[0][1] - x[1], stk: x[3] || "", me: "", pts: 2 * x[1] - x[2], mark: n < 8 ? "*" : "#" }; });
   }
+  function wpct(r) { return r.w + r.l ? (r.w / (r.w + r.l)).toFixed(3).replace(/^0/, "") : ".000"; }
   function standTable(c, conf, small, y) {
     var t = c ? L.table(c, conf) : realRows(conf, y);
-    return '<div class="scroll"><table class="t"><tr><th>' + (conf === "W" ? "West" : "East") + "</th><th>W</th><th>L</th><th>GB</th>" + (small ? "" : "<th>Streak</th><th>M/E#</th>" + (c ? "<th>Home</th><th>Away</th><th>Last 10</th><th>PPG</th><th>Opp</th>" : "")) + "</tr>" + t.map(function (x, n) {
+    return '<div class="scroll"><table class="t"><tr><th>' + (conf === "W" ? "West" : "East") + "</th><th>W</th><th>L</th><th>PCT</th><th>GB</th>" + (small ? "" : "<th>Streak</th><th>M/E#</th>" + (c ? "<th>Home</th><th>Away</th><th>Last 10</th><th>PPG</th><th>Opp</th>" : "")) + "</tr>" + t.map(function (x, n) {
       var r = x.r, g = Math.max(1, r.w + r.l), s = c ? (r.st ? (r.st > 0 ? "W" : "L") + Math.abs(r.st) : "") : x.stk;
-      return '<tr class="' + (x.i === DOG ? "me " : "") + (n === 7 ? "cut" : "") + '"><td>' + dot(x.i) + tlink(x.i, c ? c.y : y) + x.mark + "</td><td>" + r.w + "</td><td>" + r.l + "</td><td>" + (x.gb || "0") + "</td>" + (small ? "" : "<td>" + s + "</td><td>" + x.me + "</td>" + (c ? "<td>" + r.hw + "-" + r.hl + "</td><td>" + r.aw + "-" + r.al + "</td><td>" + (r.l10.length ? r.l10.filter(Boolean).length + "-" + r.l10.filter(function (v) { return !v; }).length : "") + "</td><td>" + n1(r.pf / g) + "</td><td>" + n1(r.pa / g) + "</td>" : "")) + "</tr>";
+      return '<tr class="' + (x.i === DOG ? "me " : "") + (n === 7 ? "cut" : "") + '"><td>' + dot(x.i) + tlink(x.i, c ? c.y : y) + x.mark + "</td><td>" + r.w + "</td><td>" + r.l + "</td><td>" + wpct(r) + "</td><td>" + (x.gb || "0") + "</td>" + (small ? "" : "<td>" + s + "</td><td>" + x.me + "</td>" + (c ? "<td>" + r.hw + "-" + r.hl + "</td><td>" + r.aw + "-" + r.al + "</td><td>" + (r.l10.length ? r.l10.filter(Boolean).length + "-" + r.l10.filter(function (v) { return !v; }).length : "") + "</td><td>" + n1(r.pf / g) + "</td><td>" + n1(r.pa / g) + "</td>" : "")) + "</tr>";
     }).join("") + "</table></div>";
   }
   function standings(y) {
@@ -548,11 +549,11 @@
   /* ---------- game viewer ---------- */
   var IX = { fg: 3, fga: 4, tp: 5, tpa: 6, ft: 7, fta: 8, drb: 9, orb: 10, ast: 11, pf: 12, pts: 13, stl: 14, blk: 15, tov: 16 };
   function game(key, watch) {
-    var r = L.replay(S, key); if (!r) { el.innerHTML = "<p>That game has not been played yet.</p>"; return; }
+    var real = key[0] === "R", r = real ? realReplay(key) : L.replay(S, key); if (!r) { if (real) realGame(key); else el.innerHTML = "<p>That game has not been played yet.</p>"; return; }
     var E = r.events, g = r.g, H = T[g.h].name, W = T[g.a].name, i, box, on, playing = false, speed = 1, timer = null, nm = [H, W], view = g.h === DOG ? 0 : 1;
     var tid = [g.h, g.a], gc = [gameCols(g.h, g.a), gameCols(g.a, g.h)], starters = r.starters, refs = L.referees(key), N = E.length, pt = [], secs = 0, lab = { q: 0 };
     E.forEach(function (e) { secs += e.sec; e.at = secs; pt.push(g.h === DOG ? e.h - e.a : e.a - e.h); });
-    var live = r.today && !seen[key];
+    var live = r.today && !seen[key], gl = function (b) { if (!real) return line(b); if (r.lite) { b = b.slice(); b[2] = NaN; } return rline(b); }, GH = real ? rhead(g) : LH;
     function reset() { i = 0; box = [{}, {}]; on = [starters[0].slice(), starters[1].slice()]; r.sides.forEach(function (s, k) { s.list.forEach(function (x) { box[k][x[0]] = [1, starters[k].indexOf(x[0]) >= 0 ? 1 : 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; }); }); }
     function apply(e) { // clock first, then the stats, then any lineup change
       if (e.sec) for (var k = 0; k < 2; k++) on[k].forEach(function (id) { box[k][id][2] += e.sec; });
@@ -561,7 +562,7 @@
     }
     function goTo(n) { if (n < i) reset(); while (i < n) apply(E[i++]); }
     function qn(q) { return q > 4 ? (q > 5 ? q - 4 + "OT" : "OT") : ["1st", "2nd", "3rd", "4th"][q - 1]; }
-    el.innerHTML = '<div class="board"><p class="soft">' + ld(g.date) + (g.po ? ", playoffs game " + g.gn : "") + '</p><div class="board-row">' + side(g.a, "") + '<div class="mid"><div class="sc" id="g-sc"></div><div class="clock" id="g-ck"></div></div>' + side(g.h, "") + '</div><div class="scroll"><table class="lines" id="g-ln"></table></div><div class="foot" id="g-ctl"></div></div><section class="lead"><svg id="g-ld" role="img" aria-label="Lead by game time"></svg><div class="tip" id="g-tip" hidden></div></section><div class="crew">' + coaches(g) + '<span>' + pic(ABA_STAFF.announcer[1], "xs") + "On the call: " + esc(ABA_STAFF.announcer[0]) + "</span><span>" + refs.map(function (a) { return pic(a[1], "xs", a[0]); }).join("") + "Referees: " + esc(refs.map(function (a) { return a[0]; }).join(", ")) + '</span></div><div class="aba-half aba-game"><section><h2>Play-by-play</h2><ul class="feed" id="g-fd"></ul></section><section><div class="aba-bar" id="g-tb"></div><div class="scroll"><table class="t" id="g-bx"></table></div></section></div>';
+    el.innerHTML = '<div class="board"><p class="soft">' + ld(g.date) + (g.po ? (real ? ", " + L.RN[g.po] + ", game " : ", playoffs game ") + g.gn : "") + '</p><div class="board-row">' + side(g.a, "") + '<div class="mid"><div class="sc" id="g-sc"></div><div class="clock" id="g-ck"></div></div>' + side(g.h, "") + '</div><div class="scroll"><table class="lines" id="g-ln"></table></div><div class="foot" id="g-ctl"></div></div><section class="lead"><svg id="g-ld" role="img" aria-label="Lead by game time"></svg><div class="tip" id="g-tip" hidden></div></section><div class="crew">' + coaches(g) + '<span>' + pic(ABA_STAFF.announcer[1], "xs") + "On the call: " + esc(ABA_STAFF.announcer[0]) + "</span><span>" + refs.map(function (a) { return pic(a[1], "xs", a[0]); }).join("") + "Referees: " + esc(refs.map(function (a) { return a[0]; }).join(", ")) + '</span></div><div class="aba-half aba-game"><section><h2>Play-by-play</h2><ul class="feed" id="g-fd"></ul></section><section><div class="aba-bar" id="g-tb"></div><div class="scroll"><table class="t" id="g-bx"></table></div></section></div>' + (real ? '<p class="soft">The original box score only has the totals, so the plays here are made up to match it. <a href="#game/' + key + '">Original box score</a></p>' : "");
     var $ = function (x) { return document.getElementById(x); };
     function controls() {
       $("g-ctl").innerHTML = i >= N && !playing ? '<button class="go" data-g="again">Watch from tip-off</button>' : '<button class="go" data-g="play">' + (playing ? "Pause" : i ? "Resume" : "Start") + "</button>" + [1, 3, 10].map(function (v) { return '<button data-g="sp" data-v="' + v + '" aria-pressed="' + (v === speed) + '">' + v + "x</button>"; }).join("") + '<button data-g="quarter">Next quarter</button><button data-g="end">Final</button>';
@@ -574,17 +575,17 @@
     }
     function pnum(id) { return { PG: 1, G: 1.5, SG: 2, SF: 3, F: 3.5, PF: 4, "F/C": 4.5, C: 5 }[posOf(id)] || 3; }
     function boxes() {
-      var grp = function (name, l) { return '<tr class="grp"><th>' + name + "</th>" + LH + "</tr>" + l.map(function (id) { return '<tr><td><span class="' + (i < N && on[view].indexOf(id) >= 0 ? "on" : "off") + '"></span>' + plink(id) + (posOf(id) ? ' <span class="soft">' + posOf(id) + "</span>" : "") + "</td>" + line(b[id]) + "</tr>"; }).join(""); };
-      var b = box[view], ids = Object.keys(b).filter(function (id) { return b[id][2] > 0 || on[view].indexOf(id) >= 0; }).sort(function (x, y) { return b[y][1] - b[x][1] || (b[x][1] ? pnum(x) - pnum(y) : 0) || b[y][2] - b[x][2]; }), st = ids.filter(function (id) { return b[id][1]; }), bn = ids.filter(function (id) { return !b[id][1]; }), t = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+      var grp = function (name, l) { return '<tr class="grp"><th>' + name + "</th>" + GH + "</tr>" + l.map(function (id) { return '<tr><td><span class="' + (i < N && on[view].indexOf(id) >= 0 ? "on" : "off") + '"></span>' + plink(id) + (posOf(id) ? ' <span class="soft">' + posOf(id) + "</span>" : "") + "</td>" + gl(b[id]) + "</tr>"; }).join(""); };
+      var b = box[view], ids = Object.keys(b).filter(function (id) { return b[id][2] > 0 || on[view].indexOf(id) >= 0 || (real && i >= N); }).sort(function (x, y) { return b[y][1] - b[x][1] || (b[x][1] ? pnum(x) - pnum(y) : 0) || (real ? 0 : b[y][2] - b[x][2]); }), st = ids.filter(function (id) { return b[id][1]; }), bn = ids.filter(function (id) { return !b[id][1]; }), t = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
       ids.forEach(function (id) { b[id].forEach(function (v, k) { t[k] += v; }); });
-      $("g-bx").innerHTML = grp("Starters", st) + (bn.length ? grp("Bench", bn) : "") + '<tr class="tot"><td><span class="off"></span>Total</td>' + line(t) + "</tr>";
+      $("g-bx").innerHTML = grp("Starters", st) + (bn.length ? grp("Bench", bn) : "") + '<tr class="tot"><td><span class="off"></span>Total</td>' + gl(t) + "</tr>";
     }
     function head() {
       var e = E[Math.max(0, i - 1)], end = i >= N, q = [[], []];
       $("g-sc").textContent = (i ? e.a : 0) + " - " + (i ? e.h : 0);
       $("g-ck").textContent = end ? "Final" + (g.ot ? (g.ot > 1 ? ", " + g.ot + "OT" : ", OT") : "") : i ? qn(e.q) + " " + mmss(e.c) : "Tip-off";
       var last = [0, 0], cq = i ? e.q : 1; for (var n = 1; n <= cq; n++) { var x = null; for (var j = 0; j < i; j++) if (E[j].q === n) x = E[j]; var h = x ? x.h : last[0], a = x ? x.a : last[1]; q[0].push(h - last[0]); q[1].push(a - last[1]); last = [h, a]; }
-      var tot = Math.max(4, cq), hd = "<tr><th></th>"; for (n = 1; n <= tot; n++) hd += "<th>" + (n > 4 ? "OT" : n) + "</th>"; hd += "<th>T</th></tr>";
+      var tot = Math.max(4, cq), hd = "<tr><th></th>"; for (n = 1; n <= tot; n++) hd += "<th>" + (n > 5 ? n - 4 + "OT" : n > 4 ? "OT" : n) + "</th>"; hd += "<th>T</th></tr>";
       [1, 0].forEach(function (k) { hd += "<tr><td>" + esc(nm[k]) + "</td>"; for (n = 1; n <= tot; n++) hd += "<td>" + (q[k][n - 1] === undefined ? "" : q[k][n - 1]) + "</td>"; hd += "<td>" + last[k] + "</td></tr>"; }); $("g-ln").innerHTML = hd;
     }
     var PW, X, Y;
@@ -621,7 +622,7 @@
       var b = ev.target.closest("[data-g]"); if (!b) return; var a = b.dataset.g;
       if (a === "play") play(!playing); if (a === "sp") { speed = +b.dataset.v; controls(); if (playing) { clearTimeout(timer); timer = setTimeout(tick, 300 / speed); } }
       if (a === "again") { reset(); draw(true); play(true); } if (a === "end") { play(false); goTo(N); draw(true); controls(); }
-      if (a === "quarter") { var q = i ? E[i - 1].q : 1, n = i; if (i && E[i - 1].s < 0 && i < N) q++; while (n < N && !(E[n].q === q && E[n].s < 0)) n++; goTo(Math.min(N, n + 1)); draw(true); controls(); }
+      if (a === "quarter") { var q = i ? E[i - 1].q : 1, n = i; if (i && E[i - 1].s < 0 && E[i - 1].k === "q" && i < N) q++; while (n < N && !(E[n].q === q && E[n].s < 0 && E[n].k === "q")) n++; goTo(Math.min(N, n + 1)); draw(true); controls(); }
       if (a === "tab") { view = +b.dataset.v; tabs(); boxes(); }
     };
     reset(); tabs(); if (!watch && !live) goTo(N); draw(true); controls(); if (watch) play(true);
@@ -632,6 +633,11 @@
   function lite(b) { return b[2] !== b[2]; } // minutes, assists and fouls not recorded
   function rhead(g) { var b = g.box[0], l = lite(b[Object.keys(b)[0]]); return (l ? "" : "<th>MIN</th>") + "<th>FG</th><th>3P</th><th>FT</th><th>ORB</th><th>DRB</th><th>REB</th>" + (l ? "" : "<th>AST</th><th>PF</th>") + "<th>PTS</th>"; }
   function rline(b) { var l = lite(b); return (l ? "" : "<td>" + Math.round(b[2] / 60) + "</td>") + "<td>" + b[3] + "-" + b[4] + "</td><td>" + b[5] + "-" + b[6] + "</td><td>" + b[7] + "-" + b[8] + "</td><td>" + b[10] + "</td><td>" + b[9] + "</td><td>" + (b[9] + b[10]) + "</td>" + (l ? "" : "<td>" + b[11] + "</td><td>" + b[12] + "</td>") + "<td><strong>" + b[13] + "</strong></td>"; }
+  var rpc = {};
+  function realReplay(key) { // aba-replay.js makes up the plays; the totals are the original ones
+    var y = +key.slice(1, 5), g = realGames(y).filter(function (x) { return x.key === key; })[0]; if (!g || !g.box || typeof ABAReplay === "undefined") return null;
+    return rpc[key] || (rpc[key] = ABAReplay.build(y, g));
+  }
   function realGame(key) {
     var y = +key.slice(1, 5), g = realGames(y).filter(function (x) { return x.key === key; })[0]; if (!g) { el.innerHTML = "<p>No game by that name.</p>"; return; }
     var R = g.raw, home = g.h === DOG, ot = home ? g.a : g.h, q = R.q, h = "";
@@ -645,7 +651,7 @@
     function why(x) { var o = [], u = {}; x.forEach(function (z) { if (!u[z[1]]) { u[z[1]] = []; o.push(z[1]); } u[z[1]].push(z[0]); }); return o.map(function (k) { return esc(k) + ": " + esc(u[k].join(", ")); }).join("<br>"); }
     var two = [tb(DOG, g.box[0], R.D, R.xD), tb(ot, g.box[1], R.O, R.xO)]; if (home) two.reverse();
     var ks = realGames(y).filter(function (x) { return x.box; }), at = ks.indexOf(g), go = function (x, t) { return x ? '<a href="#game/' + x.key + '">' + t + "</a>" : ""; };
-    el.innerHTML = '<div class="board"><p class="soft">' + ld(g.date) + (g.po ? ", " + L.RN[g.po] + ", game " + g.gn : "") + '</p><div class="board-row">' + side(g.a, "") + '<div class="mid"><div class="sc">' + g.as + " - " + g.hs + '</div><div class="clock">Final' + (g.ot ? ", " + (g.ot > 1 ? g.ot : "") + "OT" : "") + "</div></div>" + side(g.h, "") + "</div>" + h + "</div>" +
+    el.innerHTML = '<div class="board"><p class="soft">' + ld(g.date) + (g.po ? ", " + L.RN[g.po] + ", game " + g.gn : "") + '</p><div class="board-row">' + side(g.a, "") + '<div class="mid"><div class="sc">' + g.as + " - " + g.hs + '</div><div class="clock">Final' + (g.ot ? ", " + (g.ot > 1 ? g.ot : "") + "OT" : "") + "</div></div>" + side(g.h, "") + "</div>" + h + '<div class="foot"><a class="btn go" href="#game/' + key + '/watch">Watch the game</a></div></div>' +
       '<div class="crew coach">' + coaches(g) + "</div>" + (R.notes ? '<p class="notes">' + R.notes.map(function (z) { var c = z.indexOf(":"); return "<strong>" + esc(z.slice(0, c + 1)) + "</strong>" + esc(z.slice(c + 1)); }).join("<br>") + "</p>" : "") + two.join("") + '<p class="soft">' + [go(ks[at - 1], "Previous game"), go(ks[at + 1], "Next game")].filter(Boolean).join(" | ") + "</p>";
   }
   function route() {
@@ -654,7 +660,7 @@
     if (!ABA_REAL[y] && !getSeason(y)) y = S.y;
     nav.innerHTML = PAGES.map(function (x) { return '<a href="#' + x[0] + '"' + (x[0] === p ? ' aria-current="page"' : "") + ">" + x[1] + "</a>"; }).join("");
     if (p === "schedule") { if (ABA_REAL[y]) realSchedule(y); else schedulePage(y); } else if (p === "standings") standings(y); else if (p === "stats") { if (MODES[h[2]]) statMode = h[2]; stats(y); } else if (p === "playoffs") playoffs(y);
-    else if (p === "scores") scoresPage(y, h[2]); else if (p === "rosters") rosters(y); else if (p === "history") history(); else if (p === "players") playersPage(); else if (p === "player") player(h[1]); else if (p === "highs") highs(h[1]); else if (p === "game" && h[1] && h[1][0] === "R") realGame(h[1]); else if (p === "game") game(h[1], h[2] === "watch"); else today();
+    else if (p === "scores") scoresPage(y, h[2]); else if (p === "rosters") rosters(y); else if (p === "history") history(); else if (p === "players") playersPage(); else if (p === "player") player(h[1]); else if (p === "highs") highs(h[1]); else if (p === "game" && h[1] && h[1][0] === "R" && h[2] !== "watch") realGame(h[1]); else if (p === "game") game(h[1], h[2] === "watch"); else today();
   }
   el.addEventListener("change", function (e) {
     if (e.target.dataset.act === "steam") { open("scores/" + e.target.dataset.y + (e.target.value ? "/" + e.target.value : "")); return; }
