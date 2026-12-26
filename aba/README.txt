@@ -1,0 +1,48 @@
+HOW TO ADD THIS TO YOUR SITE
+1. Copy the whole aba folder into your logos-site folder, next to style.css.
+2. Copy images/navigation/aba.svg into your images/navigation folder (or use your own icon).
+3. index.html is your home page with one new card, ABA, added at the end. Replace yours with it,
+   or copy just that card over if yours has changed.
+4. Push to GitHub.
+
+TO CHANGE THE TEAMS
+Open aba-data.js. Each team has an "nba" code for the real team whose schedule it follows.
+To show a logo on the scoreboard, add logo:"photos/your-file.png" to a team.
+Changing teams or updating the engine changes the simulated history, so do it before you share the page.
+
+TO CHANGE HOW OFTEN PLAYERS MOVE
+At the top of aba-league.js, edit ABA_MOVES: stay (chance a player re-signs), tradeChance (per season)
+and signings (free agent pickups per season).
+
+TO CHANGE WHEN PLAYERS JOINED
+In aba-data.js, edit ABA_ARRIVED (first season) and ABA_EXTRA (players with no stats on file, like Knot Ear Bunny).
+
+PHOTOS
+Player photos are in photos/. Copy that whole folder too. To add one, save it there as
+name.webp and add the name to the ABA_PHOTOS list in aba-data.js.
+
+TO CHANGE HOW GOOD DOGVILLE IS
+At the top of aba-league.js, edit ABA_BALANCE. A higher "dogville" number makes them win more
+(-2.5 is a slightly above average team, 0 is a regular contender).
+
+TO CHANGE WHERE PLAYERS GO WHEN THEY ARE NOT IN THE ABA
+In aba-data.js, edit ABA_COUNTRIES and ABA_HOME. The most players a team uses in a season is
+mostUsed in ABA_MOVES at the top of aba-league.js.
+
+REAL SEASONS
+2017-18 and 2018-19 are in ABA_REAL in aba-data.js, with a note on which columns are estimates.
+
+POSITIONS AND STORYLINES
+In aba-data.js, ABA_POS sets positions and ABA_STORY sets how each player's storyline affects their game.
+The notes above ABA_STORY explain every setting.
+
+MORE THINGS YOU CAN EDIT IN aba-data.js
+ABA_COLORS (team colors), ABA_INJURIES (injuries and how long they last), ABA_COUNTRIES (overseas leagues),
+ABA_OPENING (real opening night rosters).
+In aba-league.js, ABA_MOVES sets trades, 10-day contracts and signings per season.
+ABA_OVERSEAS (in aba-data.js) lists players who were overseas before their first ABA season, like Sniffles.
+ABA_ARRIVED is when a player first showed up. Weaker players may take a year or more in the D-League or overseas to reach the ABA.
+Fading players nobody signs can retire, at most 3 each summer.
+aba-2018.js has every 2018-19 score and Dogville's 100 real box scores, copied from the handwritten pages.
+roams: 1 (in ABA_STORY) makes a player come and go between the ABA and overseas or the D-League, like Scratch.
+aba-2017.js has Dogville's 95 real 2017-18 box scores, copied from the handwritten pages.
