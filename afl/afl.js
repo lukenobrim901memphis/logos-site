@@ -235,11 +235,11 @@
   function rosters(y) {
     var c = getSeason(y), R = ros(c), h = '<div class="afl-bar"><h2>Rosters</h2>' + picker("rosters", y) + '</div><p class="soft">' + (c === S.cur && !c.final ? "As of today." : "At the end of the " + y + " season.") + '</p><div class="afl-half">';
     h += [["S", "49ers", "M"], ["O", OTN, "A"]].map(function (t) { var num = numbers(R, t[0]); return "<section><h2>" + esc(t[1]) + "</h2>" + coach(t[2]) + ["A", "P", "IR"].map(function (s) { return rosterTable(R, t[0], s, num); }).join("") + "</section>"; }).join("") + "</div>";
-    var f = Object.keys(R).filter(function (n) { return R[n].tm === "F"; }).sort(); if (f.length) h += '<section><h2>Everyone else</h2><ul class="cards">' + f.map(function (n) { return card(n, pos(n) + ", " + (R[n].club ? L.nick(R[n].club, y) + " practice squad" : "free agent")); }).join("") + "</ul></section>"; el.innerHTML = h;
+    var f = Object.keys(R).filter(function (n) { return R[n].tm === "F"; }).sort(); if (f.length) h += '<section><h2>Everyone else</h2><ul class="cards">' + f.map(function (n) { return card(n, pos(n) + ", " + (R[n].club ? L.nick(R[n].club, y) + (R[n].act ? "" : " practice squad") : "free agent")); }).join("") + "</ul></section>"; el.innerHTML = h;
   }
   function card(id, sub) { return '<li><a href="#player/' + encodeURIComponent(id) + '">' + face(id, "md") + "<strong>" + esc(full(id)) + "</strong></a><small>" + esc(sub) + "</small></li>"; }
   function active(n) { return !!S.ros[n]; }
-  function teamText(n) { var r = S.ros[n]; if (!r) return P[n].last < S.y ? "Played through " + P[n].last : ""; return r.tm === "F" ? r.club ? L.nick(r.club, S.y) + " practice squad" : "Free agent" : (r.tm === "S" ? "49ers" : OTN) + (r.st === "P" ? " practice squad" : r.st === "IR" ? ", injured reserve" : ""); }
+  function teamText(n) { var r = S.ros[n]; if (!r) return P[n].last < S.y ? "Played through " + P[n].last : ""; return r.tm === "F" ? r.club ? L.nick(r.club, S.y) + (r.act ? "" : " practice squad") : "Free agent" : (r.tm === "S" ? "49ers" : OTN) + (r.st === "P" ? " practice squad" : r.st === "IR" ? ", injured reserve" : ""); }
   function playersPage() {
     var R = S.ros, st = AFL_STAFF, sc = function (a, z) { return "<li>" + pic(a[1], "md", a[0]) + "<strong>" + esc(a[0]) + "</strong><small>" + z + "</small></li>"; }, all = Object.keys(R), gone = Object.keys(P).filter(function (n) { return !R[n] && P[n].first <= S.y && P[n].last < S.y; }).sort(), h = "";
     var srt = function (l, num) { return l.sort(function (a, b) { return PO.indexOf(pos(a)) - PO.indexOf(pos(b)) || (num ? num[a] - num[b] : 0) || (a < b ? -1 : 1); }); }, sec = function (t, l, f) { return l.length ? "<h3>" + t + ' <span class="soft">' + l.length + '</span></h3><ul class="cards">' + l.map(function (n) { return card(n, f(n)); }).join("") + "</ul>" : ""; };
@@ -247,7 +247,7 @@
       var num = numbers(R, t[0]), of = function (z) { return srt(all.filter(function (n) { return R[n].tm === t[0] && R[n].st === z; }), num); }, f = function (n) { return pos(n) + ", No. " + num[n] + (R[n].inj ? ". " + cap(injText(R[n].inj)) : ""); };
       h += "<section><h2>" + esc(t[1]) + "</h2>" + coach(t[2]) + sec("Active roster", of("A"), f) + sec("Practice squad", of("P"), f) + sec("Injured reserve", of("IR"), f) + "</section>";
     });
-    var fr = all.filter(function (n) { return R[n].tm === "F"; }); h += "<section><h2>Not on either team</h2>" + sec("Other practice squads", srt(fr.filter(function (n) { return R[n].club; })), function (n) { return pos(n) + ", " + L.nick(R[n].club, S.y); }) + sec("Free agents", srt(fr.filter(function (n) { return !R[n].club; })), function (n) { return pos(n); }) + "</section>";
+    var fr = all.filter(function (n) { return R[n].tm === "F"; }); h += "<section><h2>Not on either team</h2>" + sec("On other teams", srt(fr.filter(function (n) { return R[n].club; })), function (n) { return pos(n) + ", " + L.nick(R[n].club, S.y) + (R[n].act ? "" : " practice squad"); }) + sec("Free agents", srt(fr.filter(function (n) { return !R[n].club; })), function (n) { return pos(n); }) + "</section>";
     if (gone.length) h += "<section><h2>Former players</h2>" + '<ul class="cards">' + gone.map(function (n) { return card(n, pos(n) + ", " + P[n].first + " to " + P[n].last); }).join("") + "</ul></section>";
     el.innerHTML = h + '<section><h2>Staff</h2><ul class="cards">' + sc(st.commissioner, "Commissioner") + sc(st.announcer, "Announcer") + sc(st.coaches.M, "49ers head coach") + sc(st.coaches.A, OTN + " head coach") + st.refs.map(function (q) { return sc(q, "Referee"); }).join("") + "</ul></section>";
   }
@@ -278,15 +278,15 @@
     }); return o;
   }
   function gameTot(x) { var q = x.g.box.ts[x.s]; return { tot: [q.off, q.def, q.st] }; }
-  function why(id, y) { var c = getSeason(y), R = c && ros(c), r = R && R[id]; return r ? (c === S.cur && !c.final ? "Has not played yet" : "Did not play") + " - " + (r.tm === "F" ? r.club ? L.nick(r.club, y) + " practice squad" : "free agent" : (r.tm === "S" ? "49ers" : OTN) + (r.st === "P" ? " practice squad" : r.st === "IR" ? " injured reserve" : " bench")) : "Did not play"; }
+  function why(id, y) { var c = getSeason(y), R = c && ros(c), r = R && R[id]; return r ? (c === S.cur && !c.final ? "Has not played yet" : "Did not play") + " - " + (r.tm === "F" ? r.club ? L.nick(r.club, y) + (r.act ? "" : " practice squad") : "free agent" : (r.tm === "S" ? "49ers" : OTN) + (r.st === "P" ? " practice squad" : r.st === "IR" ? " injured reserve" : " bench")) : "Did not play"; }
   function moveText(id, t) {
-    var x = t.text, m; if (t.type === "trade" || t.type === "gone") return x; if (t.type === "num") return x.replace(id + " switched", "Switched"); if (t.type === "ps") return x.split(" practice squad:")[0] + " put him on the practice squad"; if (t.type === "inj") return x.replace(id + " (", "Hurt (").replace(/^Hurt \((.*?)\) is out/, "Hurt ($1), out");
+    var x = t.text, m; if (t.type === "trade" || t.type === "gone") return x; if (t.type === "elev") return "Elevated from the practice squad by the " + x.split(" elevated")[0]; if (t.type === "num") return x.replace(id + " switched", "Switched"); if (t.type === "ps") return x.split(" practice squad:")[0] + " put him on the practice squad"; if (t.type === "inj") return x.replace(id + " (", "Hurt (").replace(/^Hurt \((.*?)\) is out/, "Hurt ($1), out");
     x = x.replace(/\.$/, ""); if ((m = x.split(" signed " + id + " away from ")).length === 2) return "Signed with the " + m[0] + " after leaving " + m[1]; if ((m = x.split(" signed " + id)).length === 2) return "Signed with " + (m[0] === "49ers" ? "the 49ers" : m[0] === OTN ? "the " + OTN : "the " + m[0]) + m[1]; if ((m = x.split(" signed rookie " + id)).length === 2) return "Joined the league and signed with the " + m[0]; if ((m = x.split(" released " + id)).length === 2) return "Released by the " + m[0] + m[1];
     if ((m = x.split(" promoted " + id)).length === 2) return "Promoted by the " + m[0] + m[1]; if ((m = x.split(" moved " + id)).length === 2) return "Moved by the " + m[0] + m[1]; if ((m = x.split(" put " + id)).length === 2) return "Put" + m[1] + " by the " + m[0]; if ((m = x.split(" activated " + id)).length === 2) return "Activated" + m[1] + " by the " + m[0]; return x;
   }
   function moves(id) {
-    var o = [], n = {}; if (P[id].first === 2012 && P[id].side !== "F") o.push(["2012", "Started with the " + (P[id].side === "S" ? "49ers" : OTN)]);
-    seasons().forEach(function (c) { var e = 0; c.txns.forEach(function (t) { if (t.who.indexOf(id) < 0) return; if (t.type === "elev") { e++; n[c.y] = [e, t.text.split(" elevated")[0]]; return; } o.push([full8(t.date), moveText(id, t)]); }); if (n[c.y]) o.push([String(c.y), "Elevated from the practice squad for " + n[c.y][0] + (n[c.y][0] === 1 ? " game" : " games")]); }); return o;
+    var o = []; if (P[id].first === 2012 && P[id].side !== "F") o.push(["2012", "Started with the " + (P[id].side === "S" ? "49ers" : OTN)]);
+    seasons().forEach(function (c) { c.txns.forEach(function (t) { if (t.who.indexOf(id) >= 0) o.push([full8(t.date), moveText(id, t)]); }); }); return o;
   }
   var SUM = { // the box at the top
     QB: [["passing", "QBrec"], ["passing", "Cmp%"], ["passing", "Yds"], ["passing", "Y/A"], ["passing", "TD"], ["passing", "Int"], ["passing", "Rate"], ["defense", "Comb"]], RB: [["rushing", "Att"], ["rushing", "Yds"], ["rushing", "Y/A"], ["rushing", "TD"], ["rushing", "Rec"], ["rushing", "YScm"], ["defense", "Comb"]],

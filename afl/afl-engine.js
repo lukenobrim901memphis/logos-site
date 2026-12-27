@@ -111,7 +111,7 @@ var AFL = (function () {
       var cur = on[s], seenN = {}, pool;
       want = want.slice(); want.forEach(function (n, i) { if (!ok(n) || seenN[n]) want[i] = null; else seenN[n] = 1; });
       if (want.some(function (n) { return !n; })) { // short handed: anybody healthy fills in
-        pool = [D[s].qb2, D[s].rb2, D[s].wr2, D[s].te2, D[s].ol2, [D[s].qb, D[s].rb, D[s].w1, D[s].w2, D[s].te, D[s].o1, D[s].o2, D[s].lb, D[s].p, D[s].k], D[s].ace].reduce(function (a, b) { return a.concat(b); }, []);
+        pool = [T[s].ids.filter(function (n) { return P[n].pos === "QB" && !has("defOnly", n); }), T[s].ids.filter(function (n) { return P[n].pos === "QB"; }), D[s].rb2, D[s].wr2, D[s].te2, D[s].ol2, [D[s].qb, D[s].rb, D[s].w1, D[s].w2, D[s].te, D[s].o1, D[s].o2, D[s].lb, D[s].p, D[s].k], D[s].ace].reduce(function (a, b) { return a.concat(b); }, []);
         var like = ["QB", "RB", "WR", "WR", "TE", "OL", "OL"];
         want = want.map(function (n, i) { if (n) return n; var z = pool.filter(function (m) { return ok(m) && !seenN[m]; }), g = z.filter(function (m) { return grp(m) === like[i] && !has("teamsOnly", m); })[0] || z.filter(function (m) { return grp(m) !== "QB" && !has("teamsOnly", m); })[0] || z.filter(function (m) { return grp(m) !== "QB"; })[0] || z[0]; if (!g) g = T[s].ids.filter(function (m) { return ok(m) && !seenN[m]; })[0]; if (!g) g = T[s].ids.filter(function (m) { return !seenN[m]; })[0]; seenN[g] = 1; return g; });
       }
@@ -134,16 +134,21 @@ var AFL = (function () {
       put(s, [off ? d.qb : d.lb, rb, w1, w2, te, m.o1, m.o2]);
     }
     /* kicks: most of the starters come out and the backups play. An injury or a thin roster can keep a starter in */
-    var FIT = { ko: [["RB", "WR"], ["WR"], ["WR", "RB"], ["TE"], ["OL"], ["TE", "OL"]], kr: [["RB", "WR"], ["WR"], ["WR", "RB"], ["TE"], ["OL"], ["OL", "TE"]], fg: [["TE", "RB"], ["OL"], ["OL"], ["TE"], ["OL"], ["OL", "TE"]] }; FIT.punt = FIT.pr = FIT.ko; FIT.block = FIT.fg;
+    var FIT = { ko: [["RB", "WR"], ["WR"], ["WR", "RB"], ["TE"], ["OL"], ["TE", "OL"]], kr: [["RB", "WR"], ["WR"], ["WR", "RB"], ["TE"], ["OL"], ["OL", "TE"]], fg: [["TE"], ["OL"], ["OL"], ["TE"], ["OL"], ["OL", "TE"]] }, stc = { M: { n: 0 }, A: { n: 0 } }; FIT.punt = FIT.pr = FIT.ko; FIT.block = [["RB", "TE"], ["OL"], ["OL"], ["TE", "WR"], ["OL"], ["OL", "TE"]];
     function special(s, kind) {
-      var m = mode[s], d = D[s], first = { ko: d.k, fg: d.k, punt: d.p }[kind], start = [d.lb, m.rb, m.w1, m.w2, m.te, m.o1, m.o2], one = {}, l = [null], ret = kind === "kr" || kind === "pr", bench;
+      var m = mode[s], d = D[s], first = { ko: d.k, fg: d.k, punt: d.p }[kind], start = [d.lb, m.rb, m.w1, m.w2, m.te, m.o1, m.o2], one = {}, l = [null], ret = kind === "kr" || kind === "pr", bench, cnt = stc[s], big = function (n) { return ["TE", "OL"].indexOf(grp(n)) >= 0; };
       [d.qb, d.lb, d.rb, d.w1, d.w2, d.te, d.o1, d.o2, d.k, d.p].forEach(function (n) { one[n] = 1; });
       bench = T[s].ids.filter(function (n) { return ok(n) && !one[n] && ["QB", "K", "P"].indexOf(grp(n)) < 0; }).map(function (n) { return [n, has("teamsOnly", n) ? 200 : T[s].R[n][5] + R.g(0, 6)]; }).sort(function (a, b) { return b[1] - a[1] || (a[0] < b[0] ? -1 : 1); }).map(function (x) { return x[0]; });
-      var take = function (g) { var c = bench.filter(function (n) { return has("teamsOnly", n) || g.indexOf(grp(n)) >= 0; })[0] || bench[0]; if (c) bench.splice(bench.indexOf(c), 1); return c || null; };
+      // nobody plays every kick: an ace is out there for about 3 in 4
+      var thin = bench.length < 8; bench = bench.filter(function (n) { var z = cnt.n > 3 ? (cnt[n] || 0) / cnt.n : 0, most = has("teamsOnly", n) || T[s].R[n][5] >= 85 || thin ? 0.77 : 0.68; return !(z > most ? R() < 0.85 : R() < (thin ? 0.03 : 0.1)); });
+      if (kind === "fg") { // blocking for a kick is a job for tight ends and linemen, then a fullback
+        bench = bench.filter(big).concat([m.te, m.o1, m.o2, d.te, d.o1, d.o2].filter(function (n, i, l) { return ok(n) && big(n) && l.indexOf(n) === i; }), bench.filter(function (n) { return P[n].pos === "FB"; }), bench.filter(function (n) { return !big(n) && P[n].pos !== "FB" && !has("teamsOnly", n); }));
+      }
+      var take = function (g) { var c = bench.filter(function (n) { return kind !== "fg" && has("teamsOnly", n) || g.indexOf(grp(n)) >= 0; })[0] || bench[0]; if (c) bench.splice(bench.indexOf(c), 1); return c || null; };
       if (ret) { m.rt = ok(d.ret) ? d.ret : bench[0] || m.w2; l[0] = m.rt; bench = bench.filter(function (n) { return n !== m.rt; }); } else if (kind === "block") l[0] = take(["OL", "TE"]); else l[0] = ok(first) ? first : d.qb;
-      FIT[kind].forEach(function (g, i) { var stay = start[i + 1], n = R() < 0.09 && ok(stay) && l.indexOf(stay) < 0 ? stay : take(g); l.push(n); });
-      start.slice(1).concat(start[0]).forEach(function (n) { var z = l.indexOf(null); if (z >= 0 && ok(n) && l.indexOf(n) < 0) l[z] = n; }); // not enough backups
-      put(s, l); return l[0];
+      FIT[kind].forEach(function (g, i) { var stay = start[i + 1], n = kind !== "fg" && R() < 0.09 && ok(stay) && l.indexOf(stay) < 0 ? stay : take(g); l.push(n); if (n) bench = bench.filter(function (z) { return z !== n; }); });
+      start.slice(1).sort(function (a, b) { return (cnt[a] || 0) - (cnt[b] || 0) || (a < b ? -1 : 1); }).concat(start[0]).forEach(function (n) { var z = l.indexOf(null); if (z >= 0 && ok(n) && l.indexOf(n) < 0) l[z] = n; }); // not enough backups
+      put(s, l); cnt.n++; on[s].forEach(function (n) { cnt[n] = (cnt[n] || 0) + 1; }); return l[0];
     }
     /* ---------- small helpers ---------- */
     function tick(sec) { clk -= sec; if (clk < 0) clk = 0; }
@@ -299,7 +304,7 @@ var AFL = (function () {
   }
 
   function drives(ev) { // a summary line after every possession
-    var o = [], d = null, close = function (c, q) { if (!d) return; var z = (q === d.q ? d.c - c : d.c + (q - d.q > 1 ? 900 : 0) + ((q > 4 ? 900 : 900) - c)); if (d.pl) o.push({ k: "drive", t: d.t, pl: d.pl, y: d.y, top: Math.max(1, Math.min(z, 900)), q: q, c: c }); d = null; }, play = "r c i x s k punt fg".split(" ");
+    var o = [], d = null, close = function (c, q) { if (!d) return; var z = (q === d.q ? d.c - c : d.c + (q - d.q > 1 ? 900 : 0) + ((q > 4 ? 900 : 900) - c)); if (d.pl) o.push({ k: "drive", t: d.t, pl: d.pl, y: d.y, top: Math.max(1, Math.min(z, 900)), q: q, c: o.length && o[o.length - 1].q === q ? Math.min(c, o[o.length - 1].c) : c }); d = null; }, play = "r c i x s k punt fg".split(" ");
     ev.forEach(function (e, i) {
       if (play.indexOf(e.k) >= 0) { if (d && d.t !== e.t) close(e.at ? d.lc : e.c, d.lq); if (!d) { d = { t: e.t, c: e.c, q: e.q, pl: 0, y: 0 }; for (var j = i - 1; j >= 0; j--) if (ev[j].n || ev[j].k === "half") { d.c = ev[j].k === "half" ? 900 : ev[j].c; d.q = ev[j].k === "half" ? 3 : ev[j].q; break; } } if ("rcixsk".indexOf(e.k) >= 0) { d.pl++; if ("rcs".indexOf(e.k) >= 0) d.y += e.y; } d.lc = e.c; d.lq = e.q; }
       if (e.k === "ko" || e.k === "half" || e.k === "final" || e.k === "endq" && e.q > 3) close(d ? d.lc : 0, d ? d.lq : 1);
