@@ -195,4 +195,4 @@ var AFL_PHOTO_NAME = { "Tommy": "tommy-turtle", "Lob Ster": "lob" };
 /* a push up or down for the 49ers each season, in points per game. Their roster is about 8 points better than the Other Team, so -8 makes them average */
 var AFL_EDGE = {2012: -2.5, 2013: 1, 2014: -9, 2015: -7.25, 2016: -11.5, 2017: -6.5, 2018: -8.5, 2019: 1.75, 2020: 1, 2021: -3.75, 2022: -7.25, 2023: -5.5, 2024: -7.25, 2025: -2.5, 2026: -8};
 /* picks which made-up version of each season is used, so the made-up parts fit the real results around them */
-var AFL_SALT = {2012: 2, 2013: 8, 2014: 13, 2015: 1, 2016: 0, 2017: 3, 2018: 81, 2019: 0, 2020: 0, 2021: 0, 2022: 26, 2023: 11, 2024: 7, 2025: 3, 2026: 4, wsh: 1329};
+var AFL_SALT = {2012: 2, 2013: 6, 2014: 1, 2015: 0, 2016: 12, 2017: 4, 2018: 470, 2019: 5, 2020: 0, 2021: 0, 2022: 14, 2023: 13, 2024: 2, 2025: 8, 2026: 16, wsh: 853};

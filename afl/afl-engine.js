@@ -79,7 +79,8 @@ var AFL = (function () {
     var rest = function (g) { return by[g].filter(function (n) { return !used[n]; }); };
     d.rb2 = rest("RB"); d.wr2 = rest("WR").filter(function (n) { return !has("teamsOnly", n); }); d.ace = rest("WR").filter(function (n) { return has("teamsOnly", n); }); d.te2 = rest("TE"); d.ol2 = rest("OL"); d.qb2 = off.filter(function (n) { return n !== d.qb; });
     var sk = ids.filter(function (n) { return "KP".indexOf(P[n].pos) < 0; });
-    d.ret = sk.slice().sort(function (a, b) { return R[b][4] - R[a][4] || (a < b ? -1 : 1); })[0];
+    var rv = function (n) { return R[n][4] - ([d.rb, d.w1, d.w2, d.te].indexOf(n) >= 0 ? 9 : 0); }; // a starter only returns kicks when he is much better at it
+    d.ret = sk.slice().sort(function (a, b) { return rv(b) - rv(a) || (a < b ? -1 : 1); })[0];
     d.gun = sk.filter(function (n) { return !used[n] && grp(n) !== "QB"; }).sort(function (a, b) { return (has("teamsOnly", b) ? 1 : 0) - (has("teamsOnly", a) ? 1 : 0) || R[b][5] - R[a][5] || (a < b ? -1 : 1); }).slice(0, 2);
     return d;
   }
@@ -132,12 +133,16 @@ var AFL = (function () {
       if (off && pos > 95) { x = d.te2.filter(function (n) { return ok(n) && has("blocker", n); })[0]; if (x && R() < 0.35) te = x; }
       put(s, [off ? d.qb : d.lb, rb, w1, w2, te, m.o1, m.o2]);
     }
+    /* kicks: most of the starters come out and the backups play. An injury or a thin roster can keep a starter in */
+    var FIT = { ko: [["RB", "WR"], ["WR"], ["WR", "RB"], ["TE"], ["OL"], ["TE", "OL"]], kr: [["RB", "WR"], ["WR"], ["WR", "RB"], ["TE"], ["OL"], ["OL", "TE"]], fg: [["TE", "RB"], ["OL"], ["OL"], ["TE"], ["OL"], ["OL", "TE"]] }; FIT.punt = FIT.pr = FIT.ko; FIT.block = FIT.fg;
     function special(s, kind) {
-      var m = mode[s], d = D[s], g = d.gun.filter(ok), l = [d.lb, m.rb, m.w1, m.w2, m.te, m.o1, m.o2], swap = function (i, n) { if (n && ok(n) && l.indexOf(n) < 0) l[i] = n; };
-      if (kind === "ko") { l[0] = ok(d.k) ? d.k : d.lb; swap(1, g[0]); if (R() < 0.5) swap(2, g[1]); }
-      if (kind === "punt") { l[0] = ok(d.p) ? d.p : d.qb; swap(1, g[0]); if (R() < 0.4) swap(3, g[1]); }
-      if (kind === "kr" || kind === "pr") { var rt = d.ret; if (!ok(rt)) rt = l[1]; if (l.indexOf(rt) < 0) l[kind === "kr" ? 0 : 1] = rt; else if (kind === "kr") swap(0, g[0]); if (g[0] !== rt && g[0]) swap(l[1] === rt ? 2 : 1, g[0]); m.rt = rt; }
-      if (kind === "fg") { l[0] = ok(d.k) ? d.k : d.qb; swap(3, d.ol2.filter(ok)[0]); swap(4, d.te2.filter(function (n) { return ok(n) && has("blocker", n); })[0]); }
+      var m = mode[s], d = D[s], first = { ko: d.k, fg: d.k, punt: d.p }[kind], start = [d.lb, m.rb, m.w1, m.w2, m.te, m.o1, m.o2], one = {}, l = [null], ret = kind === "kr" || kind === "pr", bench;
+      [d.qb, d.lb, d.rb, d.w1, d.w2, d.te, d.o1, d.o2, d.k, d.p].forEach(function (n) { one[n] = 1; });
+      bench = T[s].ids.filter(function (n) { return ok(n) && !one[n] && ["QB", "K", "P"].indexOf(grp(n)) < 0; }).map(function (n) { return [n, has("teamsOnly", n) ? 200 : T[s].R[n][5] + R.g(0, 6)]; }).sort(function (a, b) { return b[1] - a[1] || (a[0] < b[0] ? -1 : 1); }).map(function (x) { return x[0]; });
+      var take = function (g) { var c = bench.filter(function (n) { return has("teamsOnly", n) || g.indexOf(grp(n)) >= 0; })[0] || bench[0]; if (c) bench.splice(bench.indexOf(c), 1); return c || null; };
+      if (ret) { m.rt = ok(d.ret) ? d.ret : bench[0] || m.w2; l[0] = m.rt; bench = bench.filter(function (n) { return n !== m.rt; }); } else if (kind === "block") l[0] = take(["OL", "TE"]); else l[0] = ok(first) ? first : d.qb;
+      FIT[kind].forEach(function (g, i) { var stay = start[i + 1], n = R() < 0.09 && ok(stay) && l.indexOf(stay) < 0 ? stay : take(g); l.push(n); });
+      start.slice(1).concat(start[0]).forEach(function (n) { var z = l.indexOf(null); if (z >= 0 && ok(n) && l.indexOf(n) < 0) l[z] = n; }); // not enough backups
       put(s, l); return l[0];
     }
     /* ---------- small helpers ---------- */
@@ -183,7 +188,7 @@ var AFL = (function () {
       if (two) {
         t = s; pos = 98; dn = 1; dist = 2; unit(s, "off"); unit(O(s), "def"); var run = R() < 0.4, w = R.w([on[s][1], on[s][2], on[s][3], on[s][4]], function (n) { return r(s, n, 0); }), good = R() < 0.47;
         if (run) add({ k: "two", t: s, p: on[s][1], run: 1, good: good }); else add({ k: "two", t: s, p: on[s][0], r: w, good: good }); if (good) score(s, 2);
-      } else { t = s; var k = special(s, "fg"); unit(O(s), "def"); var g = R() < (c.y < 2015 ? 0.99 : Math.min(0.975, fgOdds(s, k, 33) + 0.03)), bl = !g && R() < 0.2; add({ k: "xp", t: s, p: k, good: g, res: g ? "" : bl ? "blocked" : R() < 0.5 ? "wide left" : "wide right" }); if (g) score(s, 1); }
+      } else { t = s; var k = special(s, "fg"); special(O(s), "block"); var g = R() < (c.y < 2015 ? 0.99 : Math.min(0.975, fgOdds(s, k, 33) + 0.03)), bl = !g && R() < 0.2; add({ k: "xp", t: s, p: k, good: g, res: g ? "" : bl ? "blocked" : R() < 0.5 ? "wide left" : "wide right" }); if (g) score(s, 1); }
       ev[ev.length - 1].sc = { M: sc.M, A: sc.A }; kickoffNext = s;
     }
     var kickoffNext = null;
@@ -260,7 +265,7 @@ var AFL = (function () {
       if (R() > 0.075 || pos < 12) return false; var n = R.pick(on[u]), y = Math.min(10, Math.floor(pos / 2)); pos -= y; dn = 1; dist = 10; state(flag(u, n, y, R() < 0.75 ? "Illegal block in the back" : "Holding")); return true;
     }
     function fieldGoal(s, u, yd) {
-      var k = special(s, "fg"); unit(u, "def"); var g = R() < fgOdds(s, k, yd), e; tick(5);
+      var k = special(s, "fg"); special(u, "block"); var g = R() < fgOdds(s, k, yd), e; tick(5);
       e = add({ k: "fg", t: s, p: k, y: yd, good: g, res: g ? "" : R.pick(["wide left", "wide right", "wide left", "wide right", yd > 48 ? "short" : "blocked"]), at: { dn: dn, dist: dist, pos: pos } });
       if (g) { score(s, 3); e.sc = { M: sc.M, A: sc.A }; if (q > 4 && (had[u] || first !== s)) { finish(); return; } kickoffNext = s; return; } pos = Math.min(pos, 93) - 7; if (pos < 1) pos = 1; if (pos > 80) pos = 80; turnover(s); state(e);
     }
@@ -297,8 +302,9 @@ var AFL = (function () {
     var o = [], d = null, close = function (c, q) { if (!d) return; var z = (q === d.q ? d.c - c : d.c + (q - d.q > 1 ? 900 : 0) + ((q > 4 ? 900 : 900) - c)); if (d.pl) o.push({ k: "drive", t: d.t, pl: d.pl, y: d.y, top: Math.max(1, Math.min(z, 900)), q: q, c: c }); d = null; }, play = "r c i x s k punt fg".split(" ");
     ev.forEach(function (e, i) {
       if (play.indexOf(e.k) >= 0) { if (d && d.t !== e.t) close(e.at ? d.lc : e.c, d.lq); if (!d) { d = { t: e.t, c: e.c, q: e.q, pl: 0, y: 0 }; for (var j = i - 1; j >= 0; j--) if (ev[j].n || ev[j].k === "half") { d.c = ev[j].k === "half" ? 900 : ev[j].c; d.q = ev[j].k === "half" ? 3 : ev[j].q; break; } } if ("rcixsk".indexOf(e.k) >= 0) { d.pl++; if ("rcs".indexOf(e.k) >= 0) d.y += e.y; } d.lc = e.c; d.lq = e.q; }
-      if (e.k === "ko" || e.k === "half" || e.k === "final") close(d ? d.lc : 0, d ? d.lq : 1);
-      else if (e.k === "start" || e.k === "sub") { for (var k = i + 1; k < ev.length && (ev[k].k === "sub"); k++); if (d && ev[k] && (ev[k].k === "ko" || play.indexOf(ev[k].k) >= 0 && ev[k].t !== d.t)) close(d.lc, d.lq); }
+      if (e.k === "ko" || e.k === "half" || e.k === "final" || e.k === "endq" && e.q > 3) close(d ? d.lc : 0, d ? d.lq : 1);
+      else if (e.k === "start" || e.k === "sub") { for (var k = i + 1; k < ev.length && (ev[k].k === "sub"); k++); if (d && ev[k] && (ev[k].k === "ko" || play.indexOf(ev[k].k) >= 0 && ev[k].t !== d.t || ev[k].k === "flag" && ev[k].n && ev[k].n.t !== d.t)) close(d.lc, d.lq); }
+      else if (e.k === "flag" && d && e.n && e.n.t !== d.t) close(d.lc, d.lq);
       o.push(e);
     }); return o;
   }
