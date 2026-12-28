@@ -99,7 +99,7 @@ var AFL = (function () {
   /* ---------- one game ----------
      c: seed, y (season), home ("M" or "A"), M and A: { ids, R }, adv (points the 49ers are favored by on a neutral field), po, wx */
   function play(c) {
-    var R = rng(c.seed), T = { M: c.M, A: c.A }, D = { M: depth(c.M.ids, c.M.R), A: depth(c.A.ids, c.A.R) }, ev = [], hurt = {}, inj = [], on = { M: null, A: null }, sc = { M: 0, A: 0 }, q = 1, clk = 900, t, pos, dn, dist, over = false, mode = { M: {}, A: {} }, form = {}, wx = c.wx || {}, tb = c.y < 2019 ? 20 : 25, tussle = false, snapped = { M: 0, A: 0 }, hot = 0, ot = 0, first = null, had = {}, thrown = {};
+    var R = rng(c.seed), R2 = rng(c.seed + "|fumble returns"), T = { M: c.M, A: c.A }, D = { M: depth(c.M.ids, c.M.R), A: depth(c.A.ids, c.A.R) }, ev = [], hurt = {}, inj = [], on = { M: null, A: null }, sc = { M: 0, A: 0 }, q = 1, clk = 900, t, pos, dn, dist, over = false, mode = { M: {}, A: {} }, form = {}, wx = c.wx || {}, tb = c.y < 2019 ? 20 : 25, tussle = false, snapped = { M: 0, A: 0 }, hot = 0, ot = 0, first = null, had = {}, thrown = {};
     var O = function (s) { return s === "M" ? "A" : "M"; };
     ["M", "A"].forEach(function (s) { form[s] = (s === "M" ? 1 : -1) * c.adv / 2 + (s === c.home ? 1 : -1) + R.g(0, 3.2); T[s].ids.forEach(function (n) { form[n] = R.g(0, 3); }); });
     function r(s, n, i) { var x = T[s].R[n]; return (x ? x[i] : 50) + (form[n] || 0); }
@@ -214,7 +214,10 @@ var AFL = (function () {
     function fumble(s, n, tk, more) { // after a play. true when the ball is lost
       if (R() > 0.0105 * (more || 1) * (wx.rain || wx.snow ? 1.5 : 1)) return false; var u = O(s), lost = R() < 0.48, f = { k: "fumble", t: s, p: n };
       f.r = lost ? R.w(on[u], function (x) { return 1; }) : R.pick(on[s]); f.lost = lost; add(f); if (tk) f.ff = tk;
-      if (!lost) { state(f); return false; } var td = R() < 0.05; if (td) { f.td = 1; touchdown(u); return true; } turnover(s); state(f); return true;
+      if (!lost) { state(f); return false; } var td = R() < 0.05; if (td) { f.td = 1; f.ry = pos; touchdown(u); return true; }
+      // how far he took it. This uses its own dice and ends where the next drive starts, so it never changes a score
+      f.ry = R2() < 0.4 ? 0 : Math.min(1 + Math.floor(R2() * R2() * 30), Math.max(0, 99 - pos)); if (f.ry) f.d = R2.w(on[s], function (m) { return m === n ? 0.3 : M.exp((r(s, m, 5) - 70) / 22); });
+      turnover(s); state(f); return true;
     }
     function snap() {
       var s = t, u = O(s), d = D[s], df = sc[s] - sc[u], e, y, n, tk, fgd = 100 - pos + 17, late = q === 4 && clk < 240 || q > 4, x;
@@ -351,7 +354,7 @@ var AFL = (function () {
         case "fg": var bk = Math.max(1, Math.min(5, Math.floor(e.y / 10))); a(t, e.p, "fa" + bk, 1); if (e.good) a(t, e.p, "fm" + bk, 1); a(t, e.p, "fga", 1); if (e.good) { a(t, e.p, "fgm", 1); a(t, e.p, "pts", 3); mx(t, e.p, "fgl", e.y); } break;
         case "xp": a(t, e.p, "xpa", 1); if (e.good) { a(t, e.p, "xpm", 1); a(t, e.p, "pts", 1); } break;
         case "two": if (e.good) { a(t, e.run ? e.p : e.r, "two", 1); a(t, e.run ? e.p : e.r, "pts", 2); } break;
-        case "fumble": a(t, e.p, "fum", 1); if (e.ff) a(u, e.ff, "ff", 1); if (e.lost) { a(t, e.p, "lost", 1); a(u, e.r, "fr", 1); if (e.ry) a(u, e.r, "fry", e.ry); TS[t].to++; if (e.td) { a(u, e.r, "frt", 1); a(u, e.r, "pts", 6); } } else a(t, e.r, "fr", 1); break;
+        case "fumble": if (e.d) a(e.lost ? t : u, e.d, "tkl", 1); a(t, e.p, "fum", 1); if (e.ff) a(u, e.ff, "ff", 1); if (e.lost) { a(t, e.p, "lost", 1); a(u, e.r, "fr", 1); if (e.ry) a(u, e.r, "fry", e.ry); TS[t].to++; if (e.td) { a(u, e.r, "frt", 1); a(u, e.r, "pts", 6); } } else a(t, e.r, "fr", 1); break;
         case "flag": a(t, e.p, "pen", 1); a(t, e.p, "peny", e.y); break;
       }
       if (e.k !== "drive") last = e; // drive summaries are written afterwards

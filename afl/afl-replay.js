@@ -25,7 +25,7 @@ var AFLReplay = (function () {
       if (b[0] === "timeout") { add({ k: "timeout", t: b[1] }); return; }
       if (b[0] === "eject") { add({ k: "eject", t: b[1], p: nm(b[2]) }); return; }
       if (b[0] === "flag") { e = add({ k: "flag", t: b[1], p: nm(b[2]), y: +b[3], what: b.slice(4).join(" ").replace(/ fd$/, "") }); if (/ fd$/.test(h.trim())) e.fd = 1; }
-      else if (b[0] === "fumble") { t = sd(b[1]); e = add({ k: "fumble", t: t, p: nm(b[1]), r: nm(b[3]), lost: sd(b[3]) ? sd(b[3]) !== t : /recovered by/.test(note) || b[3].length === 3 }); if (td) { e.td = 1; sc[e.lost ? O[t] : t] += 6; } if ((m = b.indexOf("ret")) > 0) e.ry = +b[m + 1]; if (last && ev.length > 1) { m = ev[ev.length - 2]; if (m.d) e.ff = m.d; } }
+      else if (b[0] === "fumble") { t = sd(b[1]); e = add({ k: "fumble", t: t, p: nm(b[1]), r: nm(b[3]), lost: sd(b[3]) ? sd(b[3]) !== t : /recovered by/.test(note) || b[3].length === 3 }); if (td) { e.td = 1; sc[e.lost ? O[t] : t] += 6; } if ((m = b.indexOf("ret")) > 0) { e.ry = +b[m + 1]; p = b[m + 2]; } else p = b[b.indexOf("tackle") + 1]; if ((m > 0 || b.indexOf("tackle") > 0) && C[p] && sd(p) === (e.lost ? t : O[t])) e.d = nm(p); if (last && ev.length > 1) { m = ev[ev.length - 2]; if (m.d) e.ff = m.d; } }
       else {
         num = /^\d+$/.test(b[0]); if (num || b[0] === "-") b.shift(); k = b[0];
         if (k === "ko") {
@@ -60,16 +60,22 @@ var AFLReplay = (function () {
       if (e && cut[1] && (m = /^(\d+)-(\d+) (\d+)/.exec(cut[1]))) e.raw = [+m[1], +m[2], +m[3]];
     });
     /* who had the ball after each play, and where */
-    var next = null, i, e, off = "r c i x s k punt fg".split(" "); for (i = ev.length - 1; i >= 0; i--) { e = ev[i]; e._t = next; if (off.indexOf(e.k) >= 0) next = e.t; else if (e.k === "ko" || e.k === "half" || e.k === "final") next = null; }
-    var st = null; ev.forEach(function (e) {
+    var next = null, i, e, off = "r c i x s k punt fg".split(" "); for (i = ev.length - 1; i >= 0; i--) { e = ev[i]; e._t = next; if (e.k === "fumble") { if (!e.r && next) e.lost = next !== e.t; next = e.t; } else if (off.indexOf(e.k) >= 0) next = e.t; else if (e.k === "ko" || e.k === "half" || e.k === "final") next = null; }
+    var st = null, loose = 0; ev.forEach(function (e, at) {
+      if (e.k !== "fumble" && e.k !== "drive" && e.k !== "sub") loose = !e.raw && st && "rcs".indexOf(e.k) >= 0 ? e.y : 0; // yards on a play whose yard line was left blank
+      var was = st && e.k === "fumble" && e.lost && !e.td ? (st.t === e.t ? 100 - st.pos - loose : st.pos) : null, begin = null, nx, j; // where the other team picked it up
       var g, abs, o; if (off.indexOf(e.k) >= 0 && st) e.at = { dn: st.dn, dist: st.dist, pos: st.pos };
       if (e.k === "ko") { st = null; o = O[e.t]; if (e.res === "onside") { st = null; } else if (e.spot && !e.td) st = { t: o, dn: 1, dist: 10, pos: Math.min(99, e.spot) }; e.n = st; }
       if (e.raw) {
         o = e._t || (st ? st.t : e.t); abs = st ? st.pos : null;
-        if (st) { if ("rcs".indexOf(e.k) >= 0) abs += e.y; if (e.k === "punt") { abs += e.noY ? 38 : e.y; abs -= e.res === "ret" ? e.ry : 0; } if (e.k === "x") abs += 12 - e.y; if (st.t !== o) abs = 100 - abs; }
+        if (st) { if ("rcs".indexOf(e.k) >= 0) abs += e.y; if (e.k === "punt") { abs += e.noY ? 38 : e.y; abs -= e.res === "ret" ? e.ry : 0; } if (e.k === "x") abs += 12 - e.y; if (st.t !== o) abs = 100 - abs; if (was !== null) abs = was + (e.ry || 0); }
         g = e.raw[2]; if (abs === null) abs = 30; g = Math.abs(g - abs) <= Math.abs(100 - g - abs) ? g : 100 - g; if (e.raw[0] === 1 && e.raw[1] < 10 && e.raw[2] === e.raw[1]) g = 100 - e.raw[2];
-        st = { t: o, dn: e.raw[0], dist: e.raw[1], pos: g }; e.n = st;
+        st = { t: o, dn: e.raw[0], dist: e.raw[1], pos: g }; e.n = st; if (was !== null) begin = g;
+      } else if (was !== null) { // not written down, so work back from the next play
+        for (j = at + 1; j < ev.length && !nx; j++) { if (off.indexOf(ev[j].k) >= 0) nx = ev[j]; else if (/^(ko|half|endq|final|flag|fumble)$/.test(ev[j].k)) break; }
+        if (nx && nx.raw && "rcis".indexOf(nx.k) >= 0) { g = nx.raw[2]; abs = was + (e.ry || 0) + (nx.y || 0); begin = (Math.abs(g - abs) <= Math.abs(100 - g - abs) ? g : 100 - g) - (nx.y || 0); st = { t: O[e.t], dn: 1, dist: Math.min(10, 100 - begin), pos: begin }; } else st = { t: O[e.t], dn: 1, dist: 10, pos: was + (e.ry || 0) }; e.n = st;
       } else if (e.td || e.sf || e.k === "fg" && e.good || e.k === "half") st = null;
+      if (begin !== null && e.ry === undefined) e.ry = Math.max(0, begin - was); // how far he took it
       delete e.raw; delete e._t;
     });
     /* fill in the clock between the times that were written down */
@@ -97,7 +103,7 @@ var AFLReplay = (function () {
       case "fg": return p + " " + e.y + "-yard field goal is " + (e.good ? "good!" : e.res === "blocked" ? "blocked" + (d ? " by " + d : "") + "!" + (e.td ? " " + r + " returns it " + yd(e.ry) + ". Touchdown!" : "") : "no good" + (e.res ? ", " + e.res : "") + ".");
       case "xp": return p + " extra point is " + (e.good ? "good." : e.res === "blocked" ? "blocked" + (e.ret2 ? " and returned for 2 points!" : "!") : "no good" + (e.res ? ", " + e.res : "") + ".");
       case "two": return "Two-point try: " + (e.run ? p + " runs, " : p + " to " + r + ", ") + (e.good ? "good!" : "no good.");
-      case "fumble": return p + " fumbles! " + (e.r ? f(e.r) + (e.lost ? " recovers it for " + team(e.t === "M" ? "A" : "M") + "." : e.r === e.p ? " gets it back." : " recovers it for " + team(e.t) + ".") : e.lost ? team(e.t === "M" ? "A" : "M") + " recover it." : "") + (e.ry ? " He returns it " + yd(e.ry) + "." : "") + td;
+      case "fumble": return p + " fumbles! " + (e.r ? f(e.r) + (e.lost ? " recovers it for " + team(e.t === "M" ? "A" : "M") + (e.ry ? " and returns it " + yd(e.ry) + "." : e.ry === 0 ? " with no return." : ".") : e.r === e.p ? " gets it back." : " recovers it for " + team(e.t) + ".") : e.lost ? team(e.t === "M" ? "A" : "M") + " recover it." : " " + team(e.t).replace(/^t/, "T") + " keep the ball.") + td + by;
       case "flag": return "Flag: " + e.what.toLowerCase() + ", " + (e.p ? f(e.p) : team(e.t)) + (e.y ? ", " + yd(e.y) : "") + (e.off ? ", offsetting" : "") + "." + (e.fd ? " First down." : "");
       case "eject": return p + " is thrown out of the game!";
       case "timeout": return "Timeout, " + team(e.t) + ".";
