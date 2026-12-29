@@ -31,8 +31,10 @@ F free agent) and first season, and put his photo in photos/ as his-name.webp (t
 Someone leaves for good: add last: 2026, after first.
 Change how good somebody is: change the numbers after r.
 
-Jersey numbers: AFL_NUMBERS has your real 2019 and 2020 numbers. In other years a few players switch each summer.
+Jersey numbers: AFL_NUMBERS has your 2019 and 2020 numbers. In other years a few players switch each summer.
 num in AFL_PLAYERS is the number a new player asks for first.
+Numbers by position (RANGE in afl-league.js): QB, K, P 1-19. RB 20-49. OL 50-79. WR 10-19 and 80-89. TE 40-49 and 80-89.
+Seven players on your real 2019 and 2020 rosters were given new numbers to fit; their old ones are listed above AFL_NUMBERS.
 
 Injuries: AFL_ANIMALS says what animal everybody is, AFL_BODIES says which kinds of injuries each animal can get, and
 AFL_INJURIES is the list, with the fewest weeks, most weeks and how common it is. Add new players to AFL_ANIMALS too.

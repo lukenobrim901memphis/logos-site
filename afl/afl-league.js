@@ -189,9 +189,10 @@ var AFLLeague = (function () {
     var i = w < 9 ? w - 1 : w === 9 ? 7 : w - 2, o = {}; if (i > 15) i = 15; Object.keys(AFL_STATUS_2020).forEach(function (n) { var x = AFL_STATUS_2020[n], s = x[1].split(" "), v = s[i], j; if (v === "NR") return; if (v === "P" && (s[i - 1] === "PS" || s[i - 1] === undefined || true) && s.indexOf("PS") >= 0) { for (j = i; j < 16 && s[j] !== "PS"; j++); for (var k = i; k >= 0 && s[k] !== "PS"; k--); if (k >= 0 && j < 16) { o[n] = [x[0], "P"]; return; } } o[n] = [x[0], v === "PS" ? "P" : v === "IR" ? "IR" : "A"]; }); return o;
   }
   /* ---------- jersey numbers. These use their own dice, so they never change a game ---------- */
-  var RANGE = { QB: [[1, 19]], K: [[1, 19]], P: [[1, 19]], RB: [[20, 49]], WR: [[10, 19], [80, 89]], TE: [[40, 49], [80, 89]], OL: [[50, 79]] }, NEWER = { RB: [[1, 49]], WR: [[1, 49], [80, 89]], TE: [[1, 49], [80, 89]] }; // the NFL opened up more numbers in 2021
+  var RANGE = { QB: [[1, 19]], K: [[1, 19]], P: [[1, 19]], RB: [[20, 49]], WR: [[10, 19], [80, 89]], TE: [[40, 49], [80, 89]], OL: [[50, 79]] }; // the same every season
+  function legal(n, k) { return RANGE[grp(n)].some(function (z) { return k >= z[0] && k <= z[1]; }); }
   function pickNumber(R, n, y, used, old) {
-    var g = grp(n), l = [], rg = y >= 2021 && NEWER[g] || RANGE[g], i, k; rg.forEach(function (z) { for (k = z[0]; k <= z[1]; k++) if (!used[k] && k !== old) l.push(k); }); if (!l.length) for (i = 1; i < 100; i++) if (!used[i]) l.push(i); return R.pick(l);
+    var g = grp(n), l = [], rg = RANGE[g], i, k; rg.forEach(function (z) { for (k = z[0]; k <= z[1]; k++) if (!used[k] && k !== old) l.push(k); }); if (!l.length) for (i = 1; i < 100; i++) if (!used[i]) l.push(i); return R.pick(l);
   }
   function early(n) { // some players wore another number before the one on the original rosters: [first number, the year he switched]
     var home = AFL_NUMBERS[2019][n] || AFL_NUMBERS[2020][n]; if (!home || P[n].first > 2016) return null; var R = A.rng(SEED + "|first jersey|" + n); if (R() > (core("S", n) || core("O", n) ? 0.12 : 0.3)) return null;
@@ -206,14 +207,14 @@ var AFLLeague = (function () {
       l.forEach(function (n) { if (known[n] && !used[known[n]]) { S.ros[n].num = known[n]; used[known[n]] = n; } });
       l.forEach(function (n) {
         var r = S.ros[n], R = A.rng(SEED + "|jersey|" + y + "|" + tm + "|" + n + "|" + d); if (used[r.num] === n) return;
-        var sw = summer && was[n] && !known[n] && !known.Ruff && !(y < 2019 && (AFL_NUMBERS[2019][n] || AFL_NUMBERS[2020][n])) && R() < (y === 2021 ? 2 : 1) * (core(tm, n) ? 0.02 : 0.07), old = r.num, e1 = summer && y < 2019 && early(n); if (e1 && e1[1] <= y && r.num !== e1[2] && !l.some(function (m) { return m !== n && (S.ros[m].num === e1[2]); })) r.num = e1[2]; if (sw) { l.forEach(function (m) { if (m !== n && was[m] && !used[was[m]]) used[was[m]] = m; }); r.num = pickNumber(R, n, y, used, old); }
+        var sw = summer && was[n] && !known[n] && !known.Ruff && !(y < 2019 && (AFL_NUMBERS[2019][n] || AFL_NUMBERS[2020][n])) && R() < (core(tm, n) ? 0.02 : 0.07), old = r.num, e1 = summer && y < 2019 && early(n); if (e1 && e1[1] <= y && r.num !== e1[2] && !l.some(function (m) { return m !== n && (S.ros[m].num === e1[2]); })) r.num = e1[2]; if (sw) { l.forEach(function (m) { if (m !== n && was[m] && !used[was[m]]) used[was[m]] = m; }); r.num = pickNumber(R, n, y, used, old); }
         if (used[r.num] && used[r.num] !== n) { l.forEach(function (m) { if (m !== n && was[m] && !used[was[m]]) used[was[m]] = m; }); r.num = pickNumber(R, n, y, used, 0); } used[r.num] = n;
       });
       l.forEach(function (n) { var r = S.ros[n]; if (was[n] && was[n] !== r.num) note(S, d, "num", n + " switched from No. " + was[n] + " to No. " + r.num + ".", [n], tm); r.nt = tm; var o = log[n] = log[n] || []; var h = o.filter(function (z) { return z[0] === tm && z[1] === r.num; })[0]; if (!h) o.push(h = [tm, r.num, 0]); if (r.st !== "P") h[2] = 1; }); // the last number: 1 once he is more than a practice squad player
     });
     var give = function (n, club, act) { // a number on one of the other teams
       var r = S.ros[n], o = log[n] = log[n] || [], h = o.filter(function (z) { return z[0] === club; })[0], used = {}, R, own;
-      if (!h) { IDS.forEach(function (m) { (log[m] || []).forEach(function (z) { if (m !== n && z[0] === club) used[z[1]] = 1; }); }); R = A.rng(SEED + "|club jersey|" + y + "|" + club + "|" + n); own = r.num || P[n].num; h = [club, R() < 0.4 && !used[own] ? own : pickNumber(R, n, y, used, own), 0]; o.push(h); }
+      if (!h) { IDS.forEach(function (m) { (log[m] || []).forEach(function (z) { if (m !== n && z[0] === club) used[z[1]] = 1; }); }); R = A.rng(SEED + "|club jersey|" + y + "|" + club + "|" + n); own = r.num || P[n].num; h = [club, R() < 0.4 && !used[own] && legal(n, own) ? own : pickNumber(R, n, y, used, own), 0]; o.push(h); }
       if (act) h[2] = 1; return h[1];
     };
     (S.brief || []).forEach(function (z) { give(z[0], z[1], true); }); S.brief = []; // signed and released in the same week

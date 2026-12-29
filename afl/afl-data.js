@@ -48,7 +48,7 @@ var AFL_PLAYERS = {
   "Husky": { pos: "TE", num: 82, side: "O", first: 2017, r: [64, 50, 88, 72, 25, 68] },
   "Bradley": { pos: "TE", num: 83, side: "O", first: 2019, r: [58, 50, 62, 58, 20, 60] },
   "Mr. Dog": { pos: "T", num: 77, side: "O", first: 2012, r: [60, 40, 84, 83, 10, 55] },
-  "Stinky": { pos: "C", num: 94, side: "O", first: 2016, r: [62, 40, 86, 82, 10, 55] },
+  "Stinky": { pos: "C", num: 64, side: "O", first: 2016, r: [62, 40, 86, 82, 10, 55] },
   "Monkey": { pos: "OL", num: 76, side: "O", first: 2012, r: [50, 40, 68, 66, 10, 58] },
   "Puffson": { pos: "OL", num: 72, side: "O", first: 2018, r: [50, 40, 74, 70, 10, 55] },
   "Trevor": { pos: "OL", num: 75, side: "O", first: 2019, r: [48, 40, 64, 64, 10, 55] },
@@ -66,23 +66,23 @@ var AFL_PLAYERS = {
   "Bubbles": { pos: "WR", num: 14, side: "S", first: 2016, r: [86, 93, 55, 78, 72, 50] },
   "Kanga": { pos: "WR", num: 87, side: "S", first: 2012, r: [87, 90, 72, 84, 40, 45] },
   "Ponzoe": { pos: "WR", num: 15, side: "S", first: 2012, r: [52, 60, 60, 60, 45, 97] },
-  "Templeton": { pos: "WR", num: 32, side: "S", first: 2017, r: [72, 68, 64, 68, 50, 62] },
+  "Templeton": { pos: "WR", num: 12, side: "S", first: 2017, r: [72, 68, 64, 68, 50, 62] },
   "Bruno": { pos: "WR", num: 13, side: "O", first: 2017, r: [66, 97, 46, 62, 95, 68] },
-  "Wilbur": { pos: "WR", num: 35, side: "S", first: 2019, r: [60, 64, 54, 60, 48, 60] },
+  "Wilbur": { pos: "WR", num: 89, side: "S", first: 2019, r: [60, 64, 54, 60, 48, 60] },
   "White Doggey": { pos: "WR", num: 86, side: "S", first: 2012, r: [67, 64, 56, 63, 50, 58] },
   "Easter Bunny": { pos: "TE", num: 88, side: "S", first: 2012, r: [85, 70, 72, 80, 25, 50] },
-  "Boing": { pos: "TE", num: 18, side: "S", first: 2018, r: [42, 40, 90, 70, 15, 68] },
+  "Boing": { pos: "TE", num: 81, side: "S", first: 2018, r: [42, 40, 90, 70, 15, 68] },
   "Epimenio": { pos: "TE", num: 80, side: "S", first: 2018, r: [62, 52, 64, 60, 20, 60] },
   "Nico": { pos: "T", num: 70, side: "S", first: 2015, r: [58, 40, 84, 84, 10, 55] },
   "Boopsy": { pos: "C", num: 53, side: "O", first: 2012, r: [52, 40, 82, 80, 10, 55] },
   "Yellow Doggey": { pos: "OL", num: 73, side: "S", first: 2012, r: [48, 40, 66, 66, 10, 56] },
   "Roscoe": { pos: "OL", num: 68, side: "S", first: 2020, r: [50, 40, 74, 74, 10, 56] },
   "Fuzz Bear": { pos: "OL", num: 76, side: "S", first: 2012, r: [50, 40, 72, 72, 10, 58] },
-  "Milky": { pos: "OL", num: 95, side: "S", first: 2016, r: [48, 40, 64, 66, 10, 56] },
+  "Milky": { pos: "OL", num: 59, side: "S", first: 2016, r: [48, 40, 64, 66, 10, 56] },
   "Janchi": { pos: "P", num: 1, side: "S", first: 2013, r: [82, 94, 0, 0, 0, 0] },
   "Doogey": { pos: "K", num: 3, side: "S", first: 2012, r: [88, 86, 0, 0, 0, 0] },
   "Eduardo": { pos: "K", num: 8, side: "F", first: 2018, r: [80, 78, 0, 0, 0, 0] },
-  "Pedro": { pos: "OL", num: 45, side: "S", first: 2018, r: [52, 46, 66, 62, 15, 60] },
+  "Pedro": { pos: "OL", num: 54, side: "S", first: 2018, r: [52, 46, 66, 62, 15, 60] },
   "Elephant": { pos: "C", num: 68, side: "S", first: 2012, last: 2019, r: [60, 40, 95, 93, 10, 50] },
   "Sally": { pos: "TE", num: 47, side: "O", first: 2012, r: [60, 56, 55, 58, 20, 58] },
   "Nibbles": { pos: "RB", num: 26, side: "O", first: 2019, r: [62, 60, 50, 58, 55, 58] },
@@ -115,10 +115,10 @@ var AFL_PLAYERS = {
   "Bunny": { pos: "K", num: 9, side: "F", first: 2012, r: [74, 72, 0, 0, 0, 0] },
   "Tweet": { pos: "P", num: 7, side: "F", first: 2012, r: [74, 70, 0, 0, 0, 0] }
 };
-/* jersey numbers from the 2019 and 2020 rosters. In other seasons players keep their number, except for a few who switch */
+/* jersey numbers from the 2019 and 2020 rosters, except seven that did not fit the position rules (Stinky was 94, Boopsy 91, Milky 95, Pedro 45, Boing 18, Wilbur 35, Templeton 32). In other seasons players keep their number, except for a few who switch */
 var AFL_NUMBERS = {
-  2019: {"Janchi": 1, "Poo Poo Panda": 2, "Doogey": 3, "Ruff": 4, "Huckle": 11, "Bubbles": 14, "Boing": 18, "Toots": 21, "Scratch": 22, "Piddles": 26, "Pedro": 45, "Elephant": 68, "Nico": 70, "Buttons": 71, "Fuzz Bear": 76, "Epimenio": 80, "Leo": 82, "Lambey": 83, "White Doggey": 84, "Flopsy": 86, "Kanga": 87, "Easter Bunny": 88, "Milky": 95, "Ponzoe": 15, "Yellow Doggey": 73, "Wilbur": 35, "Carmel": 3, "Hamster": 4, "Eduardo": 8, "Mad Bear": 10, "Nounours Bear": 11, "Boots": 12, "Bruno": 13, "Silly Monkey": 15, "Hoot": 19, "Cloudy": 20, "Little Bear": 22, "Tommy": 38, "Puffson": 72, "Mr. Dog": 77, "Maynard": 80, "Lob Ster": 81, "Husky": 82, "Bradley": 83, "Bunny Hop": 84, "Asterix": 87, "Otto": 88, "Beep Bear": 89, "Boopsy": 91, "Stinky": 94, "Bear": 85, "Nibbles": 26, "Sally": 47},
-  2020: {"Ruff": 4, "Oswald": 8, "Huckle": 11, "Janchi": 1, "Doogey": 3, "Piddles": 26, "Tommy": 38, "Toots": 21, "Scratch": 34, "Bubbles": 14, "Kanga": 87, "Ponzoe": 15, "Templeton": 32, "Bruno": 13, "Wilbur": 35, "Easter Bunny": 88, "Boing": 18, "Epimenio": 80, "Nico": 70, "Boopsy": 53, "Yellow Doggey": 73, "Roscoe": 68, "Fuzz Bear": 76, "Milky": 95, "Carmel": 5, "White Doggey": 86, "Buttons": 71, "Boots": 12, "Jorge": 1, "Janchi Jr.": 2, "Hamster": 4, "Cloudy": 20, "Little Bear": 22, "Pebbles": 29, "Hoot": 19, "Maynard": 80, "Silly Monkey": 16, "Bear": 85, "Geathers": 86, "Otto": 88, "Leo": 17, "Asterix": 87, "Beep Bear": 89, "Husky": 82, "Bradley": 83, "Mr. Dog": 77, "Stinky": 94, "Monkey": 76, "Puffson": 72, "Trevor": 75, "Louis": 68, "Norris": 47, "Mad Bear": 10, "Nibbles": 26, "Brown Doggey": 81, "Sally": 43}
+  2019: {"Janchi": 1, "Poo Poo Panda": 2, "Doogey": 3, "Ruff": 4, "Huckle": 11, "Bubbles": 14, "Boing": 81, "Toots": 21, "Scratch": 22, "Piddles": 26, "Pedro": 54, "Elephant": 68, "Nico": 70, "Buttons": 71, "Fuzz Bear": 76, "Epimenio": 80, "Leo": 82, "Lambey": 83, "White Doggey": 84, "Flopsy": 86, "Kanga": 87, "Easter Bunny": 88, "Milky": 59, "Ponzoe": 15, "Yellow Doggey": 73, "Wilbur": 89, "Carmel": 3, "Hamster": 4, "Eduardo": 8, "Mad Bear": 10, "Nounours Bear": 11, "Boots": 12, "Bruno": 13, "Silly Monkey": 15, "Hoot": 19, "Cloudy": 20, "Little Bear": 22, "Tommy": 38, "Puffson": 72, "Mr. Dog": 77, "Maynard": 80, "Lob Ster": 81, "Husky": 82, "Bradley": 83, "Bunny Hop": 84, "Asterix": 87, "Otto": 88, "Beep Bear": 89, "Boopsy": 53, "Stinky": 64, "Bear": 85, "Nibbles": 26, "Sally": 47},
+  2020: {"Ruff": 4, "Oswald": 8, "Huckle": 11, "Janchi": 1, "Doogey": 3, "Piddles": 26, "Tommy": 38, "Toots": 21, "Scratch": 34, "Bubbles": 14, "Kanga": 87, "Ponzoe": 15, "Templeton": 12, "Bruno": 13, "Wilbur": 89, "Easter Bunny": 88, "Boing": 81, "Epimenio": 80, "Nico": 70, "Boopsy": 53, "Yellow Doggey": 73, "Roscoe": 68, "Fuzz Bear": 76, "Milky": 59, "Carmel": 5, "White Doggey": 86, "Buttons": 71, "Boots": 12, "Jorge": 1, "Janchi Jr.": 2, "Hamster": 4, "Cloudy": 20, "Little Bear": 22, "Pebbles": 29, "Hoot": 19, "Maynard": 80, "Silly Monkey": 16, "Bear": 85, "Geathers": 86, "Otto": 88, "Leo": 17, "Asterix": 87, "Beep Bear": 89, "Husky": 82, "Bradley": 83, "Mr. Dog": 77, "Stinky": 64, "Monkey": 76, "Puffson": 72, "Trevor": 75, "Louis": 68, "Norris": 47, "Mad Bear": 10, "Nibbles": 26, "Brown Doggey": 81, "Sally": 43}
 };
 var AFL_FULL = { "Otto the First": "Otto Otter the First" };
 /* he plays offense only, defense only, never comes out, blocked on the depth chart, bounces around */
