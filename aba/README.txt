@@ -48,3 +48,4 @@ roams: 1 (in ABA_STORY) makes a player come and go between the ABA and overseas 
 aba-2017.js has Dogville's 95 real 2017-18 box scores, copied from the handwritten pages.
 The "made" line in it has imagined scores for the rest of the league that season, which fit the final standings.
 aba-replay.js makes up plays for those 195 games so they can be watched. Every game ends on the original box score.
+The moves for 2017-18 and 2018-19 are made up to fit the box scores. They are in ABA_TXNS at the end of aba-data.js.

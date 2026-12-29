@@ -145,3 +145,7 @@
 .crew.coach { margin: 0 0 16px; }
 .moves li { grid-template-columns: 132px minmax(0, 1fr); }
 .br.hi { width: auto; min-width: min(100%, 720px) !important; } .br.hi td:first-of-type { font-size: 1rem; }
+
+/* transactions page */
+.news.tx { max-width: 900px; } .news.tx li { grid-template-columns: 5rem 1fr; }
+.br tfoot th, .br tfoot td { font-weight: bold; }

@@ -17,6 +17,7 @@
 ,INF,Christian Olivo,R,Albuquerque,Active,No
 ,P,Oscar Rayo,L,Albuquerque,Active,No
 6,INF,Roc Riggio,L,Albuquerque,Active,No
+,OF,Carlos Rodríguez,L,Albuquerque,Active,No
 61,P,Evan Shawver,L,Albuquerque,Active,No
 ,P,TJ Shook,R,Albuquerque,Active,No
 ,INF,Casey Yamauchi,R,Albuquerque,Active,No
@@ -24,6 +25,7 @@
 ,INF,Jacob Amaya,R,Buffalo,Active,No
 ,INF,Rodolfo Castro,R,Buffalo,Active,No
 ,P,Javen Coleman,L,Buffalo,Active,No
+,P,Jhonathan Díaz,L,Buffalo,Active,No
 ,P,Nic Enright,R,Buffalo,Active,No
 35,P,Lazaro Estrada,R,Buffalo,Active,No
 12,P,Pat Gallagher,R,Buffalo,Active,No
@@ -49,6 +51,7 @@
 ,OF,Rhylan Thomas,L,Buffalo,Active,No
 32,P,Josh Winckowski,R,Buffalo,Active,No
 46,P,Nick Altermatt,R,Charlotte,Active,No
+,P,Aidan Anderson,R,Charlotte,Active,No
 4,OF,Dru Baker,R,Charlotte,Active,No
 ,P,Ky Bush,L,Charlotte,Active,No
 ,C,Jair Camargo,R,Charlotte,Active,No
@@ -114,6 +117,7 @@
 ,OF,TJ Friedl,L,El Paso,Active,No
 50,P,Trevor Gott,R,El Paso,Active,No
 ,P,Garrett Hawkins,R,El Paso,Active,No
+,P,Cole Irvin,L,El Paso,Active,No
 30,OF,Braedon Karpathios,L,El Paso,Active,No
 ,P,Sauryn Lao,R,El Paso,Active,No
 11,C,Oswaldo Linares,R,El Paso,Active,No
@@ -197,6 +201,7 @@
 ,INF,Buddy Kennedy,R,Iowa,Active,No
 29,P,Grant Kipp,R,Iowa,Active,No
 36,P,Gabe Klobosits,R,Iowa,Active,No
+,P,Reiss Knehr,R,Iowa,Active,No
 ,P,Justin Lawrence,R,Iowa,Active,No
 ,P,Bruno López,R,Iowa,Active,No
 ,P,Naoel Mejia,R,Iowa,Active,No
@@ -206,6 +211,7 @@
 ,P,Jack Neely,R,Iowa,Active,No
 40,P,Doug Nikhazy,L,Iowa,Active,No
 38,P,Connor Noland,R,Iowa,Active,No
+,P,Eduarniel Núñez,R,Iowa,Active,No
 ,C,Matt O'Neill,R,Iowa,Active,No
 ,P,Will Sanders,R,Iowa,Active,No
 51,P,Evan Taylor,L,Iowa,Active,No
@@ -271,6 +277,7 @@
 38,C,Jordan Dissin,R,Lehigh Valley,Active,No
 47,P,Tristan Garnett,L,Lehigh Valley,Active,No
 ,P,Connor Gillispie,R,Lehigh Valley,Active,No
+,P,Domingo Gonzalez,R,Lehigh Valley,Active,No
 ,INF,Brett Harris,R,Lehigh Valley,Active,No
 ,P,Geoff Hartlieb,R,Lehigh Valley,Active,No
 ,P,Andrew Hoffmann,R,Lehigh Valley,Active,No
@@ -278,6 +285,7 @@
 ,C,Blake Hunt,R,Lehigh Valley,Active,No
 25,P,Chuck King,R,Lehigh Valley,Active,No
 ,P,Max Kranick,R,Lehigh Valley,Active,No
+,P,Casey Lawrence,R,Lehigh Valley,Active,No
 24,C,Paul McIntosh,R,Lehigh Valley,Active,No
 ,P,Brian Metoyer,R,Lehigh Valley,Active,No
 4,INF,Robert Moore,S,Lehigh Valley,Active,No
@@ -288,6 +296,7 @@
 ,OF,Johnathan Rodríguez,R,Lehigh Valley,Active,No
 ,P,Jerming Rosario,R,Lehigh Valley,Active,No
 ,P,Josh Simpson,L,Lehigh Valley,Active,No
+,P,Lou Trivino III,R,Lehigh Valley,Active,No
 ,P,Andrew Walling,L,Lehigh Valley,Active,No
 ,P,Danny Watson,R,Lehigh Valley,Active,No
 37,P,Kevin Abel,R,Louisville,Active,No
@@ -407,6 +416,7 @@
 ,INF,Alex Freeland,S,Oklahoma City,Active,Yes
 ,P,Tink Hence,R,Oklahoma City,Active,No
 ,P,Zack Kelly,R,Oklahoma City,Active,No
+,OF,Heston Kjerstad,L,Oklahoma City,Active,No
 33,P,Antonio Knowles,R,Oklahoma City,Active,No
 12,P,Griff McGarry,R,Oklahoma City,Active,No
 7,INF,Noah Miller,S,Oklahoma City,Active,No
@@ -498,6 +508,7 @@
 ,C,Darrien Miller,L,Round Rock,Active,No
 12,P,Dalton Pence,L,Round Rock,Active,No
 15,INF,Keyber Rodriguez,R,Round Rock,Active,No
+,INF,Michael Stefanic,R,Round Rock,Active,No
 ,P,Trey Supak,R,Round Rock,Active,No
 6,INF,John Taylor,L,Round Rock,Active,No
 16,P,Anthony Veneziano,L,Round Rock,Active,No
@@ -539,6 +550,7 @@
 12,INF,Zane Zielinski,R,Sacramento,Active,No
 52,P,Nick Zwack,L,Sacramento,Active,No
 ,OF,Will Benson,L,Salt Lake,Active,No
+,P,Ryan Burr,R,Salt Lake,Active,No
 52,P,Brady Choban,R,Salt Lake,Active,No
 25,P,Ryan Costeiu,R,Salt Lake,Active,No
 49,P,Mason Erla,R,Salt Lake,Active,No
@@ -664,6 +676,7 @@
 ,OF,Steward Berroa,S,Tacoma,Active,No
 ,P,Eiberson Castellano,R,Tacoma,Active,No
 ,P,Bryce Conley,R,Tacoma,Active,No
+,P,Scott Effross,R,Tacoma,Active,No
 ,INF,E.J. Exposito,R,Tacoma,Active,No
 ,OF,Andy Garriola,R,Tacoma,Active,No
 9,C,Jake Harvey,R,Tacoma,Active,No
@@ -686,6 +699,7 @@
 3,OF,Justice Bigbie,R,Toledo,Active,No
 ,P,Connor Brogdon,R,Toledo,Active,No
 44,P,Yoniel Curet,R,Toledo,Active,No
+,INF,Edwin Díaz,R,Toledo,Active,No
 ,P,Yilber Díaz,R,Toledo,Active,No
 ,P,Joey Estes,R,Toledo,Active,No
 ,P,Julian Fernández,R,Toledo,Active,No
@@ -699,6 +713,7 @@
 ,P,RJ Petit,R,Toledo,Active,No
 ,P,Anderson Pilar,R,Toledo,Active,No
 ,P,Nick Raquet,L,Toledo,Active,No
+,C,Sebastián Rivero,R,Toledo,Active,No
 ,P,John Rooney,L,Toledo,Active,No
 ,P,Dylan Ross,R,Toledo,Active,No
 ,P,Gregory Santos,R,Toledo,Active,No

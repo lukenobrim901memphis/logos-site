@@ -90,7 +90,7 @@ var AFLLeague = (function () {
   function core(tm, n) { return AFL_TAGS.core[tm] && AFL_TAGS.core[tm].indexOf(n) >= 0 || tm === "S" && ["Bruno", "Boopsy", "Templeton", "Scratch", "Oswald"].indexOf(n) >= 0; }
   function val(S, n) { var g = grp(n), r = S.R[n]; if (n === "Huckle") return 88; return g === "K" || g === "P" ? r[0] : A.overall(n, r) + (has("teamsOnly", n) ? 26 : 0) + Math.max(0, r[4] - 80) * 0.5 + Math.max(0, r[5] - 85) * 0.5; }
   function list(l) { return l.slice(0, -1).join(", ") + (l.length > 1 ? " and " : "") + l[l.length - 1]; }
-  function note(S, d, type, text, who) { S.cur.txns.push({ date: d, type: type, text: text, who: who }); }
+  function note(S, d, type, text, who, tm) { var t = { date: d, type: type, text: text, who: who }; if (tm) t.tm = TN[tm]; S.cur.txns.push(t); }
   function move(S, n, tm, st, club) { var r = S.ros[n]; r.tm = tm; r.st = tm === "F" ? "" : st; r.club = club || null; r.act = false; if (tm === "F") { r.st = ""; } }
   function from(S, n) { var c = S.ros[n].club; return c ? " from the " + nick(c, S.cur.y) + " practice squad" : ""; }
   function sign(S, n, tm, st, d, why) {
@@ -209,8 +209,15 @@ var AFLLeague = (function () {
         var sw = summer && was[n] && !known[n] && !known.Ruff && !(y < 2019 && (AFL_NUMBERS[2019][n] || AFL_NUMBERS[2020][n])) && R() < (y === 2021 ? 2 : 1) * (core(tm, n) ? 0.02 : 0.07), old = r.num, e1 = summer && y < 2019 && early(n); if (e1 && e1[1] <= y && r.num !== e1[2] && !l.some(function (m) { return m !== n && (S.ros[m].num === e1[2]); })) r.num = e1[2]; if (sw) { l.forEach(function (m) { if (m !== n && was[m] && !used[was[m]]) used[was[m]] = m; }); r.num = pickNumber(R, n, y, used, old); }
         if (used[r.num] && used[r.num] !== n) { l.forEach(function (m) { if (m !== n && was[m] && !used[was[m]]) used[was[m]] = m; }); r.num = pickNumber(R, n, y, used, 0); } used[r.num] = n;
       });
-      l.forEach(function (n) { var r = S.ros[n]; if (was[n] && was[n] !== r.num) note(S, d, "num", n + " switched from No. " + was[n] + " to No. " + r.num + ".", [n]); r.nt = tm; var o = log[n] = log[n] || []; if (!o.some(function (z) { return z[0] === tm && z[1] === r.num; })) o.push([tm, r.num]); });
+      l.forEach(function (n) { var r = S.ros[n]; if (was[n] && was[n] !== r.num) note(S, d, "num", n + " switched from No. " + was[n] + " to No. " + r.num + ".", [n], tm); r.nt = tm; var o = log[n] = log[n] || []; var h = o.filter(function (z) { return z[0] === tm && z[1] === r.num; })[0]; if (!h) o.push(h = [tm, r.num, 0]); if (r.st !== "P") h[2] = 1; }); // the last number: 1 once he is more than a practice squad player
     });
+    var give = function (n, club, act) { // a number on one of the other teams
+      var r = S.ros[n], o = log[n] = log[n] || [], h = o.filter(function (z) { return z[0] === club; })[0], used = {}, R, own;
+      if (!h) { IDS.forEach(function (m) { (log[m] || []).forEach(function (z) { if (m !== n && z[0] === club) used[z[1]] = 1; }); }); R = A.rng(SEED + "|club jersey|" + y + "|" + club + "|" + n); own = r.num || P[n].num; h = [club, R() < 0.4 && !used[own] ? own : pickNumber(R, n, y, used, own), 0]; o.push(h); }
+      if (act) h[2] = 1; return h[1];
+    };
+    (S.brief || []).forEach(function (z) { give(z[0], z[1], true); }); S.brief = []; // signed and released in the same week
+    IDS.forEach(function (n) { var r = S.ros[n]; if (r) r.cnum = r.tm === "F" && r.club ? give(n, r.club, r.act) : null; });
   }
   /* ---------- the week before a game ---------- */
   function hurtNow(S, inj, d, cap) { // injuries from the last game
@@ -221,8 +228,8 @@ var AFLLeague = (function () {
     IDS.forEach(function (n) { var r = S.ros[n]; if (r && r.inj && --r.inj.w <= 0) { var was = r.inj; r.inj = null; if (r.st === "IR" && r.tm !== "F") { r.st = "A"; note(S, d, "ir", TN[r.tm] + " activated " + n + " from injured reserve.", [n]); room(S, r.tm, d, [n]); } } });
     if (y === 2020) { force(S, d, status20(w)); return elev; }
     ["S", "O"].forEach(function (tm) {
-      team(S, tm).forEach(function (n) { var r = S.ros[n], i = r.inj; if (i && !i.said) { i.said = 1; var ir = i.w >= 5 && r.st === "A"; if (ir) { r.st = "IR"; i.w = Math.max(i.w, y < 2020 ? 8 : 4); } note(S, d, "inj", n + " (" + i.what + ") " + (i.w > 17 ? "is out for the season" : i.w >= 5 ? "is out about " + i.w + " weeks" : i.w === 1 ? "is out this week" : "is out " + i.w + " weeks") + (ir ? ". " + TN[tm] + " put him on injured reserve." : "."), [n]); } });
-      if (has("fragile", tm === "O" ? "Cloudy" : "") && S.ros.Cloudy && S.ros.Cloudy.tm === tm && !S.ros.Cloudy.inj && R() < 0.045 && !S.cap) { var ch = A.injury(R, "Cloudy", 4); S.ros.Cloudy.inj = { what: ch.what, w: ch.w, said: 1 }; note(S, d, "inj", "Cloudy (" + S.ros.Cloudy.inj.what + ") is out.", ["Cloudy"]); }
+      team(S, tm).forEach(function (n) { var r = S.ros[n], i = r.inj; if (i && !i.said) { i.said = 1; var ir = i.w >= 5 && r.st === "A"; if (ir) { r.st = "IR"; i.w = Math.max(i.w, y < 2020 ? 8 : 4); } note(S, d, "inj", n + " (" + i.what + ") " + (i.w > 17 ? "is out for the season" : i.w >= 5 ? "is out about " + i.w + " weeks" : i.w === 1 ? "is out this week" : "is out " + i.w + " weeks") + (ir ? ". " + TN[tm] + " put him on injured reserve." : "."), [n], tm); } });
+      if (has("fragile", tm === "O" ? "Cloudy" : "") && S.ros.Cloudy && S.ros.Cloudy.tm === tm && !S.ros.Cloudy.inj && R() < 0.045 && !S.cap) { var ch = A.injury(R, "Cloudy", 4); S.ros.Cloudy.inj = { what: ch.what, w: ch.w, said: 1 }; note(S, d, "inj", "Cloudy (" + S.ros.Cloudy.inj.what + ") is out.", ["Cloudy"], tm); }
       // the regular kicker is back
       ["K", "P"].forEach(function (p) { var l = team(S, tm, "A").filter(function (n) { return grp(n) === p && well(S, n); }); if (l.length > 1 || l.length === 1 && team(S, tm, "A").some(function (n) { return S.ros[n].fill && well(S, S.ros[n].fill) && S.ros[S.ros[n].fill].tm === tm; })) { var x = team(S, tm, "A").filter(function (n) { return "KP".indexOf(P[n].pos) >= 0 && S.ros[n].fill !== undefined && S.ros[n].fill && S.ros[S.ros[n].fill] && well(S, S.ros[n].fill); })[0]; if (x) { S.ros[x].fill = null; cut(S, x, d); } } });
       // a struggling kicker loses his job
@@ -232,14 +239,14 @@ var AFLLeague = (function () {
       // practice squad comings and goings
       var ps = team(S, tm, "P"), f = unsigned(S).filter(function (n) { return "KP".indexOf(P[n].pos) < 0; }), n;
       if (ps.length && f.length > 1 && R() < 0.48) { n = R.w(ps, function (m) { return m === "Geathers" ? 2.5 : 1; }); cut(S, n, d); f = f.filter(function (m) { return m !== n; }); sign(S, R.w(f, function (m) { return m === "Geathers" ? 3 : 1; }), tm, "P", plus(d, 1)); }
-      if (ps.length > 4 && R() < 0.1) { n = R.pick(team(S, tm, "P")); var cl = R.pick(T.filter(function (t) { return t !== "SF"; })); move(S, n, "F", "", cl); S.ros[n].act = true; note(S, plus(d, 1), "sign", nick(cl, y) + " signed " + n + " from the " + TN[tm] + " practice squad to the active roster.", [n]); }
+      if (ps.length > 4 && R() < 0.1) { n = R.pick(team(S, tm, "P")); var cl = R.pick(T.filter(function (t) { return t !== "SF"; })); move(S, n, "F", "", cl); S.ros[n].act = true; S.ros[n].just = d; note(S, plus(d, 1), "sign", nick(cl, y) + " signed " + n + " from the " + TN[tm] + " practice squad to the active roster.", [n]); }
       var bench = team(S, tm, "A").filter(function (m) { return !core(tm, m) && "KPQB".indexOf(grp(m)) < 0 && well(S, m); }).sort(function (a, b) { return val(S, a) - val(S, b); }), up = team(S, tm, "P").filter(function (m) { return well(S, m) && "KPQB".indexOf(grp(m)) < 0; });
       if (bench.length > 8 && up.length && R() < 0.13 && !S.cap) { n = R.pick(bench.slice(0, 4)); var u = R.pick(up); cut(S, n, d); move(S, u, tm, "A"); note(S, d, "sign", TN[tm] + " promoted " + u + " from the practice squad.", [u]); need(S, tm, d); }
       f = unsigned(S).filter(function (m) { return "KP".indexOf(P[m].pos) < 0; }); while (team(S, tm, "P").length < L.ps && f.length) sign(S, f.splice(Math.floor(R() * f.length), 1)[0], tm, "P", plus(d, 1));
       if (y > 2020 && playing) { var pool = team(S, tm, "P").filter(function (m) { return well(S, m); }); while (elev[tm].length < 3 && pool.length) { var e = R.w(pool, function (m) { return A.m.exp((val(S, m) - 62) / 6); }); pool.splice(pool.indexOf(e), 1); elev[tm].push(e); } if (elev[tm].length) note(S, eve, "elev", TN[tm] + " elevated " + list(elev[tm]) + " from the practice squad.", elev[tm].slice()); }
     });
     if (w > 1 && w < 10 && R() < 0.045 && !S.cap) { var a = team(S, "S", "A").filter(function (n) { return !core("S", n) && well(S, n) && "KP".indexOf(P[n].pos) < 0; }), x = a.length ? R.pick(a) : null, b = x ? team(S, "O", "A").filter(function (n) { return !core("O", n) && well(S, n) && grp(n) === grp(x); }) : []; if (b.length) trade(S, x, R.pick(b), d); }
-    IDS.filter(function (n) { return S.ros[n] && S.ros[n].tm === "F" && !S.ros[n].inj; }).forEach(function (n) { var r = S.ros[n]; if (!r.club && R() < (n === "Geathers" || n === "Bee Bear" ? 0.16 : 0.05)) { r.club = R.pick(T.filter(function (t) { return t !== "SF"; })); note(S, d, "sign", nick(r.club, y) + " signed " + n + " to the practice squad.", [n]); } else if (r.club && R() < 0.12) { note(S, d, "cut", nick(r.club, y) + " released " + n + (r.act ? "." : " from the practice squad."), [n]); r.club = null; r.act = false; } });
+    IDS.filter(function (n) { return S.ros[n] && S.ros[n].tm === "F" && !S.ros[n].inj; }).forEach(function (n) { var r = S.ros[n]; if (!r.club && R() < (n === "Geathers" || n === "Bee Bear" ? 0.16 : 0.05)) { r.club = R.pick(T.filter(function (t) { return t !== "SF"; })); note(S, d, "sign", nick(r.club, y) + " signed " + n + " to the practice squad.", [n]); } else if (r.club && R() < 0.12) { if (r.just === d) (S.brief = S.brief || []).push([n, r.club]); note(S, r.just === d ? plus(d, 3) : d, "cut", nick(r.club, y) + " released " + n + (r.act ? "." : " from the practice squad."), [n]); r.club = null; r.act = false; } });
     return elev;
   }
   function ensure(S, box, d) { // in a real game: anyone who played was on the team
@@ -296,7 +303,7 @@ var AFLLeague = (function () {
       return;
     }
   }
-  function keep(S) { var f = {}; Object.keys(S.ros).forEach(function (n) { var r = S.ros[n]; f[n] = { tm: r.tm, st: r.st, num: r.num, club: r.club, act: r.act, inj: r.inj ? { what: r.inj.what, w: r.inj.w } : null }; }); S.cur.final = f; }
+  function keep(S) { var f = {}; Object.keys(S.ros).forEach(function (n) { var r = S.ros[n]; f[n] = { tm: r.tm, st: r.st, num: r.num, club: r.club, act: r.act, cnum: r.cnum, inj: r.inj ? { what: r.inj.what, w: r.inj.w } : null }; }); S.cur.final = f; }
   function makeRound(S, n) {
     var c = S.cur, y = c.y, out = [], sat = plus(c.lastSun, n === 4 ? 35 : 7 * n);
     if (y === 2020) { AFL_2020.filter(function (l) { return l.slice(0, 2) === "P" + n; }).forEach(function (l) { l.split("|").slice(1).forEach(function (s, i) { var m = /^(\w+) (\d+) (\w+) (\d+)/.exec(s), g = { po: n, date: n < 3 && i % 2 === 0 ? plus(sat, -1) : sat, a: m[1], h: m[3], as: +m[2], hs: +m[4], real: true, neutral: n === 4 }; if (g.a === "SF" || g.h === "SF") { g.dog = true; g.op = "WSH"; } out.push(g); }); }); }
