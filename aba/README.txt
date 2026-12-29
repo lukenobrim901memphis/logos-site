@@ -52,3 +52,4 @@ The moves for 2017-18 and 2018-19 are made up to fit the box scores. They are in
 Jersey numbers: ABA_NUMBERS in aba-data.js is the number each player asks for.
 Technicals: ABA_TEMPER in aba-data.js is how likely each player is to get one. Technicals, flagrants and ejections never change a score.
 What an advanced stat means when you point at it: ABOUT in aba.js. Poor, average and good are the bottom 30%, middle 40% and top 30% of the league.
+BPM and WAR are rateTeam in aba.js. The BPM weights are Basketball Reference's.

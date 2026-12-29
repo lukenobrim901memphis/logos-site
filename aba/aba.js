@@ -231,16 +231,17 @@
     GP: [0], GS: [1], MIN: [2, "min"], MPG: [2, "pmin"], FG: [3], FGA: [4], "FG%": [3, 4], FGPG: [3, "pg"], FGAPG: [4, "pg"], "3P": [5], "3PA": [6], "3PG": [5, "pg"], "3APG": [6, "pg"], "3P%": [5, 6], "% are 3s": [6, 4],
     FT: [7], FTA: [8], "FT%": [7, 8], FTPG: [7, "pg"], DRB: [9], DRBPG: [9, "pg"], ORB: [10], ORBPG: [10, "pg"], RPG: [0, "rpg"], AST: [11], APG: [11, "pg"], STL: [14], SPG: [14, "pg"], BLK: [15], BPG: [15, "pg"], TO: [16], TOPG: [16, "pg"], PF: [12], PFPG: [12, "pg"], "Usg%": [0, "usg"], PTS: [13], PPG: [13, "pg"]
   };
-  COL.REB = [0, "reb"]; COL.FTAPG = [8, "pg"]; COL["eFG%"] = [0, "efg"]; COL["TS%"] = [0, "ts"]; COL["ORB%"] = [10, "rbp", 9]; COL["DRB%"] = [9, "rbp", 10]; COL["AST%"] = [0, "astp"]; COL["TO%"] = [0, "top"]; COL["AST/TO"] = [0, "a2t"];
+  COL.REB = [0, "reb"]; COL.FTAPG = [8, "pg"]; COL["eFG%"] = [0, "efg"]; COL["TS%"] = [0, "ts"]; COL["ORB%"] = [10, "rbp", 9]; COL["DRB%"] = [9, "rbp", 10]; COL["AST%"] = [0, "astp"]; COL["TO%"] = [0, "top"]; COL["AST/TO"] = [0, "a2t"]; COL.BPM = [0, "bpm"]; COL.WAR = [0, "war"];
   var MODES = {
     totals: ["Totals", ["GP", "GS", "MIN", "FG", "FGA", "FG%", "3P", "3PA", "3P%", "FT", "FTA", "FT%", "ORB", "DRB", "REB", "AST", "STL", "BLK", "TO", "PF", "PTS"], "PTS"],
     game: ["Per game", ["GP", "GS", "MPG", "FG%", "3P%", "FT%", "ORBPG", "DRBPG", "RPG", "APG", "SPG", "BPG", "TOPG", "PFPG", "PPG"], "PPG"],
-    advanced: ["Advanced", ["GP", "MPG", "FGPG", "FGAPG", "3PG", "3APG", "FTPG", "FTAPG", "% are 3s", "eFG%", "TS%", "ORB%", "DRB%", "AST%", "TO%", "AST/TO", "Usg%"], "MPG"]
+    advanced: ["Advanced", ["GP", "MPG", "FGPG", "FGAPG", "3PG", "3APG", "FTPG", "FTAPG", "% are 3s", "eFG%", "TS%", "ORB%", "DRB%", "AST%", "TO%", "AST/TO", "Usg%", "BPM", "WAR"], "MPG"]
   };
   var SHORT = { ORBPG: "ORB", DRBPG: "DRB", TOPG: "TO", PFPG: "PF" };
   function modeTabs() { return Object.keys(MODES).map(function (m) { return '<button data-act="mode" data-m="' + m + '" aria-pressed="' + (statMode === m) + '">' + MODES[m][0] + "</button>"; }).join(""); }
   // tm = team totals, tm.opp = opponent totals; all = this is the team row
   function cell(t, k, tm, all) {
+    if (k === "BPM" || k === "WAR") { var av = all ? null : t.adv; return av && av.b === av.b ? (k === "BPM" ? av.b : av.w) : all ? NaN : -99; }
     var c = COL[k], m = c[1], g = t[0] || 1, share = all || !tm ? 1 : t[2] / (tm[2] / 5 || 1); // share of the game spent on the floor
     if (t.rec && t[16] === t[16] && (m === "top" || m === "a2t" || (m === "pg" && c[0] > 13))) return cell(t.rec.slice(), k, tm, all);
     if (m === undefined) return t[c[0]]; if (m === "min") return Math.round(t[2] / 60); if (m === "pmin") return t[2] / 60 / g; if (m === "pg") return t[c[0]] / g; if (m === "rpg") return (t[9] + t[10]) / g; if (m === "reb") return t[9] + t[10];
@@ -253,18 +254,35 @@
     return t[m] ? 100 * t[c[0]] / t[m] : -1;
   }
   /* add seasons together. Steals, blocks and turnovers only count seasons that recorded them. */
+  /* ---------- BPM and WAR ----------
+     BPM (box plus-minus): points his team gains for every 100 possessions with him on the floor instead of an average player.
+     The weights are the ones Basketball Reference uses, a little different for guards and big men, and then every team's
+     players are moved up or down together so they add up to how much the team really outscored people by.
+     WAR (wins above replacement): BPM next to a replacement player's -2, for the time he played. About 2.7 wins for each point over a full season. */
+  var SPOT = { PG: 1, G: 1.5, SG: 2, SF: 3, F: 3.5, PF: 4, "F/C": 4.5, C: 5 };
+  function rateTeam(o, opp) { // puts .adv on every player's line
+    var ids = Object.keys(o); if (!ids.length || ids.every(function (n) { return o[n].adv; })) return o; var t = sum(o), u = sum(opp), ps = function (x) { return x[4] + 0.44 * x[8] - x[10] + x[16]; }, pc = (ps(t) + ps(u)) / 2, net = 100 * (t[13] - u[13]) / pc, pt = t[13] / (t[4] + 0.44 * t[8]), g = t[1] / 5, all = 0, raw = {};
+    ids.forEach(function (n) {
+      var x = o[n], f = x[2] / (t[2] / 5 || 1), k = 100 / (f * pc), z = ((SPOT[posOf(n)] || 3) - 1) / 4, m = function (a, b) { return a + (b - a) * z; }, sa = x[4] + 0.44 * x[8]; if (!(f > 0)) return;
+      raw[n] = k * (0.86 * (x[13] - (pt - 1) * sa) + 0.389 * x[5] + m(0.58, 1.034) * x[11] - 0.964 * x[16] + m(0.613, 0.181) * x[10] + m(0.116, 0.181) * x[9] + m(1.369, 1.008) * x[14] + m(0.327, 0.703) * x[15] - 0.367 * x[12] - m(0.56, 0.78) * x[4] - m(0.246, 0.343) * x[8]); all += raw[n] * f;
+    });
+    ids.forEach(function (n) { var x = o[n], f = x[2] / (t[2] / 5 || 1), b = raw[n] === undefined ? NaN : (raw[n] + (net - all) / 5) * Math.min(1, x[2] / 12000); x.adv = { b: b, w: b === b ? (b + 2) * f * g / 82 * 2.7 : NaN, m: x[2] }; }); return o; // under 200 minutes counts for less
+  }
+  function advOf(l) { // seasons or teams put together
+    var b = 0, w = 0, m = 0; l.forEach(function (x) { var a = x.adv; if (a && a.b === a.b) { b += a.b * a.m; w += a.w; m += a.m; } }); return { b: m ? b / m : NaN, w: m ? w : NaN, m: m };
+  }
   function career(list) {
     var z = function () { return [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; }, t = z(), tm = z(), rec = z(), some = false; tm.opp = z();
     list.forEach(function (r) {
       var ok = r[2][16] === r[2][16]; some = some || ok;
       for (var i = 0; i < 17; i++) { if (i < 14 || ok) { t[i] += r[2][i]; tm[i] += r[4][i]; tm.opp[i] += r[4].opp[i]; } if (ok) rec[i] += r[2][i]; }
     });
-    if (!some) t[14] = t[15] = t[16] = NaN; t.rec = rec; return [t, tm];
+    if (!some) t[14] = t[15] = t[16] = NaN; t.rec = rec; t.adv = advOf(list.map(function (r) { return r[2]; })); return [t, tm];
   }
-  function show(v, k) { var m = COL[k][1]; return v !== v || v < 0 ? "-" : m === undefined || m === "min" || m === "reb" ? v : n1(v); }
+  function show(v, k) { var m = COL[k][1]; if (m === "bpm" || m === "war") return v !== v || v === -99 ? "-" : fmt(v, m === "bpm" ? "s" : 1); return v !== v || v < 0 ? "-" : m === undefined || m === "min" || m === "reb" ? v : n1(v); }
   function sum(o) { var a = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; Object.keys(o).forEach(function (k) { o[k].forEach(function (v, i) { a[i] += v; }); }); return a; }
   function statTable(o, name, opp, none) {
-    var ids = Object.keys(o), cols = MODES[statMode][1], tm = sum(o); tm.opp = sum(opp); if (sortBy !== "name" && cols.indexOf(sortBy) < 0) sortBy = MODES[statMode][2]; if (!ids.length) return "<section><h2>" + esc(name) + '</h2><p class="soft">' + (none || "No games yet.") + "</p></section>";
+    rateTeam(o, opp); var ids = Object.keys(o), cols = MODES[statMode][1], tm = sum(o); tm.opp = sum(opp); if (sortBy !== "name" && cols.indexOf(sortBy) < 0) sortBy = MODES[statMode][2]; if (!ids.length) return "<section><h2>" + esc(name) + '</h2><p class="soft">' + (none || "No games yet.") + "</p></section>";
     ids.sort(function (a, b) { return sortBy === "name" ? (a < b ? -1 : 1) : cell(o[b], sortBy, tm) - cell(o[a], sortBy, tm) || o[b][13] - o[a][13]; });
     var tot = tm.slice(); tot[0] = tot[1] = Math.round(tm[1] / 5);
     return "<section><h2>" + esc(name) + '</h2><div class="scroll"><table class="t stick"><tr><th><button data-sort="name">Player</button></th>' + cols.map(function (c) { return "<th" + (sortBy === c ? ' aria-sort="descending"' : "") + '><button data-sort="' + c + '">' + (SHORT[c] || c) + "</button></th>"; }).join("") + "</tr>" + ids.map(function (id) { return "<tr><td>" + plink(id) + "</td>" + cols.map(function (c) { return "<td>" + show(cell(o[id], c, tm), c) + "</td>"; }).join("") + "</tr>"; }).join("") + '<tr class="tot"><td>Totals</td>' + cols.map(function (c) { return "<td>" + show(cell(tot, c, tm, true), c) + "</td>"; }).join("") + "</tr></table></div></section>";
@@ -482,13 +500,13 @@
     ["ORB%", function (t, m) { return Math.min(100, 100 * t[10] / (onFloor(t, m) * (m[10] + m.opp[9]) || 1)); }, 1], ["DRB%", function (t, m) { return Math.min(100, 100 * t[9] / (onFloor(t, m) * (m[9] + m.opp[10]) || 1)); }, 1],
     ["TRB%", function (t, m) { return Math.min(100, 100 * (t[9] + t[10]) / (onFloor(t, m) * (m[9] + m[10] + m.opp[9] + m.opp[10]) || 1)); }, 1], ["AST%", function (t, m) { return 100 * t[11] / Math.max(1, onFloor(t, m) * m[3] - t[3]); }, 1],
     ["STL%", function (t, m) { return 100 * t[14] / (onFloor(t, m) * possOf(m.opp) || 1); }, 1], ["BLK%", function (t, m) { return 100 * t[15] / (onFloor(t, m) * (m.opp[4] - m.opp[6]) || 1); }, 1], ["TOV%", function (t) { return 100 * rat(t[16], t[4] + 0.44 * t[8] + t[16]); }, 1],
-    ["USG%", function (t, m) { return cell(t, "Usg%", m); }, 1, "Share of the team's plays used"], ["AST/TO", function (t) { return rat(t[11], t[16]); }, 1]]]];
-  function fmt(v, f) { if (v !== v) return ""; if (f === "p") return v.toFixed(3).replace(/^0/, ""); return f ? v.toFixed(1) : String(Math.round(v)); }
+    ["USG%", function (t, m) { return cell(t, "Usg%", m); }, 1, "Share of the team's plays used"], ["AST/TO", function (t) { return rat(t[11], t[16]); }, 1], ["BPM", function (t) { return t.adv ? t.adv.b : NaN; }, "s"], ["WAR", function (t) { return t.adv ? t.adv.w : NaN; }, 1]]]];
+  function fmt(v, f) { if (v !== v) return ""; if (f === "p") return v.toFixed(3).replace(/^0/, ""); if (f === "s") return (v >= 0.05 ? "+" : "") + v.toFixed(1).replace(/^-0\.0$/, "0.0"); return f ? v.toFixed(1).replace(/^-0\.0$/, "0.0") : String(Math.round(v)); }
   /* everyone's season lines, both teams added together, for finding league leaders */
   var lines = {};
   function seasonLines(y) {
     if (lines[y]) return lines[y]; var c = ABA_REAL[y] ? null : getSeason(y), D = c ? c.st.D : realStats("D", false, y), O = c ? c.st.O : realStats("O", false, y), dt = sum(D), ot = sum(O), o = {};
-    dt.opp = ot; ot.opp = dt;
+    dt.opp = ot; ot.opp = dt; rateTeam(D, O); rateTeam(O, D);
     Object.keys(D).forEach(function (n) { o[n] = [[y, 0, D[n], "D", dt]]; }); Object.keys(O).forEach(function (n) { (o[n] = o[n] || []).push([y, 0, O[n], "O", ot]); });
     var g = Math.round(dt[1] / 5), res = {}; Object.keys(o).forEach(function (n) { res[n] = career(o[n]); }); return lines[y] = { p: res, g: g };
   }
@@ -563,8 +581,8 @@
     var p = S.P[id], gone = !p && (ABA_GONE[id] || S.left[id]); if (!p && !gone) { el.innerHTML = "<p>No player by that name.</p>"; return; }
     var active = !!p && p.tm !== "F"; // on a team right now
     var all = [], from = ABA_ARRIVED[id] || 2012, to = gone ? gone.last : S.y;
-    [false, true].forEach(function (po) { ["D", "O"].forEach(function (k) { REAL.forEach(function (y) { var o = realStats(k, po, y), tm; if (o[id]) { tm = sum(o); tm.opp = sum(realStats(k === "D" ? "O" : "D", po, y)); all.push([y, po ? 1 : 0, o[id], k, tm]); } }); }); });
-    seasons().forEach(function (c) { [["st", 0], ["po", 1]].forEach(function (z) { ["D", "O"].forEach(function (k) { var o = c[z[0]][k], tm; if (o[id]) { tm = sum(o); tm.opp = sum(c[z[0]][k === "D" ? "O" : "D"]); all.push([c.y, z[1], o[id], k, tm]); } }); }); });
+    [false, true].forEach(function (po) { ["D", "O"].forEach(function (k) { REAL.forEach(function (y) { var o = realStats(k, po, y), tm; if (o[id]) { rateTeam(o, realStats(k === "D" ? "O" : "D", po, y)); tm = sum(o); tm.opp = sum(realStats(k === "D" ? "O" : "D", po, y)); all.push([y, po ? 1 : 0, o[id], k, tm]); } }); }); });
+    seasons().forEach(function (c) { [["st", 0], ["po", 1]].forEach(function (z) { ["D", "O"].forEach(function (k) { var o = c[z[0]][k], tm; if (o[id]) { rateTeam(o, c[z[0]][k === "D" ? "O" : "D"]); tm = sum(o); tm.opp = sum(c[z[0]][k === "D" ? "O" : "D"]); all.push([c.y, z[1], o[id], k, tm]); } }); }); });
     all.sort(function (a, b) { return a[0] - b[0]; });
     var mine = all.filter(function (r) { return !!r[1] === playerPO; }), regs = all.filter(function (r) { return !r[1]; }), pos = posOf(id), TN = { D: "Dogville", O: esc(OTN) };
     var yrs = function (l) { var u = {}; l.forEach(function (r) { u[r[0]] = 1; }); var n = Object.keys(u).length; return n + (n === 1 ? " Yr" : " Yrs"); };
@@ -592,7 +610,7 @@
     /* summary strip */
     var sm = "", cr = regs.length ? career(regs) : null, lastY = regs.length ? regs[regs.length - 1][0] : 0, ly = regs.length ? career(regs.filter(function (r) { return r[0] === lastY; })) : null;
     if (cr) {
-      var pick = ["G", "PTS", "TRB", "AST", "FG%", "3P%", "FT%", "eFG%"], sc = function (z, n) { var c = BR[0][1].filter(function (q) { return q[0] === n; })[0]; return fmt(c[1](z[0], z[1]), c[2]) || "-"; };
+      var pick = ["G", "PTS", "TRB", "AST", "FG%", "3P%", "FT%", "eFG%", "BPM", "WAR"], sc = function (z, n) { var c = BR[0][1].concat(BR[2][1]).filter(function (q) { return q[0] === n; })[0]; return fmt(c[1](z[0], z[1]), c[2]) || "-"; };
       sm = '<div class="scroll"><table class="summary"><tr><th>Summary</th>' + pick.map(function (n) { return "<th>" + n + "</th>"; }).join("") + "</tr>" + (active ? '<tr><th scope="row">' + L.label(lastY) + "</th>" + pick.map(function (n) { return "<td>" + sc(ly, n) + "</td>"; }).join("") + "</tr>" : "") + '<tr><th scope="row">Career</th>' + pick.map(function (n) { return "<td>" + sc(cr, n) + "</td>"; }).join("") + "</tr></table></div>";
     }
     /* last five games */
@@ -711,14 +729,15 @@
     "TS%": ["True shooting percentage", "Scoring for each shot, counting 2s, 3s and free throws.", 1], "3PAr": ["3-point attempt rate", "Share of his shots that are 3s.", 0], FTr: ["Free throw rate", "Free throws taken for each shot.", 0],
     "ORB%": ["Offensive rebound percentage", "Share of the rebounds he could have had off his own team's misses.", 1], "DRB%": ["Defensive rebound percentage", "Share of the rebounds he could have had off the other team's misses.", 1], "TRB%": ["Total rebound percentage", "Share of all the rebounds he could have had.", 1],
     "AST%": ["Assist percentage", "Share of his teammates' baskets he assisted while on the floor.", 1], "STL%": ["Steal percentage", "Share of the other team's plays he ended with a steal.", 1], "BLK%": ["Block percentage", "Share of the other team's 2-point shots he blocked.", 1],
-    "TOV%": ["Turnover percentage", "Turnovers in every 100 plays he used. Lower is better.", -1], "USG%": ["Usage percentage", "Share of his team's plays he used while on the floor.", 0], "AST/TO": ["Assists for each turnover", "How many assists he gets for every time he loses the ball.", 1]
+    "TOV%": ["Turnover percentage", "Turnovers in every 100 plays he used. Lower is better.", -1], "USG%": ["Usage percentage", "Share of his team's plays he used while on the floor.", 0], "AST/TO": ["Assists for each turnover", "How many assists he gets for every time he loses the ball.", 1],
+    BPM: ["Box plus-minus", "How many points better his team is with him than with an average player, for every 100 times down the floor. 0 is average, and +10 is about as good as it gets.", 1], WAR: ["Wins above replacement", "Wins he adds over somebody you could sign off the street. 0 is a replacement player.", 1]
   };
   var ALIAS = { GP: "G", MIN: "MP", MPG: "MP", REB: "TRB", RPG: "TRB", APG: "AST", SPG: "STL", BPG: "BLK", TO: "TOV", PPG: "PTS", FGPG: "FG", FGAPG: "FGA", "3PG": "3P", "3APG": "3PA", FTPG: "FT", FTAPG: "FTA", "% are 3s": "3PAr", "TO%": "TOV%", "Usg%": "USG%" };
-  var ADV = { "TS%": 1, "3PAr": 1, FTr: 1, "ORB%": 1, "DRB%": 1, "TRB%": 1, "AST%": 1, "STL%": 1, "BLK%": 1, "TOV%": 1, "USG%": 1, "AST/TO": 1 }, scales = {}, tipEl = null, tipFor = null;
+  var ADV = { "TS%": 1, "3PAr": 1, FTr: 1, "ORB%": 1, "DRB%": 1, "TRB%": 1, "AST%": 1, "STL%": 1, "BLK%": 1, "TOV%": 1, "USG%": 1, "AST/TO": 1, BPM: 1, WAR: 1 }, scales = {}, tipEl = null, tipFor = null;
   function scaleOf(kind, k) { // kind: g per game, t season totals, x a single game. Returns [lowest, 30%, 70%, highest]
     if (scales[kind + k] !== undefined) return scales[kind + k]; var v = [], need = /%$/.test(k) ? { "FG%": 4, "eFG%": 4, "3P%": 6, "2P%": 4, "FT%": 8 }[k] : 0;
     if (kind === "x") { var f = byGame(k); seasons().map(function (c) { return allDog(c); }).concat(Object.keys(REALG).map(function (y) { return realGames(+y); })).forEach(function (l) { l.forEach(function (g) { if (g.box) g.box.forEach(function (b) { Object.keys(b).forEach(function (n) { var x = b[n], z; if (!(x[2] >= 720) || need && !(x[need] >= (k === "FG%" || k === "eFG%" ? 4 : 3))) return; z = f(x); if (z === z) v.push(z); }); }); }); }); }
-    else { var C = BR[ADV[k] ? 2 : kind === "t" ? 1 : 0][1].filter(function (c) { return c[0] === k; })[0]; if (!C) return scales[kind + k] = null; moveYears().forEach(function (y) { if (y === S.y && kind === "t") return; var a = seasonLines(y); Object.keys(a.p).forEach(function (n) { var x = a.p[n], z; if (x[0][0] < 0.5 * a.g || x[0][2] / 60 < 10 * x[0][0] || need && x[0][need] < a.g) return; z = C[1](x[0], x[1]); if (z === z) v.push(z); }); }); }
+    else { var C = BR[ADV[k] ? 2 : kind === "t" ? 1 : 0][1].filter(function (c) { return c[0] === k; })[0]; if (!C) return scales[kind + k] = null; moveYears().forEach(function (y) { if (y === S.y && (kind === "t" || k === "WAR")) return; var a = seasonLines(y); Object.keys(a.p).forEach(function (n) { var x = a.p[n], z; if (x[0][0] < 0.5 * a.g || x[0][2] / 60 < 10 * x[0][0] || need && x[0][need] < a.g) return; z = C[1](x[0], x[1]); if (z === z) v.push(z); }); }); }
     if (v.length < 20) return scales[kind + k] = null; v.sort(function (a, b) { return a - b; }); var q = function (p) { return v[Math.round(p * (v.length - 1))]; }; return scales[kind + k] = [q(0.01), q(0.3), q(0.7), q(0.99)];
   }
   function byGame(k) { return { MP: function (b) { return b[2] / 60; }, "FG%": function (b) { return rat(b[3], b[4]); }, "3P%": function (b) { return rat(b[5], b[6]); }, "2P%": function (b) { return rat(b[3] - b[5], b[4] - b[6]); }, "FT%": function (b) { return rat(b[7], b[8]); }, TRB: function (b) { return b[9] + b[10]; } }[k] || function (b) { return b[{ FG: 3, FGA: 4, "3P": 5, "3PA": 6, FT: 7, FTA: 8, DRB: 9, ORB: 10, AST: 11, PF: 12, PTS: 13, STL: 14, BLK: 15, TOV: 16, GS: 1 }[k]]; }; }
@@ -726,17 +745,17 @@
     var tr = cell.parentNode, tb = cell.closest("table"), i = cell.cellIndex, h = null, rows, j; if (!tb || !i || cell.colSpan > 1) return null; rows = [].slice.call(tb.rows);
     for (j = rows.indexOf(tr); j >= 0 && !h; j--) { var c = rows[j].cells[i]; if (c && c.tagName === "TH") h = c; } if (!h) return null;
     var k = h.textContent.trim(); k = ALIAS[k] || k; if (!ABOUT[k] || !ADV[k] && k !== "eFG%") return null; // advanced stats only
-    var p = where.split("/")[0], sec = cell.closest("section"), t = sec && sec.querySelector("h2") ? sec.querySelector("h2").textContent.trim() : "", box = p === "game" || cell.closest("details") || t === "Last 5 Games", kind = box ? "x" : p === "stats" ? (statMode === "totals" ? "t" : "g") : t === "Totals" || t === "Advanced" && k === "MP" ? "t" : "g";
+    var p = where.split("/")[0], sec = cell.closest("section"), t = sec && sec.querySelector("h2") ? sec.querySelector("h2").textContent.trim() : "", box = p === "game" || cell.closest("details") || t === "Last 5 Games", kind = box ? "x" : p === "stats" ? (statMode === "totals" ? "t" : "g") : t === "Totals" || k === "WAR" ? "t" : "g"; if (k === "WAR") kind = "t";
     if (["game", "stats", "player", "rosters"].indexOf(p) < 0) return null;
     var o = { k: k, kind: kind, v: NaN, text: "", hund: p === "stats" }, x = cell === h ? "" : cell.textContent.trim(); o.text = x; if (cell === h || !x || x === "-") return o;
     if (box && tr.parentNode.tagName === "TFOOT") { o.kind = "g"; if (k === "GS") return o; } // the averages under a game log
     if (tr.classList.contains("tot")) { o.team = true; return o; } var m = /^(\d+)-(\d+)$/.exec(x); if (m) { o.pct = k + "%"; o.v = +m[2] ? m[1] / m[2] : NaN; o.few = +m[2] < 3; return o; }
     m = /^(\d+):(\d\d)$/.exec(x); o.v = m ? +m[1] + m[2] / 60 : parseFloat(x); if (p === "stats" && /%$|^3PAr$/.test(k) && !/^(ORB|DRB|AST|TOV|USG)%$/.test(k)) o.v /= 100;
-    if (kind === "t") { if (/career|split/.test(tr.className) || (p === "stats" ? statPO : playerPO)) o.sum = true; var y = p === "stats" ? +where.split("/")[1] || S.y : S.y, lab = tr.cells[0].textContent.trim(); if (!o.sum && y === S.y && (p === "stats" || lab === L.label(S.y)) && !/%$/.test(k)) { var g = seasonLines(S.y).g; if (g && g < 82) { o.v *= 82 / g; o.pace = true; } } }
+    if (kind === "t") { if (/career|split/.test(tr.className) || (p === "stats" ? statPO : playerPO)) o.sum = true; var y = p === "stats" ? +where.split("/")[1] || S.y : S.y, lab = tr.cells[0].textContent.trim(); if (!o.sum && y === S.y && (p === "stats" || lab === L.label(S.y)) && !/%$/.test(k)) { var g = seasonLines(S.y).g; if (g && g < 82 && o.v === o.v) { o.v *= 82 / g; o.pace = true; } } }
     return o;
   }
   function statTip(o) {
-    var a = ABOUT[o.k], k = o.pct || o.k, dir = o.pct ? 1 : a[2], one = /%$/.test(k) && !/^(ORB|DRB|TRB|AST|STL|BLK|TOV|USG)%$/.test(k) || k === "3PAr" || k === "FTr" ? "p" : o.kind === "x" || o.kind === "t" && !ADV[k] ? 0 : 1, per = o.kind === "g" && !/%$/.test(o.k) && !ADV[o.k] && a[2] !== undefined ? " per game" : "";
+    var a = ABOUT[o.k], k = o.pct || o.k, dir = o.pct ? 1 : a[2], one = /%$/.test(k) && !/^(ORB|DRB|TRB|AST|STL|BLK|TOV|USG)%$/.test(k) || k === "3PAr" || k === "FTr" ? "p" : k === "BPM" ? "s" : o.kind === "x" || o.kind === "t" && !ADV[k] ? 0 : 1, per = o.kind === "g" && !/%$/.test(o.k) && !ADV[o.k] && a[2] !== undefined ? " per game" : "";
     var h = "<strong>" + esc(a[0] + per) + (o.text ? ": " + esc(o.text) : "") + "</strong><span>" + esc(a[1]) + (o.pct ? " Shown as made-tried." : "") + "</span>", z = dir === undefined || o.team || o.sum ? null : scaleOf(ADV[k] ? "g" : o.kind, k); if (!z) return h;
     var F = function (v) { return one === "p" && o.hund ? (100 * v).toFixed(1) : fmt(v, one); }, lo = F(z[1]), hi = F(z[2]), W = dir ? ["Poor", "Average", "Good"] : ["Low", "Average", "High"], v = o.v, bad = !(v === v) || o.few, at = 0, zone = -1;
     if (lo === hi) { if (one === 0) { z = [z[0], z[1], z[1] + 1, Math.max(z[3], z[1] + 2)]; hi = F(z[2]); } else return h; }

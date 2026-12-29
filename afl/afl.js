@@ -98,6 +98,49 @@
     RE = [["Tgt", v("tgt"), 0, "Targets"], ["Rec", v("rec"), 0, "Catches"], ["Yds", v("cyd"), 0, "Receiving yards"], ["Y/R", rate("cyd", "rec"), 1, "Yards per catch"], ["TD", v("ctd"), 0, "Receiving touchdowns"], ["1D", v("c1d"), 0, "First downs receiving"], ["Succ%", rate("csu", "csn", 100), 1, "Successful targets"], ["Lng", v("clg"), 0, "Longest catch"], ["R/G", perG("rec"), 1, "Catches per game"], ["Y/G", perG("cyd"), 1, "Receiving yards per game"], ["Ctch%", rate("rec", "tgt", 100), 1, "Percentage of targets caught"], ["Y/Tgt", rate("cyd", "tgt"), 1, "Yards per target"]].map(function (c) { return c.concat("Receiving"); }),
     SY = [["Touch", touch, 0, "Carries and catches", "Scrimmage"], ["Y/Tch", div2(plus2("ryd", "cyd"), touch), 1, "Yards per touch", "Scrimmage"], ["YScm", plus2("ryd", "cyd"), 0, "Yards from scrimmage", "Scrimmage"], ["RRTD", plus2("rtd", "ctd"), 0, "Rushing and receiving touchdowns", "Scrimmage"], ["Fmb", v("fum"), 0, "Fumbles", "", 1]];
   T.rushing.c = RU.concat(RE, SY); T.receiving.c = RE.concat(RU, SY);
+  /* ---------- RTG+ : how good he is for his position. 100 is average, and every 15 points is one step (standard deviation) away.
+     Offense, defense and kicking are each measured per snap (or per kick) against everybody at his position from 2012 to 2025,
+     then put together by how many snaps he played on each side, with the average snap in every season worth 100. Blocking is not written down, so linemen share how
+     well their team ran and protected the passer. Broken-up passes are left out for 2018 to 2020, when they were not written down. */
+  var POOL = null, FGX = [0.99, 0.97, 0.9, 0.78, 0.6], NOPD = function (y) { return y >= 2018 && y <= 2020; };
+  function parts(n, b, y, tm) { // raw numbers for each side of the ball
+    var g = A.grp(n), k = function (q) { return b[K[q]]; }, o = NaN, d = NaN, d0 = NaN, s = NaN, kicks = 0, D = k("def"), O = k("off"), i;
+    if (g === "K") { kicks = k("fga") + k("xpa"); if (kicks) { s = 3 * k("fgm") + k("xpm") - 0.94 * k("xpa"); for (i = 1; i < 6; i++) s -= 3 * FGX[i - 1] * k("fa" + i); s /= kicks; } }
+    else if (g === "P") { kicks = k("pn"); if (kicks) s = (k("py") - k("pyr") - 20 * k("ptb") + 5 * k("p20") - 30 * k("pblk")) / kicks; }
+    else {
+      if (O) { if (g === "QB") { var db = k("att") + k("sk") + k("rat"); if (db) o = (k("pyd") - k("sky") + 20 * k("ptd") - 45 * k("int") + k("ryd") + 20 * k("rtd") - 25 * k("fum")) / db; }
+        else if (g === "OL") o = tm.ryd / (tm.rat || 1) - 0.5 * 100 * tm.sk / (tm.att + tm.sk || 1) - 60 * k("pen") / (O + D);
+        else o = (k("ryd") + k("cyd") + 20 * (k("rtd") + k("ctd")) - 25 * k("fum") - 2.5 * (k("rat") + k("tgt")) + 4 * (k("p1d") + k("r1d") + k("c1d"))) / O; }
+      if (D) { d0 = (k("tkl") + 2 * k("tfl") + 6 * k("sck") + 20 * k("dint") + 10 * k("ff") + 8 * k("fr") + 20 * (k("itd") + k("frt")) + 20 * k("sfty")) / D; d = d0 + 4 * k("pd") / D; }
+    }
+    return { g: g, o: o, d: d, d0: d0, s: s, O: O, D: D, n: kicks };
+  }
+  function mean(l) { var m = l.reduce(function (a, x) { return a + x; }, 0) / (l.length || 1), v = l.reduce(function (a, x) { return a + (x - m) * (x - m); }, 0) / (l.length || 1); return [m, Math.sqrt(v) || 1]; }
+  function mix(p, y, R) { // offense, defense and kicking against his position
+    var z = function (x, q) { return R[q] && x === x ? (x - R[q][0]) / R[q][1] : NaN; }, np = NOPD(y), a = z(p.o, p.g + "o"), d = np ? z(p.d0, p.g + "d0") : z(p.d, p.g + "d");
+    return { o: a, d: d, s: z(p.s, p.g + "s") };
+  }
+  function rateAll(y, po) { // puts .rt on every player's line for the season
+    var tt = totals(y, po); if (tt.rated) return tt; tt.rated = true; if (!POOL) POOL = pool(); ["M", "A"].forEach(function (s) { var tm = teamLine(tt[s]); Object.keys(tt[s]).forEach(function (n) {
+      var b = tt[s][n], p = parts(n, b, y, tm), m = mix(p, y, POOL), w = p.n || p.O + p.D, f = function (x, m2, full) { return 100 + 15 * Math.min(1, m2 / full) * Math.max(-3, Math.min(3, x)); }; // a few snaps count for less
+      b.rt = (p.n ? w < 3 : p.O < 20 && p.D < 20) ? null : { t: f(m.s, w, 25), o: p.O < 20 ? NaN : f(m.o, p.O, 250), d: p.D < 20 ? NaN : f(m.d, p.D, 250), s: f(m.s, w, 25), w: w, O: p.O, D: p.D, n: p.n }; }); });
+    var up = [0, 0], tot = [0, 0], on = function (fn) { ["M", "A"].forEach(function (s) { Object.keys(tt[s]).forEach(function (n) { var q = tt[s][n].rt; if (q && !q.n) fn(q); }); }); }; // the average snap in every season is worth exactly 100
+    on(function (q) { [["o", q.O], ["d", q.D]].forEach(function (z, i) { if (q[z[0]] === q[z[0]]) { up[i] += q[z[0]] * z[1]; tot[i] += z[1]; } }); }); on(function (q) {
+      ["o", "d"].forEach(function (z, i) { if (tot[i]) q[z] -= up[i] / tot[i] - 100; }); var a = q.o === q.o, d = q.d === q.d; // both sides together: being good at both is rarer than being good at one, so it is spread out by 1.3
+      q.t = a && d ? 100 + 1.3 * ((q.o - 100) * q.O + (q.d - 100) * q.D) / (q.O + q.D) : a ? q.o : d ? q.d : NaN; }); return tt;
+  }
+  function teamLine(l) { var o = { ryd: 0, rat: 0, sk: 0, att: 0 }; Object.keys(l).forEach(function (n) { Object.keys(o).forEach(function (q) { o[q] += l[n][K[q]]; }); }); return o; }
+  function pool() {
+    var L0 = {}, R = {}, all = [], add = function (k, x) { if (x === x) (L0[k] = L0[k] || []).push(x); }; seasons().forEach(function (c) { if (c.y > 2025) return; var tt = totals(c.y, false); ["M", "A"].forEach(function (s) { var tm = teamLine(tt[s]); Object.keys(tt[s]).forEach(function (n) { var p = parts(n, tt[s][n], c.y, tm); if (p.n ? p.n >= 15 : p.O + p.D >= 150) all.push([p, c.y]); }); }); });
+    all.forEach(function (x) { var p = x[0]; if (p.O >= 100) add(p.g + "o", p.o); if (p.D >= 100) { add(p.g + "d0", p.d0); if (!NOPD(x[1])) add(p.g + "d", p.d); } add(p.g + "s", p.s); }); Object.keys(L0).forEach(function (k) { R[k] = mean(L0[k]); });
+    return R;
+  }
+  function rtOf(n, l, po) { // several games, teams or seasons: each season's rating, weighted by how much he played
+    var seen = {}, t = 0, w = 0, o = 0, O = 0, d = 0, D = 0, s = 0, W = 0; l.forEach(function (x) { var k = x.y + x.s; if (seen[k]) return; seen[k] = 1; var b = rateAll(x.y, po)[x.s][n], q = b && b.rt; if (!q) return; if (q.t === q.t) { t += q.t * q.w; w += q.w; } if (q.o === q.o) { o += q.o * q.O; O += q.O; } if (q.d === q.d) { d += q.d * q.D; D += q.D; } if (q.s === q.s) { s += q.s * q.w; W += q.w; } });
+    return w ? { t: t / w, o: O ? o / O : NaN, d: D ? d / D : NaN, s: W ? s / W : NaN, w: w } : null;
+  }
+  function rt(k) { return function (b) { return b.rt ? b.rt[k] : NaN; }; }
+  T.rating = { t: "Ratings", on: ["off", "def", "fga", "xpa", "pn"], by: "RTG+", need: function (b) { return snaps(b); }, c: [["RTG+", rt("t"), 0, "How good he is for his position. 100 is average, 115 is good, 130 is great, 85 is poor"], ["Off+", rt("o"), 0, "The same for offense only"], ["Def+", rt("d"), 0, "The same for defense only"], ["Kick+", rt("s"), 0, "The same for kicking or punting"]] };
   function has(k, b) { return T[k].on.some(function (q) { return b[K[q]] > 0; }); }
   function fmt(x, d) { if (d === "s") return esc(x); if (x !== x) return ""; if (d === "p") return Math.round(x) + "%"; if (d === "h") return x % 1 ? x.toFixed(1) : String(x); return d ? x.toFixed(d) : String(Math.round(x)); }
   function thead(C, first, sort) { // two header rows when the columns come in groups
@@ -105,11 +148,11 @@
     return "<thead>" + h + "<tr>" + first.map(function (f) { return "<th" + (f[1] ? ' class="l"' : "") + (f[2] ? ' title="' + f[2] + '"' : "") + ">" + f[0] + "</th>"; }).join("") + C.map(function (c, j) { return '<th title="' + esc(c[3]) + '"' + (sort === j ? ' aria-sort="descending"' : "") + ">" + (sort === undefined ? c[0] : '<button data-sort="' + j + '">' + c[0] + "</button>") + "</th>"; }).join("") + "</tr></thead>";
   }
   function edge(C, j) { return C[j][4] !== undefined && (j === 0 || C[j - 1][4] !== C[j][4]) ? ' class="gl"' : ""; }
-  function cells(C, b, x, L1) { return C.map(function (c, j) { var z = c[1](b, x), t = fmt(z, c[2]); return "<td" + edge(C, j) + ">" + (L1 && L1[j] && z >= L1[j].v - 1e-9 && L1[j].f(b) >= L1[j].low ? "<strong>" + t + "</strong>" : t) + "</td>"; }).join(""); }
+  function cells(C, b, x, L1) { return C.map(function (c, j) { var z = c[1](b, x), t = fmt(z, c[2]); if (z === null) z = NaN; return "<td" + edge(C, j) + ">" + (L1 && L1[j] && z >= L1[j].v - 1e-9 && L1[j].f(b) >= L1[j].low ? "<strong>" + t + "</strong>" : t) + "</td>"; }).join(""); }
   function needs(k, c) { return c[4] === "Rushing" ? v("rat") : c[4] === "Receiving" ? v("tgt") : c[4] === "Scrimmage" ? touch : c[4] === "Punt Returns" ? v("prn") : T[k].need; }
   function best(k, y) { // the best number in the league in each column, for bold type. averages need 40% of the most attempts
-    var key = k + y; if (sums[key]) return sums[key]; var t = totals(y, false), all = []; ["M", "A"].forEach(function (s) { Object.keys(t[s]).forEach(function (n) { if (has(k, t[s][n])) all.push(t[s][n]); }); });
-    return sums[key] = T[k].c.map(function (c) { if (c[5] || c[2] === "s" || k === "snaps") return null; var avg = c[2] === 1 && !/\/G$/.test(c[0]), f = needs(k, c), low = avg ? 0.4 * all.reduce(function (m, b) { return Math.max(m, f(b)); }, 0) : 0, top = all.reduce(function (m, b) { if (f(b) < low) return m; var z = c[1](b, {}); return z > m ? z : m; }, 0); return top > 0 ? { v: top, f: f, low: low } : null; });
+    var key = k + y; if (sums[key]) return sums[key]; if (k === "rating") rateAll(y, false); var t = totals(y, false), all = []; ["M", "A"].forEach(function (s) { Object.keys(t[s]).forEach(function (n) { if (has(k, t[s][n])) all.push(t[s][n]); }); });
+    return sums[key] = T[k].c.map(function (c) { if (c[5] || c[2] === "s" || k === "snaps") return null; var avg = c[2] === 1 && !/\/G$/.test(c[0]) || k === "rating", f = needs(k, c), low = avg ? 0.4 * all.reduce(function (m, b) { return Math.max(m, f(b)); }, 0) : 0, top = all.reduce(function (m, b) { if (f(b) < low) return m; var z = c[1](b, {}); return z > m ? z : m; }, 0); if (k === "rating" && c[0] === "Kick+") return null; return top > 0 ? { v: top, f: f, low: low } : null; });
   }
 
   /* ---------- scores ---------- */
@@ -195,14 +238,14 @@
 
   /* ---------- stats ---------- */
   function statsPage(y) {
-    var c = getSeason(y), tt = totals(y, statPO), D = T[statMode], C = D.c, si = sortBy === null || sortBy >= C.length ? C.map(function (q) { return q[0]; }).indexOf(D.by) : sortBy, rows = []; if (statMode === "snaps" && sortBy === null) si = 6;
-    ["M", "A"].forEach(function (s) { Object.keys(tt[s]).forEach(function (n) { if (has(statMode, tt[s][n])) rows.push([n, s, tt[s][n], { tot: tt.sn[s], rec: qbRec(n, y, statPO, s) }]); }); });
+    if (statMode === "rating") rateAll(y, statPO); var c = getSeason(y), tt = totals(y, statPO), D = T[statMode], C = D.c, si = sortBy === null || sortBy >= C.length ? C.map(function (q) { return q[0]; }).indexOf(D.by) : sortBy, rows = []; if (statMode === "snaps" && sortBy === null) si = 6;
+    ["M", "A"].forEach(function (s) { Object.keys(tt[s]).forEach(function (n) { if (has(statMode, tt[s][n]) && (statMode !== "rating" || tt[s][n].rt)) rows.push([n, s, tt[s][n], { tot: tt.sn[s], rec: qbRec(n, y, statPO, s) }]); }); });
     var f = C[si][1]; rows.sort(function (a, b) { var x = f(a[2], a[3]), z = f(b[2], b[3]); if (C[si][2] === "s") { x = parseInt(x, 10); z = parseInt(z, 10); } x = x === x ? x : -1; z = z === z ? z : -1; return z - x || snaps(b[2]) - snaps(a[2]); });
-    var h = '<div class="afl-bar"><h2>' + y + " " + D.t + '</h2><button data-act="po" aria-pressed="' + statPO + '">Playoffs</button>' + picker("stats", y) + '</div><div class="afl-bar">' + Object.keys(T).map(function (k) { return '<button data-act="mode" data-m="' + k + '" aria-pressed="' + (k === statMode) + '">' + { passing: "Passing", rushing: "Rushing", receiving: "Receiving", defense: "Defense", kicking: "Kicking", punting: "Punting", returns: "Returns", scoring: "Scoring", snaps: "Snap Counts" }[k] + "</button>"; }).join("") + "</div>";
+    var h = '<div class="afl-bar"><h2>' + y + " " + D.t + '</h2><button data-act="po" aria-pressed="' + statPO + '">Playoffs</button>' + picker("stats", y) + '</div><div class="afl-bar">' + Object.keys(T).map(function (k) { return '<button data-act="mode" data-m="' + k + '" aria-pressed="' + (k === statMode) + '">' + { passing: "Passing", rushing: "Rushing", receiving: "Receiving", defense: "Defense", kicking: "Kicking", punting: "Punting", returns: "Returns", scoring: "Scoring", snaps: "Snap Counts", rating: "Ratings" }[k] + "</button>"; }).join("") + "</div>";
     if (!rows.length) { el.innerHTML = h + '<p class="soft">No ' + (statPO ? "playoff games" : "stats") + " this season" + (c === S.cur ? " yet" : "") + ".</p>"; return; }
     var L1 = statPO ? null : best(statMode, y);
     h += '<div class="scroll"><table class="br rk">' + thead(C, [["Rk"], ["Player", 1], ["Team", 1], ["Pos", 1], ["G", 0, "Games played"], ["GS", 0, "Games started"]], si) + "<tbody>" + rows.map(function (q, i) { return "<tr><td>" + (i + 1) + '</td><th scope="row">' + plink(q[0]) + '</th><td class="l">' + (q[1] === "M" ? y === 2018 && statPO ? "LAR" : "SF" : esc(OTN)) + '</td><td class="l">' + pos(q[0]) + "</td><td>" + q[2][NK] + "</td><td>" + q[2][K.gs] + "</td>" + cells(C, q[2], q[3], L1) + "</tr>"; }).join("") + "</tbody></table></div>";
-    h += '<p class="soft notes">Select a column to sort by it. Hold the pointer over a column to see what it means. Bold means the most in the league.' + (statMode === "snaps" ? " Percentages are out of every snap his team played all season, including games he missed." : "") + (statMode === "defense" && y >= 2018 && y <= 2020 ? " Broken-up passes were not written down in the original games, so PD is low in " + y + "." : "") + "</p>"; el.innerHTML = h;
+    h += '<p class="soft notes">Select a column to sort by it. Hold the pointer over a column to see what it means. Bold means the most in the league.' + (statMode === "rating" ? " RTG+ compares him with everybody who has played his position. 100 is average, 115 is good and 130 is great. Players on both sides get one for each, and blocking counts through how well the whole line did." : "") + (statMode === "snaps" ? " Percentages are out of every snap his team played all season, including games he missed." : "") + (statMode === "defense" && y >= 2018 && y <= 2020 ? " Broken-up passes were not written down in the original games, so PD is low in " + y + "." : "") + "</p>"; el.innerHTML = h;
   }
   function qbRec(id, y, po, side) { if (pos(id) !== "QB") return ""; var w = 0, l = 0, ti = 0; seasons().forEach(function (c) { if (y && c.y !== y) return; known(c).forEach(function (g) { if (!!g.po !== !!po) return; ["M", "A"].forEach(function (s) { if (side && s !== side || g.box.qb[s] !== id) return; var won = (s === "M") === mine(g) ? g.hs > g.as : g.as > g.hs; if (g.hs === g.as) ti++; else if (won) w++; else l++; }); }); }); return w + l + ti ? w + "-" + l + "-" + ti : ""; }
 
@@ -293,6 +336,7 @@
   function gRes(x) { var g = x.g, h = (x.s === "M") === mine(g), u = h ? g.hs : g.as, t = h ? g.as : g.hs; return wl(u, t) + " " + u + "-" + t; }
   /* order of the tables on a player's page */
   var ORD = { QB: ["passing", "rushing", "defense"], RB: ["rushing", "defense", "returns"], WR: ["receiving", "defense", "returns"], TE: ["receiving", "defense"], OL: ["defense", "rushing"], K: ["kicking", "punting", "rushing"], P: ["punting", "kicking", "passing", "rushing"] };
+  Object.keys(ORD).forEach(function (g) { ORD[g].splice(1, 0, "rating"); });
   function catsFor(id, list) { var t = zero(), g = A.grp(id), skip = g === "WR" || g === "TE" ? "rushing" : "receiving"; list.forEach(function (x) { addTo(t, x.b); }); return Object.keys(T).filter(function (k) { return k !== skip && has(k, t); }).sort(function (a, b) { var o = ORD[g], x = o.indexOf(a), y = o.indexOf(b); return (x < 0 ? 9 : x) - (y < 0 ? 9 : y); }); }
   /* his team's snaps, including games he missed, for the percentages */
   function denom(id, ys, po, side) {
@@ -314,14 +358,14 @@
   }
   var SUM = { // the box at the top
     QB: [["passing", "QBrec"], ["passing", "Cmp%"], ["passing", "Yds"], ["passing", "Y/A"], ["passing", "TD"], ["passing", "Int"], ["passing", "Rate"], ["defense", "Comb"]], RB: [["rushing", "Att"], ["rushing", "Yds"], ["rushing", "Y/A"], ["rushing", "TD"], ["rushing", "Rec"], ["rushing", "YScm"], ["defense", "Comb"]],
-    WR: [["receiving", "Rec"], ["receiving", "Yds"], ["receiving", "Y/R"], ["receiving", "TD"], ["defense", "Int"], ["defense", "Comb"]], OL: [["defense", "Comb"], ["defense", "Sk"], ["defense", "FR"]], K: [["kicking", "FGM", "Scoring"], ["kicking", "FGA", "Scoring"], ["kicking", "FG%"], ["kicking", "XPM"], ["scoring", "Pts"]], P: [["punting", "Pnt"], ["punting", "Yds"], ["punting", "Y/P"], ["punting", "Pnt20"], ["punting", "Lng"]] }; SUM.TE = SUM.WR;
+    WR: [["receiving", "Rec"], ["receiving", "Yds"], ["receiving", "Y/R"], ["receiving", "TD"], ["defense", "Int"], ["defense", "Comb"]], OL: [["defense", "Comb"], ["defense", "Sk"], ["defense", "FR"]], K: [["kicking", "FGM", "Scoring"], ["kicking", "FGA", "Scoring"], ["kicking", "FG%"], ["kicking", "XPM"], ["scoring", "Pts"]], P: [["punting", "Pnt"], ["punting", "Yds"], ["punting", "Y/P"], ["punting", "Pnt20"], ["punting", "Lng"]] }; SUM.TE = SUM.WR; ["QB", "RB", "WR", "OL", "K", "P"].forEach(function (g) { SUM[g].push(["rating", "RTG+"]); });
   function col(q) { return T[q[0]].c.filter(function (c) { return c[0] === q[1] && (!q[2] || c[4] === q[2]); })[0]; }
   function jersey(num, c, t) { return '<span class="jersey" title="' + esc(t) + '" style="background:' + c[0] + ";color:" + ink(c[0]) + ";border-color:" + c[1] + '">' + num + "</span>"; }
   function player(id) {
     var p = P[id]; if (!p) { el.innerHTML = "<p>No player by that name.</p>"; return; } var q = S.ros[id], act = q && q.tm !== "F", reg = playerGames(id, false), po = playerGames(id, true), all = playerPO ? po : reg, by = {}, G = A.grp(id);
     var h = '<div class="bio pfr">' + face(id, "lg") + "<div><h2>" + esc(id) + "</h2>" + (full(id) !== id ? "<p><strong>" + esc(full(id)) + "</strong></p>" : "") + "<p><strong>Position</strong>: " + p.pos + (A.has("defOnly", id) ? " and linebacker" : "") + "</p>" + (act || q && q.cnum ? "<p><strong>Number</strong>: " + (act ? q.num || p.num : q.cnum) + "</p>" : "") + (act || !q ? "<p><strong>Team</strong>: " + esc(teamText(id)) + "</p>" : "<p><strong>Status</strong>: " + esc(teamText(id)) + "</p>") + (q && q.inj ? "<p><strong>Injury</strong>: " + esc(cap(injText(q.inj))) + "</p>" : "") + "<p><strong>First season</strong>: " + p.first + (p.last ? "</p><p><strong>Last season</strong>: " + p.last : "") + '</p><p><a href="#highs/' + encodeURIComponent(id) + '">Career highs</a></p></div><div class="jerseys">' + jerseysOf(id).map(function (z) { var t = z[0], nm = t === "S" ? "49ers" : t === "O" ? OTN : L.nick(t, z[2][z[2].length - 1]); return "<span>" + jersey(z[1], t === "S" ? cols("SF") : t === "O" ? ["#3d4a44", "#8EB897"] : cols(t), nm) + "<small>" + esc(nm) + (z[3] ? "" : "<br>practice squad") + "<br>" + spans(z[2]) + "</small></span>"; }).join("") + "</div></div>";
     var titles = seasons().filter(function (c) { return c.champ === "SF" && !allOf(c).some(hidden) && po.some(function (x) { return x.y === c.y && x.s === "M"; }); }); if (titles.length) h += '<ul class="honors">' + titles.map(function (c) { return "<li>" + c.y + " Super Bowl Champion</li>"; }).join("") + "</ul>";
-    var sumOf = function (l) { return l.reduce(function (t, x) { return addTo(t, x.b); }, zero()); }, dy = denom(id, seasons().map(function (c) { return c.y; }), playerPO), add3 = function (l, D) { return l.reduce(function (t, y) { return [t[0] + D[y][0], t[1] + D[y][1], t[2] + D[y][2]]; }, [0, 0, 0]); };
+    var sumOf = function (l) { var t0 = l.reduce(function (t, x) { return addTo(t, x.b); }, zero()); t0.rt = rtOf(id, l, !!(l[0] && l[0].g.po)); return t0; }, dy = denom(id, seasons().map(function (c) { return c.y; }), playerPO), add3 = function (l, D) { return l.reduce(function (t, y) { return [t[0] + D[y][0], t[1] + D[y][1], t[2] + D[y][2]]; }, [0, 0, 0]); };
     if (reg.length) {
       var C0 = SUM[G].map(col), cu = reg.filter(function (x) { return x.y === S.y; }), rows = []; if (cu.length && act) rows.push([S.y, sumOf(cu), { rec: qbRec(id, S.y, false) }]); rows.push(["Career", sumOf(reg), { rec: qbRec(id, null, false) }]);
       h += '<div class="scroll"><table class="summary"><tr><th>SUMMARY</th><th>G</th>' + C0.map(function (c) { return '<th title="' + esc(c[3]) + '">' + c[0] + "</th>"; }).join("") + "</tr>" + rows.map(function (x) { return "<tr><th>" + x[0] + "</th><td>" + x[1][NK] + "</td>" + C0.map(function (c) { return "<td>" + fmt(c[1](x[1], x[2]), c[2]) + "</td>"; }).join("") + "</tr>"; }).join("") + "</table></div>";
@@ -332,13 +376,13 @@
     ac.forEach(function (k, ki) {
       var C = T[k].c, end = Math.min(S.y, p.last || 9999), body = "", y, tms = []; for (y = p.first; y <= end; y++) {
         var l = by[y]; if (!l) { if (!playerPO && !ki) body += '<tr><th scope="row">' + y + '</th><td class="l dnp" colspan="' + (C.length + 4) + '">' + esc(why(id, y)) + "</td></tr>"; continue; }
-        var tm = []; l.forEach(function (x) { if (tm.indexOf(x.s) < 0) tm.push(x.s); }); tm.forEach(function (z) { if (tms.indexOf(z) < 0) tms.push(z); }); var t = sumOf(l), nm = function (z) { return z === "A" ? OTN : y === 2018 && playerPO ? "LAR" : "SF"; }; if (ki && k !== "snaps" && !has(k, t)) continue;
+        var tm = []; l.forEach(function (x) { if (tm.indexOf(x.s) < 0) tm.push(x.s); }); tm.forEach(function (z) { if (tms.indexOf(z) < 0) tms.push(z); }); var t = sumOf(l), nm = function (z) { return z === "A" ? OTN : y === 2018 && playerPO ? "LAR" : "SF"; }; if (ki && k !== "snaps" && !has(k, t) || k === "rating" && !t.rt) continue;
         var row = function (cls, lab, team, b, x, L1) { return "<tr" + (cls ? ' class="' + cls + '"' : "") + '><th scope="row">' + lab + '</th><td class="l">' + esc(team) + '</td><td class="l">' + p.pos + "</td><td>" + b[NK] + "</td><td>" + b[K.gs] + "</td>" + cells(C, b, x, L1) + "</tr>"; };
         body += row("", '<a href="#stats/' + y + "/" + k + '">' + y + "</a>" + (!playerPO && getSeason(y).champ === "SF" && tm.indexOf("M") >= 0 ? '<span class="ring" title="Won the Super Bowl">+</span>' : ""), tm.length > 1 ? "2TM" : nm(tm[0]), t, { tot: dy[y], rec: qbRec(id, y, playerPO) }, playerPO ? null : best(k, y));
         if (tm.length > 1) tm.forEach(function (n) { body += row("part", y, nm(n), sumOf(l.filter(function (x) { return x.s === n; })), { tot: denom(id, [y], playerPO, n)[y], rec: qbRec(id, y, playerPO, n) }); });
       }
       var tt = sumOf(all), yl = Object.keys(by).map(Number), fin = function (lab, b, x) { return '<tr class="career"><th scope="row">' + lab + '</th><td></td><td></td><td>' + Math.round(b[NK]) + "</td><td>" + Math.round(b[K.gs]) + "</td>" + cells(C, b, x) + "</tr>"; }, yr = function (n) { return n + (n === 1 ? " Yr" : " Yrs"); };
-      var foot = fin(yr(yl.length), tt, { tot: add3(yl, dy), rec: qbRec(id, null, playerPO) }); if (!playerPO && tt[NK] >= 17 && k !== "snaps") { var av = tt.map(function (z, i) { return MAXI.indexOf(i) >= 0 ? NaN : z * 17 / tt[NK]; }); foot += fin("17 Game Avg", av, {}); }
+      var foot = fin(yr(yl.length), tt, { tot: add3(yl, dy), rec: qbRec(id, null, playerPO) }); if (!playerPO && tt[NK] >= 17 && k !== "snaps" && k !== "rating") { var av = tt.map(function (z, i) { return MAXI.indexOf(i) >= 0 ? NaN : z * 17 / tt[NK]; }); foot += fin("17 Game Avg", av, {}); }
       if (tms.length > 1) tms.forEach(function (n) { var l2 = all.filter(function (x) { return x.s === n; }), y2 = yl.filter(function (z) { return by[z].some(function (x) { return x.s === n; }); }); foot += fin((n === "M" ? "SF" : esc(OTN)) + " (" + yr(y2.length) + ")", sumOf(l2), { tot: add3(y2, denom(id, y2, playerPO, n)), rec: qbRec(id, null, playerPO, n) }); });
       h += '<section><div class="br-bar"><h2 class="br-h">' + T[k].t + "</h2>" + tabs + '</div><div class="scroll"><table class="br' + (C.length > 24 ? " wide" : "") + '">' + thead(C, [["Season", 1], ["Team", 1], ["Pos", 1], ["G", 0, "Games played"], ["GS", 0, "Games started"]]) + "<tbody>" + body + "</tbody><tfoot>" + foot + "</tfoot></table></div></section>";
     });
