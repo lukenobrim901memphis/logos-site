@@ -149,3 +149,20 @@
 /* transactions page */
 .news.tx { max-width: 900px; } .news.tx li { grid-template-columns: 5rem 1fr; }
 .br tfoot th, .br tfoot td { font-weight: bold; }
+
+/* jersey numbers */
+.no { display: inline-block; min-width: 1.5em; color: var(--aba-soft); text-align: right; font-variant-numeric: tabular-nums; }
+.jersey { display: inline-block; min-width: 2em; padding: 2px 5px; border: 1px solid var(--aba-line); border-radius: 4px; text-align: center; font-weight: bold; }
+.jerseys { line-height: 2; }
+.rost > span { white-space: normal; max-width: 9.5rem; }
+
+/* what a stat means */
+.stat-tip { position: fixed; z-index: 50; width: 290px; max-width: calc(100vw - 16px); box-sizing: border-box; padding: 12px 14px; border-radius: 8px; background: var(--bg-cream, #fdfbf6); color: var(--bg-forest); border: 1px solid var(--aba-line); box-shadow: 0 6px 22px rgba(0, 0, 0, .22); font-size: .88rem; line-height: 1.35; pointer-events: none; text-align: left; }
+.stat-tip[hidden] { display: none; }
+.stat-tip strong, .stat-tip span, .stat-tip > small { display: block; } .stat-tip strong { font-size: .98rem; margin-bottom: 2px; } .stat-tip > small { margin-top: 6px; opacity: .75; font-size: .76rem; }
+.scale { position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2px; margin-top: 16px; text-align: center; }
+.scale i { display: block; height: 9px; } .scale .z0 i { background: #c8574b; border-radius: 5px 0 0 5px; } .scale .z1 i { background: #d9b04a; } .scale .z2 i { background: #4c9a5f; border-radius: 0 5px 5px 0; }
+.scale.plain .z0 i { background: #c9d8cc; } .scale.plain .z1 i { background: #94b89d; } .scale.plain .z2 i { background: #5c8a68; }
+.scale em { display: block; font-style: normal; margin-top: 5px; } .scale .me em { font-weight: bold; text-decoration: underline; text-underline-offset: 3px; } .scale small { display: block; font-size: .74rem; opacity: .8; }
+.pin { position: absolute; top: -9px; width: 0; height: 0; margin-left: -6px; border: 6px solid transparent; border-top: 8px solid currentColor; border-bottom: 0; }
+@media (prefers-color-scheme: dark) { .stat-tip { background: #14211a; color: var(--bg-cream); } }

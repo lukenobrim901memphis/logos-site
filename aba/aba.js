@@ -317,15 +317,15 @@
   function openRosters(y) {
     var o = ABA_REAL[y] ? opening(y) : getSeason(y).open, h = '<div class="aba-bar"><h2>Opening night rosters</h2>' + picker("rosters", y, true) + "</div>";
     if (!o) { el.innerHTML = h + '<p class="soft">The season has not started.</p>'; return; }
-    var one = function (k, n) { var out = (o.out || {})[k] || []; return "<section><h2>" + esc(n) + '</h2>' + coach(k) + '<ul class="cards">' + o[k].map(function (id) { return card(id, ""); }).join("") + out.map(function (id) { return card(id, "Out"); }).join("") + "</ul></section>"; };
+    var one = function (k, n) { var out = (o.out || {})[k] || []; return "<section><h2>" + esc(n) + '</h2>' + coach(k) + '<ul class="cards">' + o[k].map(function (id) { return card(id, "No. " + numIn(y, k, id)); }).join("") + out.map(function (id) { return card(id, "No. " + numIn(y, k, id) + ". Out"); }).join("") + "</ul></section>"; };
     el.innerHTML = h + one("D", "Dogville") + one("O", OTN);
   }
   function rosters(y) {
     if (y !== S.y) { openRosters(y); return; }
     var c = S.cur, tab = function (k, name) {
-      return "<section><h2>" + esc(name) + '</h2>' + coach(k) + '<div class="scroll"><table class="t"><tr><th>Player</th><th class="l">Pos</th><th>PPG</th><th>RPG</th><th>APG</th><th class="l">Form</th><th>Signed</th></tr>' + L.roster(S, k).map(function (p) {
+      return "<section><h2>" + esc(name) + '</h2>' + coach(k) + '<div class="scroll"><table class="t"><tr><th>No.</th><th class="l">Player</th><th class="l">Pos</th><th>PPG</th><th>RPG</th><th>APG</th><th class="l">Form</th><th>Signed</th></tr>' + L.roster(S, k).map(function (p) {
         var t = c.st[k][p.id] || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], g = t[0] || 1;
-        return "<tr><td><div class=\"who\">" + face(p.id) + "<span>" + plink(p.id) + (p.inj ? '<br><span class="soft">Out ' + (p.inj > 90 ? "for the season" : p.inj + (p.inj > 1 ? " games" : " game")) + ", " + p.why + "</span>" : "") + "</span></div></td><td class=\"l\">" + posOf(p.id) + "</td><td>" + n1(t[13] / g) + "</td><td>" + n1((t[9] + t[10]) / g) + "</td><td>" + n1(t[11] / g) + '</td><td class="l">' + yearWord(p.f.score) + "</td><td>" + (p.ten && p.ten < "9" ? "10-day" : p.end) + "</td></tr>";
+        return "<tr><td>" + numIn(S.y, k, p.id) + "</td><td class=\"l\"><div class=\"who rost\">" + face(p.id) + "<span>" + plink(p.id) + (p.inj ? '<br><span class="soft">Out ' + (p.inj > 90 ? "for the season" : p.inj + (p.inj > 1 ? " games" : " game")) + ", " + p.why + "</span>" : "") + "</span></div></td><td class=\"l\">" + posOf(p.id) + "</td><td>" + n1(t[13] / g) + "</td><td>" + n1((t[9] + t[10]) / g) + "</td><td>" + n1(t[11] / g) + '</td><td class="l">' + yearWord(p.f.score) + "</td><td>" + (p.ten && p.ten < "9" ? "10-day" : p.end) + "</td></tr>";
       }).join("") + "</table></div></section>";
     };
     el.innerHTML = '<div class="aba-bar"><h2>Current rosters</h2>' + picker("rosters", y, true) + '</div><div class="aba-half">' + tab("D", "Dogville") + tab("O", OTN) + '</div><div class="aba-half"><section><h2>Free agents</h2><p>' + L.roster(S, "F").map(function (p) { return plink(p.id); }).join(", ") + "</p></section><section><h2>Moves and injuries, " + c.label + "</h2>" + newsHTML(c.txns, 200) + "</section></div>";
@@ -337,7 +337,7 @@
   function card(id, sub) { return '<li><a href="#player/' + encodeURIComponent(id) + '">' + face(id, "md") + "<strong>" + esc(full(id)) + "</strong></a><small>" + (posOf(id) ? posOf(id) + (sub ? ". " : "") : "") + esc(sub) + "</small></li>"; }
   function staffCard(a, sub) { return "<li>" + (ABA_GONE[a[0]] ? '<a href="#player/' + encodeURIComponent(a[0]) + '">' : "") + pic(a[1], "md", a[0]) + "<strong>" + esc(a[0]) + "</strong>" + (ABA_GONE[a[0]] ? "</a>" : "") + "<small>" + sub + "</small></li>"; }
   function playersPage() {
-    var grp = function (k, name) { return "<section><h2>" + esc(name) + '</h2><ul class="cards">' + L.roster(S, k).map(function (p) { return card(p.id, k === "F" ? nowText(p.id).replace(/^./, function (x) { return x.toUpperCase(); }) : "Since " + L.label(ABA_ARRIVED[p.id] || 2012)); }).join("") + "</ul></section>"; };
+    var grp = function (k, name) { return "<section><h2>" + esc(name) + '</h2><ul class="cards">' + L.roster(S, k).map(function (p) { return card(p.id, k === "F" ? nowText(p.id).replace(/^./, function (x) { return x.toUpperCase(); }) : "No. " + numIn(S.y, k, p.id) + ". Since " + L.label(ABA_ARRIVED[p.id] || 2012)); }).join("") + "</ul></section>"; };
     el.innerHTML = grp("D", "Dogville") + grp("O", OTN) + grp("F", "Free agents") + '<section><h2>Gone but not forgotten</h2><ul class="cards">' + goneIds().map(goneCard).join("") + '</ul></section>' + (Object.keys(S.left).length ? '<section><h2>Former players</h2><ul class="cards">' + Object.keys(S.left).sort(function (a, b) { return S.left[b].last - S.left[a].last || (a < b ? -1 : 1); }).map(goneCard).join("") + "</ul></section>" : "") + '<section><h2>League staff</h2><ul class="cards">' + staffCard(ABA_STAFF.commissioner, "Commissioner") + staffCard(ABA_STAFF.announcer, "Announcer") + staffCard(ABA_STAFF.coaches.D, "Dogville head coach") + staffCard(ABA_STAFF.coaches.O, esc(OTN) + " head coach") + ABA_STAFF.referees.map(function (a) { return staffCard(a, "Referee"); }).join("") + "</ul></section>";
   }
   function realChamp(y) { var f = (ABA_REAL[y].bracket || []).filter(function (b) { return b[1] === 4; })[0]; return f ? L.TI[f[3] > f[5] ? f[2] : f[4]] : null; }
@@ -401,15 +401,15 @@
   }
 
   /* ---------- every transaction ---------- */
-  var TEAMS2 = ["Dogville", OTN], KINDS = [["all", "All", function (t) { return ["injury", "tussle", "title"].indexOf(t.type) < 0; }], ["sign", "Signings", function (t) { return t.type !== "trade" && /sign/i.test(t.text) && !/not re-signed/.test(t.text); }], ["trade", "Trades", function (t) { return t.type === "trade"; }], ["cut", "Waived or left", function (t) { return t.type !== "trade" && /waive|not re-signed|leaves|retire|is up|ended|disappear/i.test(t.text) || t.type === "gone"; }], ["inj", "Injuries and suspensions", function (t) { return t.type === "injury" || t.type === "tussle"; }]];
+  var TEAMS2 = ["Dogville", OTN], KINDS = [["all", "All", function (t) { return ["injury", "tussle", "title"].indexOf(t.type) < 0; }], ["sign", "Signings", function (t) { return t.type !== "trade" && /sign/i.test(t.text) && !/not re-signed/.test(t.text); }], ["trade", "Trades", function (t) { return t.type === "trade"; }], ["cut", "Waived or left", function (t) { return t.type !== "trade" && /waive|not re-signed|leaves|retire|is up|ended|disappear/i.test(t.text) || t.type === "gone"; }], ["num", "Numbers", function (t) { return t.type === "num"; }], ["inj", "Injuries and suspensions", function (t) { return t.type === "injury" || t.type === "tussle"; }]];
   function yearName(y) { return L.label(y); }
   function moveYears() { return seasons().map(function (c) { return c.y; }).concat(Object.keys(REALG).map(Number)).sort(); }
   var mvc = {};
   function movesIn(y) { // oldest first
     if (mvc[y]) return mvc[y]; var c = REALG[y] ? null : getSeason(y), o = [], op = REALG[y] ? opening(y) : c && c === S.seasons[0] ? c.open : null;
     if (op) ["D", "O"].forEach(function (k) { var l = op[k].concat((op.out || {})[k] || []); o.push({ date: y + "-10-01", when: "Oct", type: "open", text: TEAMS2[k === "D" ? 0 : 1] + " opening night roster: " + l.join(", ") + ".", who: l }); });
-    if (c) return mvc[y] = o.concat(c.txns.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }));
-    o = o.concat(realTx(y), realOut(y)); Object.keys(ABA_GONE).forEach(function (n) { var G = ABA_GONE[n]; if (!G.staff && G.last === y) o.push({ date: y + 1 + "-06-30", type: "gone", text: n + ": " + G.why + ".", who: [n] }); });
+    if (c) return mvc[y] = o.concat(c.txns.concat(numTx(y)).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }));
+    o = o.concat(realTx(y), realOut(y), numTx(y)); Object.keys(ABA_GONE).forEach(function (n) { var G = ABA_GONE[n]; if (!G.staff && G.last === y) o.push({ date: y + 1 + "-06-30", type: "gone", text: n + ": " + G.why + ".", who: [n] }); });
     return mvc[y] = o.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
   }
   var MV = { kind: "all", team: "", who: "" };
@@ -454,6 +454,7 @@
     var o = [], TM = { D: "Dogville", O: OTN }, first = S.seasons[0];
     ["D", "O"].forEach(function (k) { if (first.open && first.open[k].concat((first.open.out || {})[k] || []).indexOf(id) >= 0) o.push([first.y + "-10-01", first.label, "Started the season with " + TM[k]]); });
     seasons().forEach(function (c) { c.txns.forEach(function (t, i) { if (t.who.indexOf(id) >= 0 && t.type !== "injury" && t.type !== "tussle") o.push([t.date + "|" + (1000 + i), full8(t.date), moveText(id, t)]); }); });
+    moveYears().forEach(function (y) { numTx(y).forEach(function (t) { if (t.who[0] === id) o.push([t.date + "|0", full8(t.date), t.text.replace(id + " switches", "Switched")]); }); });
     REAL.forEach(function (y) { realTx(y).forEach(function (t, i) { if (t.who.indexOf(id) >= 0) o.push([t.date + "|" + (1000 + i), full8(t.date), moveText(id, t)]); }); });
     var G = ABA_GONE[id]; if (G && !G.staff && !S.P[id] && !o.some(function (x) { return x[0] > G.last + 1 + "-04"; })) o.push([G.last + 1 + "-06-30", "After " + L.label(G.last), G.why]);
     return o.sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; });
@@ -508,6 +509,35 @@
     });
     return h.length ? '<ul class="honors">' + h.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>" : "";
   }
+  /* ---------- jersey numbers, worked out season by season ---------- */
+  var NUMS = null;
+  function allNums() { // year -> { D: {id: number}, O: {...}, sw: [switches] }
+    if (NUMS) return NUMS; NUMS = {}; var A = ABA, sd0 = ABA_SETTINGS.seed, prev = { D: {}, O: {} }, had = { D: {}, O: {} }, TM = { "Dogville": "D" }; TM[OTN] = "O";
+    moveYears().forEach(function (y) {
+      var c = REALG[y] ? null : getSeason(y), op = REALG[y] ? opening(y) : c.open, res = NUMS[y] = { D: {}, O: {}, sw: [] }, list = { D: [], O: [] }, add = function (k, id) { if (k && id && list[k].indexOf(id) < 0) list[k].push(id); };
+      ["D", "O"].forEach(function (k) { if (op) op[k].concat((op.out || {})[k] || []).forEach(function (id) { add(k, id); }); });
+      if (!op && c === S.cur) ["D", "O"].forEach(function (k) { L.roster(S, k).map(function (p) { return p.id; }).sort().forEach(function (id) { add(k, id); }); });
+      var first = c ? (c.games[0] || {}).date || y + "-10-15" : y + "-10-20"; (c ? c.txns : realTx(y)).forEach(function (t) { // then everybody who came during the season, in order
+        if (t.date < first) return; var m = /^(.*?) signs /.exec(t.text); if (t.type === "sign" && m && TM[m[1]]) add(TM[m[1]], t.who[0]); if (t.type === "trade") { m = t.text.split(" to " + OTN + " for "); t.who.forEach(function (id) { add(m[0].split(" trades ")[1].split(" and ").indexOf(id) >= 0 ? "O" : "D", id); }); } });
+      (c ? c.games.concat((c.series || []).reduce(function (a, s) { return a.concat(s.games || []); }, [])) : realGames(y)).forEach(function (g) { if (g.box && !(S.todayGames || []).some(function (x) { return x.key === g.key; })) ["D", "O"].forEach(function (k, i) { Object.keys(g.box[i]).sort().forEach(function (id) { add(k, id); }); }); });
+      ["D", "O"].forEach(function (k) {
+        var N = res[k], used = {}, starts = op ? op[k].concat((op.out || {})[k] || []) : list[k], give = function (id, v) { N[id] = v; used[v] = 1; }, pick = function (id, not) { var R = A.rng(sd0 + "|jersey|" + y + k + id), v, n = 0; do { v = R() < 0.88 ? Math.floor(R() * 56) : 56 + Math.floor(R() * 44); } while ((used[v] || v === not || v === 69) && ++n < 500); return v; };
+        var stay = list[k].filter(function (id) { return prev[k][id] !== undefined && starts.indexOf(id) >= 0; }), sw = stay.filter(function (id) { return A.rng(sd0 + "|switch|" + y + id)() < ((ABA_STORY[id] || {}).star ? 0 : 0.05); });
+        stay.forEach(function (id) { if (sw.indexOf(id) < 0) give(id, prev[k][id]); }); sw.forEach(function (id) { var h = ABA_NUMBERS[id], v = h !== undefined && !used[h] && h !== prev[k][id] ? h : pick(id, prev[k][id]); give(id, v); res.sw.push([id, prev[k][id], v, k]); });
+        list[k].forEach(function (id) { if (N[id] !== undefined) return; var o = had[k][id], h = ABA_NUMBERS[id]; give(id, o !== undefined && !used[o] ? o : h !== undefined && !used[h] ? h : pick(id)); });
+        prev[k] = N; Object.keys(N).forEach(function (id) { had[k][id] = N[id]; });
+      });
+    }); return NUMS;
+  }
+  function numIn(y, k, id) { var n = allNums()[y]; return n && n[k][id] !== undefined ? n[k][id] : ""; }
+  function numTx(y) { var n = allNums()[y], c = REALG[y] ? null : getSeason(y); return n ? n.sw.map(function (s) { return { date: y + "-09-25", type: "num", text: s[0] + " switches from No. " + s[1] + " to No. " + s[2] + " with " + (s[3] === "D" ? "Dogville" : OTN), who: [s[0]] }; }) : []; }
+  function worn(id) { // [team, number, seasons]
+    var o = [], n = allNums(); Object.keys(n).forEach(function (y) { ["D", "O"].forEach(function (k) { var v = n[y][k][id]; if (v === undefined) return; var h = o.filter(function (q) { return q[0] === k && q[1] === v; })[0]; if (!h) o.push(h = [k, v, []]); h[2].push(+y); }); }); return o;
+  }
+  function spans(l) { var o = [], a = l[0], b = a, i; for (i = 1; i <= l.length; i++) { if (l[i] === b + 1) { b = l[i]; continue; } o.push(a === b ? L.label(a) : L.label(a) + " to " + L.label(b)); a = b = l[i]; } return o.join(", "); }
+  function jerseysHTML(id) { var w = worn(id); return w.length ? '<p class="jerseys"><strong>Numbers:</strong> ' + w.map(function (x) { return '<span class="jersey" title="' + esc((x[0] === "D" ? "Dogville" : OTN) + ", " + spans(x[2])) + '">' + x[1] + '</span> <span class="soft">' + (x[0] === "D" ? "Dogville" : esc(OTN)) + ", " + spans(x[2]) + "</span>"; }).join("; ") + "</p>" : ""; }
+  function no(v) { return v === "" ? "" : '<span class="no">' + v + "</span> "; }
+
   /* ---------- game logs, every season ---------- */
   function logGames(id, po) { // every game he played in, oldest first
     return seasons().reduce(function (a, c) { return a.concat(allDog(c).map(function (g) { g.yr = c.y; return g; })); }, []).concat(Object.keys(REALG).reduce(function (a, y) { return a.concat(realGames(+y).map(function (g) { g.yr = +y; return g; })); }, [])).filter(function (g) { if (!g.box || !!g.po !== po) return false; var b = g.box[0][id] || g.box[1][id]; return b && (g.real || b[2] > 0); }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
@@ -557,7 +587,7 @@
         h += row("career", yrs(mine), "Career", a[0], a[1]);
         if (dl.length && ol.length) { var d1 = career(dl), o1 = career(ol); h += row("split", yrs(dl), "Dogville", d1[0], d1[1]) + row("split", yrs(ol), TN.O, o1[0], o1[1]); }
       }
-      return '<section><h2 class="br-h">' + b[0] + '</h2><div class="scroll"><table class="br"><thead><tr><th>Season</th><th class="l">Team</th><th class="l">Pos</th>' + C.map(function (c) { return "<th" + (c[3] ? ' title="' + esc(c[3]) + '"' : "") + ">" + c[0] + "</th>"; }).join("") + "</tr></thead><tbody>" + h + "</tbody></table></div></section>";
+      return '<section><h2 class="br-h">' + b[0] + '</h2><div class="scroll"><table class="br"><thead><tr><th>Season</th><th class="l">Team</th><th class="l">Pos</th>' + C.map(function (c) { return "<th>" + c[0] + "</th>"; }).join("") + "</tr></thead><tbody>" + h + "</tbody></table></div></section>";
     }).join("");
     /* summary strip */
     var sm = "", cr = regs.length ? career(regs) : null, lastY = regs.length ? regs[regs.length - 1][0] : 0, ly = regs.length ? career(regs.filter(function (r) { return r[0] === lastY; })) : null;
@@ -571,8 +601,8 @@
     var info = "<p><strong>Position:</strong> " + (PNAME[pos] || pos) + "</p>";
     if (gone) info += "<p><strong>Last played:</strong> " + L.label(gone.last) + ". " + gone.why + ".</p>";
     else info += "<p><strong>Team:</strong> " + (p.tm === "F" ? "Free agent, " + nowText(id) : TN[p.tm] + (p.ten && p.ten < "9" ? ", 10-day contract" : ", signed through " + p.end)) + "</p>" + (p.inj ? "<p><strong>Injury:</strong> Out " + (p.inj > 90 ? "for the season" : p.inj + (p.inj > 1 ? " more games" : " more game")) + " with " + p.why + "</p>" : "") + (p.tm === "F" ? "" : "<p><strong>This season:</strong> " + yearWord(p.f.score) + "</p>");
-    info += "<p><strong>Arrived:</strong> " + L.label(from) + "</p>" + (regs.length ? "<p><strong>Experience:</strong> " + yrs(regs).replace("Yr", "year") + "</p>" : "<p>Has never played in the ABA.</p>");
-    el.innerHTML = '<div class="bio">' + face(id, "lg") + "<div><h2>" + esc(full(id)) + "</h2>" + info + "</div></div>" + honors(id) + sm +
+    info += (active && numIn(S.y, p.tm, id) !== "" ? "<p><strong>Number:</strong> " + numIn(S.y, p.tm, id) + "</p>" : "") + "<p><strong>Arrived:</strong> " + L.label(from) + "</p>" + (regs.length ? "<p><strong>Experience:</strong> " + yrs(regs).replace("Yr", "year") + "</p>" : "<p>Has never played in the ABA.</p>");
+    el.innerHTML = '<div class="bio">' + face(id, "lg") + "<div><h2>" + esc(full(id)) + "</h2>" + info + jerseysHTML(id) + "</div></div>" + honors(id) + sm +
       '<div class="aba-bar br-tabs"><button data-act="preg" aria-pressed="' + !playerPO + '">Regular Season</button><button data-act="ppost" aria-pressed="' + playerPO + '">Playoffs</button><a class="btn" href="#highs/' + encodeURIComponent(id) + '">Career Highs</a></div>' +
       (active && logs ? '<section><h2 class="br-h">Last 5 Games</h2>' + logWrap(logs) + "</section>" : "") +
       (tables || '<p class="soft">No playoff games yet.</p>') + (playerPO || !mine.length ? "" : '<p class="soft">Bold means the player led the league that season.</p>') +
@@ -582,6 +612,8 @@
   var LH = "<th>MIN</th><th>FG</th><th>3P</th><th>FT</th><th>ORB</th><th>DRB</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TO</th><th>PF</th><th>PTS</th>";
   function line(b) { return "<td>" + Math.round(b[2] / 60) + "</td><td>" + b[3] + "-" + b[4] + "</td><td>" + b[5] + "-" + b[6] + "</td><td>" + b[7] + "-" + b[8] + "</td><td>" + b[10] + "</td><td>" + b[9] + "</td><td>" + (b[9] + b[10]) + "</td><td>" + b[11] + "</td><td>" + b[14] + "</td><td>" + b[15] + "</td><td>" + b[16] + "</td><td>" + b[12] + "</td><td><strong>" + b[13] + "</strong></td>"; }
 
+  function notesHTML(l) { return l && l.length ? '<p class="notes">' + l.map(function (z) { var c = z.indexOf(":"); return "<strong>" + esc(z.slice(0, c + 1)) + "</strong>" + esc(z.slice(c + 1)); }).join("<br>") + "</p>" : ""; }
+
   /* ---------- game viewer ---------- */
   var IX = { fg: 3, fga: 4, tp: 5, tpa: 6, ft: 7, fta: 8, drb: 9, orb: 10, ast: 11, pf: 12, pts: 13, stl: 14, blk: 15, tov: 16 };
   function game(key, watch) {
@@ -589,7 +621,7 @@
     var E = r.events, g = r.g, H = T[g.h].name, W = T[g.a].name, i, box, on, playing = false, speed = 1, timer = null, nm = [H, W], view = g.h === DOG ? 0 : 1;
     var tid = [g.h, g.a], gc = [gameCols(g.h, g.a), gameCols(g.a, g.h)], starters = r.starters, refs = L.referees(key), N = E.length, pt = [], secs = 0, lab = { q: 0 };
     E.forEach(function (e) { secs += e.sec; e.at = secs; pt.push(g.h === DOG ? e.h - e.a : e.a - e.h); });
-    var live = r.today && !seen[key], gl = function (b) { if (!real) return line(b); if (r.lite) { b = b.slice(); b[2] = NaN; } return rline(b); }, GH = real ? rhead(g) : LH;
+    var gy = +key.replace("R", "").slice(0, 4), notes = real ? g.raw.notes : r.notes, live = r.today && !seen[key], gl = function (b) { if (!real) return line(b); if (r.lite) { b = b.slice(); b[2] = NaN; } return rline(b); }, GH = real ? rhead(g) : LH;
     function reset() { i = 0; box = [{}, {}]; on = [starters[0].slice(), starters[1].slice()]; r.sides.forEach(function (s, k) { s.list.forEach(function (x) { box[k][x[0]] = [1, starters[k].indexOf(x[0]) >= 0 ? 1 : 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; }); }); }
     function apply(e) { // clock first, then the stats, then any lineup change
       if (e.sec) for (var k = 0; k < 2; k++) on[k].forEach(function (id) { box[k][id][2] += e.sec; });
@@ -598,7 +630,7 @@
     }
     function goTo(n) { if (n < i) reset(); while (i < n) apply(E[i++]); }
     function qn(q) { return q > 4 ? (q > 5 ? q - 4 + "OT" : "OT") : ["1st", "2nd", "3rd", "4th"][q - 1]; }
-    el.innerHTML = '<div class="board"><p class="soft">' + ld(g.date) + (g.po ? (real ? ", " + L.RN[g.po] + ", game " : ", playoffs game ") + g.gn : "") + '</p><div class="board-row">' + side(g.a, "") + '<div class="mid"><div class="sc" id="g-sc"></div><div class="clock" id="g-ck"></div></div>' + side(g.h, "") + '</div><div class="scroll"><table class="lines" id="g-ln"></table></div><div class="foot" id="g-ctl"></div></div><section class="lead"><svg id="g-ld" role="img" aria-label="Lead by game time"></svg><div class="tip" id="g-tip" hidden></div></section><div class="crew">' + coaches(g) + '<span>' + pic(ABA_STAFF.announcer[1], "xs") + "On the call: " + esc(ABA_STAFF.announcer[0]) + "</span><span>" + refs.map(function (a) { return pic(a[1], "xs", a[0]); }).join("") + "Referees: " + esc(refs.map(function (a) { return a[0]; }).join(", ")) + '</span></div><div class="aba-half aba-game"><section><h2>Play-by-play</h2><ul class="feed" id="g-fd"></ul></section><section><div class="aba-bar" id="g-tb"></div><div class="scroll"><table class="t" id="g-bx"></table></div></section></div>' + (real ? '<p class="soft">The original box score only has the totals, so the plays here are made up to match it. <a href="#game/' + key + '">Original box score</a></p>' : "");
+    el.innerHTML = '<div class="board"><p class="soft">' + ld(g.date) + (g.po ? (real ? ", " + L.RN[g.po] + ", game " : ", playoffs game ") + g.gn : "") + '</p><div class="board-row">' + side(g.a, "") + '<div class="mid"><div class="sc" id="g-sc"></div><div class="clock" id="g-ck"></div></div>' + side(g.h, "") + '</div><div class="scroll"><table class="lines" id="g-ln"></table></div><div class="foot" id="g-ctl"></div></div><section class="lead"><svg id="g-ld" role="img" aria-label="Lead by game time"></svg><div class="tip" id="g-tip" hidden></div></section><div class="crew">' + coaches(g) + '<span>' + pic(ABA_STAFF.announcer[1], "xs") + "On the call: " + esc(ABA_STAFF.announcer[0]) + "</span><span>" + refs.map(function (a) { return pic(a[1], "xs", a[0]); }).join("") + "Referees: " + esc(refs.map(function (a) { return a[0]; }).join(", ")) + '</span></div><div class="aba-half aba-game"><section><h2>Play-by-play</h2><ul class="feed" id="g-fd"></ul></section><section><div class="aba-bar" id="g-tb"></div><div class="scroll"><table class="t" id="g-bx"></table></div><div id="g-nt"></div></section></div>' + (real ? '<p class="soft">The original box score only has the totals, so the plays here are made up to match it. <a href="#game/' + key + '">Original box score</a></p>' : "");
     var $ = function (x) { return document.getElementById(x); };
     function controls() {
       $("g-ctl").innerHTML = i >= N && !playing ? '<button class="go" data-g="again">Watch from tip-off</button>' : '<button class="go" data-g="play">' + (playing ? "Pause" : i ? "Resume" : "Start") + "</button>" + [1, 3, 10].map(function (v) { return '<button data-g="sp" data-v="' + v + '" aria-pressed="' + (v === speed) + '">' + v + "x</button>"; }).join("") + '<button data-g="quarter">Next quarter</button><button data-g="end">Final</button>';
@@ -611,9 +643,11 @@
     }
     function pnum(id) { return { PG: 1, G: 1.5, SG: 2, SF: 3, F: 3.5, PF: 4, "F/C": 4.5, C: 5 }[posOf(id)] || 3; }
     function boxes() {
-      var grp = function (name, l) { return '<tr class="grp"><th>' + name + "</th>" + GH + "</tr>" + l.map(function (id) { return '<tr><td><span class="' + (i < N && on[view].indexOf(id) >= 0 ? "on" : "off") + '"></span>' + plink(id) + (posOf(id) ? ' <span class="soft">' + posOf(id) + "</span>" : "") + "</td>" + gl(b[id]) + "</tr>"; }).join(""); };
+      var outs = {}; E.slice(0, i).forEach(function (e) { (e.tk || []).forEach(function (x) { if (x[0] === "eject") outs[x[1]] = "ejected"; if (x[0] === "out") outs[x[1]] = "fouled out"; }); });
+      var grp = function (name, l) { return '<tr class="grp"><th>' + name + "</th>" + GH + "</tr>" + l.map(function (id) { return '<tr><td><span class="' + (i < N && on[view].indexOf(id) >= 0 ? "on" : "off") + '"></span>' + no(numIn(gy, tid[view] === DOG ? "D" : "O", id)) + plink(id) + (posOf(id) ? ' <span class="soft">' + posOf(id) + "</span>" : "") + (outs[id] ? ' <span class="soft">(' + outs[id] + ")</span>" : "") + "</td>" + gl(b[id]) + "</tr>"; }).join(""); };
       var b = box[view], ids = Object.keys(b).filter(function (id) { return b[id][2] > 0 || on[view].indexOf(id) >= 0 || (real && i >= N); }).sort(function (x, y) { return b[y][1] - b[x][1] || (b[x][1] ? pnum(x) - pnum(y) : 0) || (real ? 0 : b[y][2] - b[x][2]); }), st = ids.filter(function (id) { return b[id][1]; }), bn = ids.filter(function (id) { return !b[id][1]; }), t = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
       ids.forEach(function (id) { b[id].forEach(function (v, k) { t[k] += v; }); });
+      $("g-nt").innerHTML = i >= N ? notesHTML(notes) : "";
       $("g-bx").innerHTML = grp("Starters", st) + (bn.length ? grp("Bench", bn) : "") + '<tr class="tot"><td><span class="off"></span>Total</td>' + gl(t) + "</tr>";
     }
     function head() {
@@ -664,6 +698,63 @@
     reset(); tabs(); if (!watch && !live) goTo(N); draw(true); controls(); if (watch) play(true);
   }
 
+  /* ---------- what a stat means, and what is poor, average and good ----------
+     The marks come from the league itself: the bottom 30%, the middle 40% and the top 30%. */
+  var ABOUT = { // name, meaning, and how to read it: 1 more is better, -1 less is better, 0 just low to high, nothing: no scale
+    G: ["Games", "Games he played in."], GS: ["Games started", "Games he was in the first five."], MP: ["Minutes", "Time on the floor.", 0],
+    FG: ["Field goals", "Shots made, not counting free throws.", 1], FGA: ["Field goal attempts", "Shots taken, not counting free throws.", 0], "FG%": ["Field goal percentage", "Share of his shots that went in.", 1],
+    "3P": ["3-pointers", "Shots made from behind the 3-point line.", 1], "3PA": ["3-point attempts", "Shots taken from behind the 3-point line.", 0], "3P%": ["3-point percentage", "Share of his 3s that went in.", 1],
+    "2P": ["2-pointers", "Shots made from inside the 3-point line.", 1], "2PA": ["2-point attempts", "Shots taken from inside the 3-point line.", 0], "2P%": ["2-point percentage", "Share of his 2s that went in.", 1],
+    "eFG%": ["Effective field goal percentage", "Shooting percentage that counts a 3 as worth more than a 2.", 1], FT: ["Free throws", "Free throws made.", 1], FTA: ["Free throw attempts", "Free throws taken.", 0], "FT%": ["Free throw percentage", "Share of his free throws that went in.", 1],
+    ORB: ["Offensive rebounds", "Rebounds of his own team's misses.", 1], DRB: ["Defensive rebounds", "Rebounds of the other team's misses.", 1], TRB: ["Rebounds", "Offensive and defensive rebounds together.", 1], AST: ["Assists", "Passes that led right to a basket.", 1],
+    STL: ["Steals", "Times he took the ball away.", 1], BLK: ["Blocks", "Shots he blocked.", 1], TOV: ["Turnovers", "Times he lost the ball. Fewer is better.", -1], PF: ["Personal fouls", "Six and he is out. Fewer is better.", -1], PTS: ["Points", "Points he scored.", 1],
+    "TS%": ["True shooting percentage", "Scoring for each shot, counting 2s, 3s and free throws.", 1], "3PAr": ["3-point attempt rate", "Share of his shots that are 3s.", 0], FTr: ["Free throw rate", "Free throws taken for each shot.", 0],
+    "ORB%": ["Offensive rebound percentage", "Share of the rebounds he could have had off his own team's misses.", 1], "DRB%": ["Defensive rebound percentage", "Share of the rebounds he could have had off the other team's misses.", 1], "TRB%": ["Total rebound percentage", "Share of all the rebounds he could have had.", 1],
+    "AST%": ["Assist percentage", "Share of his teammates' baskets he assisted while on the floor.", 1], "STL%": ["Steal percentage", "Share of the other team's plays he ended with a steal.", 1], "BLK%": ["Block percentage", "Share of the other team's 2-point shots he blocked.", 1],
+    "TOV%": ["Turnover percentage", "Turnovers in every 100 plays he used. Lower is better.", -1], "USG%": ["Usage percentage", "Share of his team's plays he used while on the floor.", 0], "AST/TO": ["Assists for each turnover", "How many assists he gets for every time he loses the ball.", 1]
+  };
+  var ALIAS = { GP: "G", MIN: "MP", MPG: "MP", REB: "TRB", RPG: "TRB", APG: "AST", SPG: "STL", BPG: "BLK", TO: "TOV", PPG: "PTS", FGPG: "FG", FGAPG: "FGA", "3PG": "3P", "3APG": "3PA", FTPG: "FT", FTAPG: "FTA", "% are 3s": "3PAr", "TO%": "TOV%", "Usg%": "USG%" };
+  var ADV = { "TS%": 1, "3PAr": 1, FTr: 1, "ORB%": 1, "DRB%": 1, "TRB%": 1, "AST%": 1, "STL%": 1, "BLK%": 1, "TOV%": 1, "USG%": 1, "AST/TO": 1 }, scales = {}, tipEl = null, tipFor = null;
+  function scaleOf(kind, k) { // kind: g per game, t season totals, x a single game. Returns [lowest, 30%, 70%, highest]
+    if (scales[kind + k] !== undefined) return scales[kind + k]; var v = [], need = /%$/.test(k) ? { "FG%": 4, "eFG%": 4, "3P%": 6, "2P%": 4, "FT%": 8 }[k] : 0;
+    if (kind === "x") { var f = byGame(k); seasons().map(function (c) { return allDog(c); }).concat(Object.keys(REALG).map(function (y) { return realGames(+y); })).forEach(function (l) { l.forEach(function (g) { if (g.box) g.box.forEach(function (b) { Object.keys(b).forEach(function (n) { var x = b[n], z; if (!(x[2] >= 720) || need && !(x[need] >= (k === "FG%" || k === "eFG%" ? 4 : 3))) return; z = f(x); if (z === z) v.push(z); }); }); }); }); }
+    else { var C = BR[ADV[k] ? 2 : kind === "t" ? 1 : 0][1].filter(function (c) { return c[0] === k; })[0]; if (!C) return scales[kind + k] = null; moveYears().forEach(function (y) { if (y === S.y && kind === "t") return; var a = seasonLines(y); Object.keys(a.p).forEach(function (n) { var x = a.p[n], z; if (x[0][0] < 0.5 * a.g || x[0][2] / 60 < 10 * x[0][0] || need && x[0][need] < a.g) return; z = C[1](x[0], x[1]); if (z === z) v.push(z); }); }); }
+    if (v.length < 20) return scales[kind + k] = null; v.sort(function (a, b) { return a - b; }); var q = function (p) { return v[Math.round(p * (v.length - 1))]; }; return scales[kind + k] = [q(0.01), q(0.3), q(0.7), q(0.99)];
+  }
+  function byGame(k) { return { MP: function (b) { return b[2] / 60; }, "FG%": function (b) { return rat(b[3], b[4]); }, "3P%": function (b) { return rat(b[5], b[6]); }, "2P%": function (b) { return rat(b[3] - b[5], b[4] - b[6]); }, "FT%": function (b) { return rat(b[7], b[8]); }, TRB: function (b) { return b[9] + b[10]; } }[k] || function (b) { return b[{ FG: 3, FGA: 4, "3P": 5, "3PA": 6, FT: 7, FTA: 8, DRB: 9, ORB: 10, AST: 11, PF: 12, PTS: 13, STL: 14, BLK: 15, TOV: 16, GS: 1 }[k]]; }; }
+  function statAt(cell) { // which stat, and what the number in the cell is
+    var tr = cell.parentNode, tb = cell.closest("table"), i = cell.cellIndex, h = null, rows, j; if (!tb || !i || cell.colSpan > 1) return null; rows = [].slice.call(tb.rows);
+    for (j = rows.indexOf(tr); j >= 0 && !h; j--) { var c = rows[j].cells[i]; if (c && c.tagName === "TH") h = c; } if (!h) return null;
+    var k = h.textContent.trim(); k = ALIAS[k] || k; if (!ABOUT[k]) return null; var p = where.split("/")[0], sec = cell.closest("section"), t = sec && sec.querySelector("h2") ? sec.querySelector("h2").textContent.trim() : "", box = p === "game" || cell.closest("details") || t === "Last 5 Games", kind = box ? "x" : p === "stats" ? (statMode === "totals" ? "t" : "g") : t === "Totals" || t === "Advanced" && k === "MP" ? "t" : "g";
+    if (["game", "stats", "player", "rosters"].indexOf(p) < 0) return null;
+    var o = { k: k, kind: kind, v: NaN, text: "", hund: p === "stats" }, x = cell === h ? "" : cell.textContent.trim(); o.text = x; if (cell === h || !x || x === "-") return o;
+    if (box && tr.parentNode.tagName === "TFOOT") { o.kind = "g"; if (k === "GS") return o; } // the averages under a game log
+    if (tr.classList.contains("tot")) { o.team = true; return o; } var m = /^(\d+)-(\d+)$/.exec(x); if (m) { o.pct = k + "%"; o.v = +m[2] ? m[1] / m[2] : NaN; o.few = +m[2] < 3; return o; }
+    m = /^(\d+):(\d\d)$/.exec(x); o.v = m ? +m[1] + m[2] / 60 : parseFloat(x); if (p === "stats" && /%$|^3PAr$/.test(k) && !/^(ORB|DRB|AST|TOV|USG)%$/.test(k)) o.v /= 100;
+    if (kind === "t") { if (/career|split/.test(tr.className) || (p === "stats" ? statPO : playerPO)) o.sum = true; var y = p === "stats" ? +where.split("/")[1] || S.y : S.y, lab = tr.cells[0].textContent.trim(); if (!o.sum && y === S.y && (p === "stats" || lab === L.label(S.y)) && !/%$/.test(k)) { var g = seasonLines(S.y).g; if (g && g < 82) { o.v *= 82 / g; o.pace = true; } } }
+    return o;
+  }
+  function statTip(o) {
+    var a = ABOUT[o.k], k = o.pct || o.k, dir = o.pct ? 1 : a[2], one = /%$/.test(k) && !/^(ORB|DRB|TRB|AST|STL|BLK|TOV|USG)%$/.test(k) || k === "3PAr" || k === "FTr" ? "p" : o.kind === "x" || o.kind === "t" && !ADV[k] ? 0 : 1, per = o.kind === "g" && !/%$/.test(o.k) && !ADV[o.k] && a[2] !== undefined ? " per game" : "";
+    var h = "<strong>" + esc(a[0] + per) + (o.text ? ": " + esc(o.text) : "") + "</strong><span>" + esc(a[1]) + (o.pct ? " Shown as made-tried." : "") + "</span>", z = dir === undefined || o.team || o.sum ? null : scaleOf(ADV[k] ? "g" : o.kind, k); if (!z) return h;
+    var F = function (v) { return one === "p" && o.hund ? (100 * v).toFixed(1) : fmt(v, one); }, lo = F(z[1]), hi = F(z[2]), W = dir ? ["Poor", "Average", "Good"] : ["Low", "Average", "High"], v = o.v, bad = !(v === v) || o.few, at = 0, zone = -1;
+    if (lo === hi) { if (one === 0) { z = [z[0], z[1], z[1] + 1, Math.max(z[3], z[1] + 2)]; hi = F(z[2]); } else return h; }
+    if (!bad) { v = +(one === "p" ? v.toFixed(3) : one ? v.toFixed(1) : v.toFixed(0)); var a1 = +(one === "p" ? z[1].toFixed(3) : one ? z[1].toFixed(1) : z[1].toFixed(0)), a2 = +(one === "p" ? z[2].toFixed(3) : one ? z[2].toFixed(1) : z[2].toFixed(0)); zone = dir < 0 ? (v >= a2 ? 0 : v > a1 ? 1 : 2) : v <= a1 ? 0 : v < a2 ? 1 : 2; if (dir >= 0 && a1 === 0 && v > 0 && v < a2) zone = 1;
+      var part = function (x, l, r2) { return r2 === l ? 0.5 : Math.max(0.04, Math.min(0.96, (x - l) / (r2 - l))); }; at = dir < 0 ? (zone === 0 ? 1 - part(v, a2, Math.max(z[3], a2)) : zone === 1 ? 2 - part(v, a1, a2) : 3 - part(v, Math.min(z[0], a1), a1)) : zone === 0 ? part(v, Math.min(z[0], a1), a1) : zone === 1 ? 1 + part(v, a1, a2) : 2 + part(v, a2, Math.max(z[3], a2)); }
+    var ends = dir < 0 ? [hi + " or more", "", lo + " or less"] : [lo + " or less", "", hi + " or more"]; if (lo === "0" || lo === "0.0") { if (dir > 0 || !dir) ends[0] = lo; else ends[2] = lo; }
+    return h + (o.pace ? "<span>On pace for " + F(o.v) + " in a full season.</span>" : "") + '<div class="scale' + (dir ? "" : " plain") + '">' + (bad ? "" : '<b class="pin" style="left:' + (at / 3 * 100).toFixed(1) + '%"></b>') + W.map(function (w, i) { return '<div class="z' + i + (i === zone ? " me" : "") + '"><i></i><em>' + w + "</em><small>" + (ends[i] || "in between") + "</small></div>"; }).join("") + "</div>" + (o.pct ? "<small>" + ABOUT[k][0] + " in this game" + (o.few ? ". Too few tries to grade." : ": " + F(o.v)) + "</small>" : "") + "<small>" + (o.kind === "x" && !ADV[k] ? "Compared with everybody who played 12 minutes or more in a game." : "Compared with regular players in every ABA season.") + "</small>";
+  }
+  function hideTip() { if (tipEl) tipEl.hidden = true; tipFor = null; }
+  function showTip(cell) {
+    if (cell === tipFor) return; var o = cell && cell.closest("#" + el.id) ? statAt(cell) : null; if (!o) { hideTip(); return; } tipFor = cell;
+    if (!tipEl) { tipEl = document.createElement("div"); tipEl.className = "stat-tip"; tipEl.setAttribute("role", "tooltip"); document.body.appendChild(tipEl); } tipEl.innerHTML = statTip(o); tipEl.hidden = false;
+    var b = cell.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight, x = Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, b.left + b.width / 2 - w / 2)), y = b.top - h - 8; if (y < 8) y = b.bottom + 8; tipEl.style.left = x + "px"; tipEl.style.top = y + "px";
+  }
+  document.addEventListener("pointerover", function (e) { if (e.pointerType === "touch") return; var c = e.target.closest ? e.target.closest("td,th") : null; if (c) showTip(c); else hideTip(); });
+  document.addEventListener("click", function (e) { var c = e.target.closest ? e.target.closest("td,th") : null; if (c && !e.target.closest("a,button")) { tipFor = null; showTip(c); } else hideTip(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") hideTip(); }); document.addEventListener("focusin", function (e) { var c = e.target.closest ? e.target.closest("th") : null; if (c && e.target.matches(":focus-visible")) showTip(c); });
+  window.addEventListener("scroll", hideTip, true);
+
   /* ---------- routing ---------- */
   /* a real game: the box score as it was written down (steals, blocks and turnovers were not) */
   function lite(b) { return b[2] !== b[2]; } // minutes, assists and fouls not recorded
@@ -681,17 +772,17 @@
       h = "<tr><th></th>"; for (var i = 1; i <= n; i++) h += "<th>" + (i > 4 ? (n > 5 && i > 5 ? i - 4 : "") + "OT" : i) + "</th>";
       h = '<div class="scroll"><table class="lines">' + h + "<th>T</th></tr>" + row(g.a, home ? q[1] : q[0], g.as) + row(g.h, home ? q[0] : q[1], g.hs) + "</table></div>"; }
     var tb = function (t, b, rows, x) {
-      var line1 = function (r) { return "<tr><td>" + plink(r[0]) + (posOf(r[0]) ? ' <span class="soft">' + posOf(r[0]) + "</span>" : "") + "</td>" + rline(b[r[0]]) + "</tr>"; }, gr = function (nm) { return '<tr class="grp"><th>' + nm + "</th>" + rhead(g) + "</tr>"; };
+      var line1 = function (r) { return "<tr><td>" + no(numIn(y, t === DOG ? "D" : "O", r[0])) + plink(r[0]) + (posOf(r[0]) ? ' <span class="soft">' + posOf(r[0]) + "</span>" : "") + "</td>" + rline(b[r[0]]) + "</tr>"; }, gr = function (nm) { return '<tr class="grp"><th>' + nm + "</th>" + rhead(g) + "</tr>"; };
       return "<section><h2>" + dot(t) + esc(T[t].name) + '</h2><div class="scroll"><table class="t bx">' + gr("Starters") + rows.slice(0, 5).map(line1).join("") + (rows.length > 5 ? gr("Bench") + rows.slice(5).map(line1).join("") : "") + '<tr class="tot"><td>Total</td>' + rline(sum(b)) + "</tr></table></div>" + (x.length ? '<p class="soft notes">' + why(x) + "</p>" : "") + "</section>";
     };
     function why(x) { var o = [], u = {}; x.forEach(function (z) { if (!u[z[1]]) { u[z[1]] = []; o.push(z[1]); } u[z[1]].push(z[0]); }); return o.map(function (k) { return esc(k) + ": " + esc(u[k].join(", ")); }).join("<br>"); }
     var two = [tb(DOG, g.box[0], R.D, R.xD), tb(ot, g.box[1], R.O, R.xO)]; if (home) two.reverse();
     var ks = realGames(y).filter(function (x) { return x.box; }), at = ks.indexOf(g), go = function (x, t) { return x ? '<a href="#game/' + x.key + '">' + t + "</a>" : ""; };
     el.innerHTML = '<div class="board"><p class="soft">' + ld(g.date) + (g.po ? ", " + L.RN[g.po] + ", game " + g.gn : "") + '</p><div class="board-row">' + side(g.a, "") + '<div class="mid"><div class="sc">' + g.as + " - " + g.hs + '</div><div class="clock">Final' + (g.ot ? ", " + (g.ot > 1 ? g.ot : "") + "OT" : "") + "</div></div>" + side(g.h, "") + "</div>" + h + '<div class="foot"><a class="btn go" href="#game/' + key + '/watch">Watch the game</a></div></div>' +
-      '<div class="crew coach">' + coaches(g) + "</div>" + (R.notes ? '<p class="notes">' + R.notes.map(function (z) { var c = z.indexOf(":"); return "<strong>" + esc(z.slice(0, c + 1)) + "</strong>" + esc(z.slice(c + 1)); }).join("<br>") + "</p>" : "") + two.join("") + '<p class="soft">' + [go(ks[at - 1], "Previous game"), go(ks[at + 1], "Next game")].filter(Boolean).join(" | ") + "</p>";
+      '<div class="crew coach">' + coaches(g) + "</div>" + notesHTML(R.notes) + two.join("") + '<p class="soft">' + [go(ks[at - 1], "Previous game"), go(ks[at + 1], "Next game")].filter(Boolean).join(" | ") + "</p>";
   }
   function route() {
-    if (stop) { stop(); stop = null; } el.onclick = null;
+    if (stop) { stop(); stop = null; } el.onclick = null; hideTip();
     var h = decodeURIComponent(where || "today").split("/"), p = h[0], y = +h[1] || S.y; if (p !== "today") scoreDay = null;
     if (!ABA_REAL[y] && !getSeason(y)) y = S.y;
     nav.innerHTML = PAGES.map(function (x) { return '<a href="#' + x[0] + '"' + (x[0] === p ? ' aria-current="page"' : "") + ">" + x[1] + "</a>"; }).join("");

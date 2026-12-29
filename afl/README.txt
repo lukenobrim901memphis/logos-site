@@ -51,3 +51,6 @@ After 2026 the page reuses earlier NFL schedules until a new one is added to afl
 
 TO TEST A DATE
 Add ?date=2026-12-27 to the address, before any #.
+
+Ties in the standings follow the NFL's tiebreakers starting in 2026 (steps in afl-league.js). Net touchdowns are not known for other teams, so after net points it is a coin toss.
+Seasons through 2025 keep the simpler rules they were played with.

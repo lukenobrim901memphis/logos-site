@@ -173,11 +173,16 @@
   }
 
   /* ---------- standings ---------- */
-  function marks(c, r) { // x wild card, y division, z best record in the conference, once the season is over
-    var o = {}; if (!seedsOf(c)) return o; ["NFC", "AFC"].forEach(function (k) { seedsOf(c)[k].forEach(function (t, i) { o[t] = i === 0 ? "z" : i < 4 ? "y" : "x"; }); }); return o;
+  var clinch = {};
+  function marks(c, r) { // x playoff spot, y division, z best record in the conference: as soon as nobody can take it away
+    var o = {}; if (!seedsOf(c)) { // go through the season day by day, since a letter is never taken back
+      var got = c.games.filter(function (g) { return g.hs !== undefined && !hidden(g); }), ds = []; got.forEach(function (g) { if (g.w > 7 && ds.indexOf(g.date) < 0) ds.push(g.date); }); var ck = c.y + "|" + got.length; if (clinch.k === ck) return clinch.o;
+      ds.sort().forEach(function (d) { var x = L.clinched(L.records(got, d, c.y), c.games.filter(function (g) { return got.indexOf(g) < 0 || g.date > d; }), c.y); Object.keys(x).forEach(function (t) { if (!o[t] || x[t] > o[t]) o[t] = x[t]; }); }); clinch = { k: ck, o: o }; return o;
+    }
+    ["NFC", "AFC"].forEach(function (k) { seedsOf(c)[k].forEach(function (t, i) { o[t] = i === 0 ? "z" : i < 4 ? "y" : "x"; }); }); return o;
   }
   function divTable(c, d, r, small) {
-    var ts = AFL_ORDER.filter(function (t) { return L.div(t) === d; }), m = marks(c, r), l = L.order(ts, r, true); if (seedsOf(c)) { var s = seedsOf(c)[d.slice(0, 3)]; l.sort(function (a, b) { var x = s.indexOf(a), y = s.indexOf(b); return x >= 0 && x < 4 ? -1 : y >= 0 && y < 4 ? 1 : 0; }); }
+    var ts = AFL_ORDER.filter(function (t) { return L.div(t) === d; }), m = marks(c, r), l = L.order(ts, r, true, c.y); if (seedsOf(c)) { var s = seedsOf(c)[d.slice(0, 3)]; l.sort(function (a, b) { var x = s.indexOf(a), y = s.indexOf(b); return x >= 0 && x < 4 ? -1 : y >= 0 && y < 4 ? 1 : 0; }); }
     var head = "<th>W</th><th>L</th><th>T</th><th>PCT</th>" + (small ? "" : "<th>PF</th><th>PA</th>") + "<th>DIFF</th>" + (small ? "" : "<th>HOME</th><th>ROAD</th><th>NFC</th><th>AFC</th><th>DIV</th>") + "<th>STRK</th></tr>";
     var body = (small ? "<tr><th>Team</th>" : '<tr class="grp"><th>' + d + "</th>") + head + l.map(function (t) { var x = r[t], df = x.pf - x.pa; return "<tr" + (t === "SF" ? ' class="me"' : "") + "><td>" + dot(t) + '<a href="#scores/' + c.y + "/" + t + '">' + esc(L.nick(t, c.y)) + "</a>" + (m[t] ? ' <span class="mark">' + m[t] + "</span>" : "") + "</td><td>" + x.w + "</td><td>" + x.l + "</td><td>" + x.t + "</td><td>" + pct(x) + "</td>" + (small ? "" : "<td>" + x.pf + "</td><td>" + x.pa + "</td>") + "<td>" + (df > 0 ? "+" : "") + df + "</td>" + (small ? "" : "<td>" + [x.home, x.road, x.NFC, x.AFC, x.div].map(tri).join("</td><td>") + "</td>") + "<td>" + (x.sk || "-") + "</td></tr>"; }).join("");
     return small ? '<div class="scroll"><table class="t">' + body + "</table></div>" : body;
@@ -185,7 +190,7 @@
   function standings(y) {
     var c = getSeason(y), r = recs(c), h = '<div class="afl-bar"><h2>Standings</h2>' + picker("standings", y) + "</div>";
     ["NFC", "AFC"].forEach(function (k) { h += "<section><h2>" + k + '</h2><div class="scroll"><table class="t stick std">' + ["East", "North", "South", "West"].map(function (d) { return divTable(c, k + " " + d, r); }).join("") + "</table></div></section>"; });
-    el.innerHTML = h + '<p class="soft">' + (c.seeds && seedsOf(c) ? "z: best record in the conference. y: won the division. x: wild card. " : "") + "A tie counts as half a win.</p>";
+    el.innerHTML = h + '<p class="soft">' + (c.seeds && seedsOf(c) ? "z: best record in the conference. y: won the division. x: wild card. " : Object.keys(marks(c, r)).length ? "z: clinched the best record in the conference. y: clinched the division. x: clinched a playoff spot. " : "") + "A tie counts as half a win." + (y < 2026 ? "" : " Teams with the same record are ranked by the NFL's tiebreakers.") + "</p>";
   }
 
   /* ---------- stats ---------- */
@@ -209,7 +214,7 @@
   function playoffs(y) {
     var c = getSeason(y), h = '<div class="afl-bar"><h2>Playoffs</h2>' + picker("playoffs", y) + "</div>";
     if (!seedsOf(c)) {
-      var r = recs(c); h += '<p class="soft">If the season ended today:</p><div class="afl-half">' + ["AFC", "NFC"].map(function (k) { var s = L.seeds(k, r, y); return "<section><h2>" + k + '</h2><table class="t"><tr><th>Seed</th><th class="l">Team</th><th>Record</th></tr>' + s.slice(0, L.spots(y) + 3).map(function (t, i) { return '<tr class="' + (t === "SF" ? "me" : "") + (i === L.spots(y) - 1 ? " cut" : "") + '"><td>' + (i < L.spots(y) ? i + 1 : "") + '</td><td class="l">' + dot(t) + esc(L.nick(t, y)) + "</td><td>" + rec(r[t]) + "</td></tr>"; }).join("") + "</table></section>"; }).join("") + "</div>"; el.innerHTML = h; return;
+      var r = recs(c), mk = marks(c, r); h += '<p class="soft">If the season ended today:</p><div class="afl-half">' + ["AFC", "NFC"].map(function (k) { var s = L.seeds(k, r, y); return "<section><h2>" + k + '</h2><table class="t"><tr><th>Seed</th><th class="l">Team</th><th>Record</th></tr>' + s.slice(0, L.spots(y) + 3).map(function (t, i) { return '<tr class="' + (t === "SF" ? "me" : "") + (i === L.spots(y) - 1 ? " cut" : "") + '"><td>' + (i < L.spots(y) ? i + 1 : "") + '</td><td class="l">' + dot(t) + esc(L.nick(t, y)) + (mk[t] ? ' <span class="mark">' + mk[t] + "</span>" : "") + "</td><td>" + rec(r[t]) + "</td></tr>"; }).join("") + "</table></section>"; }).join("") + "</div>"; el.innerHTML = h; return;
     }
     if (c.champ && !allOf(c).some(hidden)) { var sb = rounds(c)[3][0], w = L.win(sb); h += '<div class="board"><h2>' + esc(L.name(w, y)) + ' won the Super Bowl</h2><p class="soft">' + full8(sb.date) + ": " + esc(L.nick(sb.a, y)) + " " + sb.as + ", " + esc(L.nick(sb.h, y)) + " " + sb.hs + (sb.ot ? " (OT)" : "") + "</p></div>"; }
     var col = function (n, cf, ct) { var gs = (rounds(c)[n - 1] || []).filter(function (g) { return n === 4 || L.conf(g.h) === cf; }); while (gs.length < ct) gs.push(null); return '<div class="rnd"><h3>' + (n === 4 ? "Super Bowl" : cf + " " + ["", "Wild Card", "Divisional", "Championship"][n]) + '</h3><div class="col">' + gs.map(function (g) { return poBox(g, y); }).join("") + "</div></div>"; }, k = L.spots(y) === 7 ? 3 : 2;

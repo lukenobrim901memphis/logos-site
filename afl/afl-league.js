@@ -54,13 +54,13 @@ var AFLLeague = (function () {
   }
 
   /* ---------- standings ---------- */
-  function blank() { return { w: 0, l: 0, t: 0, home: [0, 0, 0], road: [0, 0, 0], NFC: [0, 0, 0], AFC: [0, 0, 0], div: [0, 0, 0], pf: 0, pa: 0, dw: 0, dl: 0, cw: 0, cl: 0, sk: "", h2h: {} }; }
+  function blank() { return { w: 0, l: 0, t: 0, home: [0, 0, 0], road: [0, 0, 0], NFC: [0, 0, 0], AFC: [0, 0, 0], div: [0, 0, 0], pf: 0, pa: 0, dw: 0, dl: 0, cw: 0, cl: 0, sk: "", h2h: {}, g: [] }; }
   function records(games, upto, y) {
     var r = {}; T.forEach(function (t) { r[t] = blank(); });
     games.forEach(function (g) {
       if (g.po || g.hs === undefined || upto && g.date > upto) return; var hw = g.hs > g.as;
       [[g.h, g.a, g.hs, g.as, hw, 1], [g.a, g.h, g.as, g.hs, !hw, 0]].forEach(function (x) {
-        var z = r[x[0]], tie = x[2] === x[3], w = x[4] && !tie, i = tie ? 2 : w ? 0 : 1, half = tie ? 0.5 : 0; z[["w", "l", "t"][i]]++; z.pf += x[2]; z.pa += x[3]; z[x[5] ? "home" : "road"][i]++; z[conf(x[1])][i]++; if (div(x[0]) === div(x[1])) z.div[i]++;
+        var z = r[x[0]], tie = x[2] === x[3], w = x[4] && !tie, i = tie ? 2 : w ? 0 : 1, half = tie ? 0.5 : 0; z[["w", "l", "t"][i]]++; z.pf += x[2]; z.pa += x[3]; z.g.push([x[1], x[2], x[3]]); z[x[5] ? "home" : "road"][i]++; z[conf(x[1])][i]++; if (div(x[0]) === div(x[1])) z.div[i]++;
         if (conf(x[0]) === conf(x[1])) { z.cw += w ? 1 : half; z.cl += w ? 0 : half || 1; if (div(x[0]) === div(x[1])) { z.dw += w ? 1 : half; z.dl += w ? 0 : half || 1; } } z.h2h[x[1]] = (z.h2h[x[1]] || 0) + (tie ? 0 : w ? 1 : -1); var sk = tie ? "T" : w ? "W" : "L"; z.sk = z.sk && z.sk[0] === sk ? sk + (+z.sk.slice(1) + 1) : sk + 1;
       });
     });
@@ -68,16 +68,104 @@ var AFLLeague = (function () {
     return r;
   }
   function pct(z) { var n = z.w + z.l + z.t; return n ? (z.w + z.t / 2) / n : 0; }
-  function order(list, r, inDiv) { // ties: head to head among the tied teams, division (inside a division), conference, point difference
-    var key = {}, sh = function (w, l) { return w + l ? w / (w + l) : 0; };
-    list.forEach(function (t) { var z = r[t], same = list.filter(function (u) { return u !== t && Math.abs(pct(r[u]) - pct(z)) < 1e-9; }); key[t] = [pct(z), same.reduce(function (n, u) { return n + (z.h2h[u] || 0); }, 0), inDiv ? sh(z.dw, z.dl) : 0, sh(z.cw, z.cl), z.pf - z.pa]; });
-    return list.slice().sort(function (a, b) { for (var i = 0; i < 5; i++) { var d = key[b][i] - key[a][i]; if (Math.abs(d) > 1e-9) return d; } return a < b ? -1 : 1; });
+  /* ---------- ties, by the NFL's own rules ----------
+     Division: head to head, division record, common games, conference record, strength of victory, strength of schedule,
+     points rankings in the conference and the league, net points in common games, net points, coin toss.
+     Everybody else: the best of each division first, then head to head (a sweep when three or more are tied), conference
+     record, common games (at least four), and so on. Whenever somebody drops out it starts over from the top. */
+  function wp(l) { var n = 0; l.forEach(function (g) { n += g[1] > g[2] ? 1 : g[1] === g[2] ? 0.5 : 0; }); return l.length ? n / l.length : 0; }
+  function combined(l, r) { var w = 0, n = 0; l.forEach(function (t) { w += r[t].w + r[t].t / 2; n += r[t].w + r[t].l + r[t].t; }); return n ? w / n : 0; }
+  function ranking(t, ts, r) { var a = 1, b = 1; ts.forEach(function (u) { if (r[u].pf > r[t].pf) a++; if (r[u].pa < r[t].pa) b++; }); return -(a + b); }
+  function net(l) { return l.reduce(function (n, g) { return n + g[1] - g[2]; }, 0); }
+  function steps(G, r, inDiv) { // each step gives every tied team a number, highest is best. null: the step does not apply
+    var vs = function (t, f) { return r[t].g.filter(function (g) { return f(g[0]); }); }, among = function (o) { return G.indexOf(o) >= 0; }, both = null, common = function (t) { both = both || T.filter(function (o) { return G.every(function (u) { return r[u].g.some(function (g) { return g[0] === o; }); }); }); return vs(t, function (o) { return both.indexOf(o) >= 0; }); };
+    var c = conf(G[0]), cts = T.filter(function (t) { return conf(t) === c; }), inC = function (t) { return vs(t, function (o) { return conf(o) === c; }); }, enough = function () { return G.every(function (t) { return common(t).length >= 4; }); };
+    var h2h = function (t) { return wp(vs(t, among)); }, sov = function (t) { return combined(r[t].g.filter(function (g) { return g[1] > g[2]; }).map(function (g) { return g[0]; }), r); }, sos = function (t) { return combined(r[t].g.map(function (g) { return g[0]; }), r); };
+    var end = [sov, sos, function (t) { return ranking(t, cts, r); }, function (t) { return ranking(t, T, r); }];
+    if (inDiv) return [h2h, function (t) { return wp(vs(t, function (o) { return div(o) === div(t); })); }, function (t) { return wp(common(t)); }, function (t) { return wp(inC(t)); }].concat(end, [function (t) { return net(common(t)); }, function (t) { return net(r[t].g); }]);
+    var sweep = function (t) { var won = 0, lost = 0; G.forEach(function (u) { if (u === t) return; var l = vs(t, function (o) { return o === u; }), p = wp(l); if (l.length && p === 1) won++; if (l.length && p === 0) lost++; }); return won === G.length - 1 ? 1 : lost === G.length - 1 ? -1 : 0; };
+    return [G.length > 2 ? sweep : G.every(function (t) { return vs(t, among).length; }) ? h2h : null, function (t) { return wp(inC(t)); }, enough() ? function (t) { return wp(common(t)); } : null].concat(end, [function (t) { return net(inC(t)); }, function (t) { return net(r[t].g); }]);
+  }
+  function bestOf(G, r, inDiv, stop) { // stop: give up (null) once a step depends on games nobody has played yet
+    while (G.length > 1) {
+      var st = steps(G, r, inDiv), n = G.length; for (var i = 0; i < st.length && G.length === n; i++) { if (stop && i >= stop - (inDiv ? 0 : 1)) return null; if (!st[i]) continue; var v = G.map(st[i]), m = Math.max.apply(null, v); G = G.filter(function (t, k) { return m - v[k] < 1e-9; }); }
+      if (G.length === n) return G.slice().sort(function (a, b) { return toss(a) - toss(b); })[0];
+    }
+    return G[0];
+  }
+  function toss(t) { return A.rng(SEED + "|coin toss|" + t)(); }
+  function breakTie(G, r, inDiv, stop) { // tied teams, best first
+    var o = [], b, left = G.slice(), rank = {};
+    if (!inDiv) G.forEach(function (t) { var d = div(t); if (!rank[d]) { rank[d] = breakTie(G.filter(function (u) { return div(u) === d; }), r, true, stop); } });
+    while (left.length) {
+      var up = inDiv ? left : Object.keys(rank).map(function (d) { return rank[d].filter(function (t) { return left.indexOf(t) >= 0; })[0]; }).filter(Boolean); if (up.length === 1 && !inDiv) b = up[0]; else b = bestOf(up, r, inDiv, stop);
+      if (!b) return o; o.push(b); left = left.filter(function (t) { return t !== b; });
+    } return o;
+  }
+  function order(list, r, inDiv, stop) {
+    var by = {}; list.forEach(function (t) { var k = pct(r[t]).toFixed(6); (by[k] = by[k] || []).push(t); });
+    return [].concat.apply([], Object.keys(by).sort(function (a, b) { return b - a; }).map(function (k) { return breakTie(by[k], r, inDiv, stop); }));
   }
   function seeds(c, r, y) { // conference teams in playoff order
     var ts = T.filter(function (t) { return conf(t) === c; }), D = {}, win = []; ts.forEach(function (t) { (D[div(t)] = D[div(t)] || []).push(t); });
     Object.keys(D).forEach(function (d) { D[d] = order(D[d], r, true); win.push(D[d][0]); }); win = order(win, r); return win.concat(order(ts.filter(function (t) { return win.indexOf(t) < 0; }), r));
   }
+  function order1(list, r, inDiv) { // the simpler rules that decided every season through 2025, kept so those playoffs stay as they were played: head to head among the tied teams, division (inside a division), conference, point difference
+    var key = {}, sh = function (w, l) { return w + l ? w / (w + l) : 0; };
+    list.forEach(function (t) { var z = r[t], same = list.filter(function (u) { return u !== t && Math.abs(pct(r[u]) - pct(z)) < 1e-9; }); key[t] = [pct(z), same.reduce(function (n, u) { return n + (z.h2h[u] || 0); }, 0), inDiv ? sh(z.dw, z.dl) : 0, sh(z.cw, z.cl), z.pf - z.pa]; });
+    return list.slice().sort(function (a, b) { for (var i = 0; i < 5; i++) { var d = key[b][i] - key[a][i]; if (Math.abs(d) > 1e-9) return d; } return a < b ? -1 : 1; });
+  }
+  function seeds1(c, r, y) { // conference teams in playoff order
+    var ts = T.filter(function (t) { return conf(t) === c; }), D = {}, win = []; ts.forEach(function (t) { (D[div(t)] = D[div(t)] || []).push(t); });
+    Object.keys(D).forEach(function (d) { D[d] = order1(D[d], r, true); win.push(D[d][0]); }); win = order1(win, r); return win.concat(order1(ts.filter(function (t) { return win.indexOf(t) < 0; }), r));
+  }
   function spots(y) { return y >= 2020 ? 7 : 6; }
+  /* ---------- clinching: who is safe even after losing every game left ----------
+     left: games still to play, as { h, a }. Returns { team: "z", "y" or "x" }. */
+  function clinched(r, left, y) {
+    var out = {}, by = {}, W = spots(y) - 4; T.forEach(function (t) { by[t] = []; }); left.forEach(function (g) { by[g.h].push(g); by[g.a].push(g); });
+    var now = function (t) { return 2 * r[t].w + r[t].t; }, top = function (t) { return now(t) + 2 * by[t].length; }, sh = function (w, l) { return w + l ? w / (w + l) : 0; };
+    /* t loses out and everybody in G wins out, so they all finish level: how many are ahead of t? Steps that need everybody's games count against him until the season is over */
+    function above(t, G, inDiv) {
+      var q = r; if (left.length) { q = {}; Object.keys(r).forEach(function (u) { q[u] = r[u]; }); [t].concat(G).forEach(function (u) { var z = r[u], o = { w: z.w, l: z.l, t: z.t, pf: z.pf, pa: z.pa, g: z.g.slice() }; by[u].forEach(function (g) { var v = g.h === u ? g.a : g.h, won = u !== t; o[won ? "w" : "l"]++; o.g.push([v, won ? 1 : 0, won ? 0 : 1]); }); q[u] = o; }); }
+      var l = breakTie([t].concat(G), q, inDiv, left.length ? 4 : 0).indexOf(t); return l < 0 ? G.length : l;
+    }
+    function first(t, G, inDiv) { return !above(t, G, inDiv); }
+    function low(u, t) { return now(u) + 2 * by[u].filter(function (g) { return g.h === t || g.a === t; }).length; } // the least he can finish with if t loses out
+    function pickOne(G) { var o = [[]]; ds0(G).forEach(function (d) { o = [].concat.apply([], o.map(function (x) { return G.filter(function (u) { return div(u) === d; }).map(function (u) { return x.concat([u]); }); })); }); return o; }
+    function ds0(l) { return l.map(div).filter(function (d, i, a) { return a.indexOf(d) === i; }); }
+    function subsets(t, l, f) { var lo = now(t); for (var m = 1; m < 1 << l.length; m++) { var G = l.filter(function (x, i) { return m & (1 << i); }); if (l.some(function (u) { return G.indexOf(u) < 0 && low(u, t) >= lo; }) || G.some(function (u) { return by[u].some(function (g) { return G.indexOf(g.h === u ? g.a : g.h) >= 0; }); })) continue; if (!f(G)) return false; } return true; }
+    function canAll(A, need) { // can every team in A get to this many half wins? A game between two of them has two half wins to share
+      var want = A.map(function (u) { return Math.max(0, need - now(u)); }), gs = []; A.forEach(function (u, i) { by[u].forEach(function (g) { var j = A.indexOf(g.h === u ? g.a : g.h); if (j < 0) want[i] -= 2; else if (i < j) gs.push([i, j]); }); });
+      var un = []; gs.forEach(function (g) { un.push([g[0], g[1]], [g[0], g[1]]); }); var own = un.map(function () { return -1; });
+      function give(i, seenU) { for (var k = 0; k < un.length; k++) { if (seenU[k] || un[k].indexOf(i) < 0) continue; seenU[k] = 1; if (own[k] < 0 || own[k] !== i && give(own[k], seenU)) { own[k] = i; return true; } } return false; }
+      return want.every(function (w, i) { for (; w > 0; w--) if (!give(i, {})) return false; return true; });
+    }
+    ["NFC", "AFC"].forEach(function (c) {
+      var ts = T.filter(function (t) { return conf(t) === c; }), ds = ts.map(div).filter(function (d, i, a) { return a.indexOf(d) === i; });
+      ts.forEach(function (t) {
+        var lo = now(t), rest = ts.filter(function (u) { return u !== t; }), over = rest.filter(function (u) { return top(u) > lo; }), tie = rest.filter(function (u) { return top(u) === lo; }), mine = function (u) { return div(u) === div(t); };
+        var y1 = !over.some(mine) && subsets(t, tie.filter(mine), function (G) { return first(t, G, true); });
+        if (y1) { out[t] = "y"; if (!over.length && tie.length < 11 && subsets(t, tie.filter(function (u) { return !mine(u); }), function (G) { return pickOne(G).every(function (X) { return first(t, X, false); }); })) out[t] = "z"; return; }
+        // out of the playoffs when enough teams that do not win their division can finish ahead of him
+        var md = ds.indexOf(div(t)), groups = ds.map(function (d) { return over.filter(function (u) { return div(u) === d; }); });
+        function level(X, V) { return V.length ? X.length : X.length ? above(t, X, false) : 0; } // V: somebody ahead who might be level instead, which could change the tie
+        function out1(A, G) { // A finish ahead, G finish level
+          var n = 0, sets = [[]], mate = false; ds.forEach(function (d, i) {
+            var a = A.filter(function (u) { return div(u) === d; }).length, g = G.filter(function (u) { return div(u) === d; }); n += Math.max(0, a - 1);
+            if (a) { if (i === md) mate = true; sets = sets.map(function (x) { return x.concat(g); }); } else if (g.length) { if (i === md) { if (first(t, g, true)) return; mate = true; }
+              sets = [].concat.apply([], sets.map(function (x) { return (g.some(function (u) { return by[u].length; }) ? g : order(g, r, true).slice(0, 1)).map(function (u) { return x.concat(g.filter(function (v) { return v !== u; })); }); })); } });
+          return mate && n + G.length >= W && sets.some(function (X) { return n >= W || n + level(X, A.filter(function (u) { return low(u, t) <= lo; })) >= W; }) && canAll(A.concat(G), lo);
+        }
+        function go(i, A, G) { // every way the others could finish ahead, a few at a time
+          if (i === ds.length) return out1(A, G); var l = groups[i];
+          for (var m = 0; m < 1 << l.length; m++) { var a = l.filter(function (x, k) { return m & (1 << k); }); if (!l.some(function (u) { return a.indexOf(u) < 0 && low(u, t) > lo; }) && go(i + 1, A.concat(a), G)) return true; } return false;
+        }
+        if (over.length > 9) return; if (!tie.some(function (u) { return low(u, t) >= lo; }) && go(0, [], [])) return; // nobody clinches with that many still able to pass him
+        if (tie.length < 9 && subsets(t, tie, function (G) { return !go(0, [], G); })) out[t] = "x";
+      });
+    }); return out;
+  }
 
   /* ---------- rosters ---------- */
   function lim(S, y) { // 23 men plus 10 on the practice squad, fewer in the early years when there were not enough players
@@ -293,7 +381,7 @@ var AFLLeague = (function () {
         if (gs.some(function (g) { return !g.done; })) return; S.w++; S.prep = false; S.elev = null; continue;
       }
       if (S.stage === 4) { // playoffs
-        if (!c.seeds) { var r = records(c.games, null, y); c.lastSun = sunday(c.games.filter(function (g) { return g.w === c.weeks; })); c.seeds = { NFC: seeds("NFC", r, y).slice(0, spots(y)), AFC: seeds("AFC", r, y).slice(0, spots(y)) }; if (y === 2020) c.seeds = { NFC: ["SEA", "GB", "NO", "WSH", "SF", "DAL", "MIN"], AFC: ["NE", "KC", "HOU", "PIT", "DEN", "JAX", "LAC"] }; }
+        if (!c.seeds) { var r = records(c.games, null, y); c.lastSun = sunday(c.games.filter(function (g) { return g.w === c.weeks; })); var sf = y < 2026 ? seeds1 : seeds; c.seeds = { NFC: sf("NFC", r, y).slice(0, spots(y)), AFC: sf("AFC", r, y).slice(0, spots(y)) }; if (y === 2020) c.seeds = { NFC: ["SEA", "GB", "NO", "WSH", "SF", "DAL", "MIN"], AFC: ["NE", "KC", "HOU", "PIT", "DEN", "JAX", "LAC"] }; }
         if (S.round > 4) { S.stage = 5; keep(S); return; }
         if (!c.rounds[S.round - 1]) makeRound(S, S.round);
         var pg = c.rounds[S.round - 1], sd = plus(c.lastSun, S.round === 4 ? 35 : 7 * S.round), mine = pg.filter(function (g) { return g.dog; })[0];
@@ -329,5 +417,5 @@ var AFLLeague = (function () {
     S.seasons.concat([S.cur]).forEach(function (c) { c.txns = c.txns.filter(function (t) { return t.date <= today; }).map(function (t, i) { return [t, i]; }).sort(function (a, b) { return a[0].date < b[0].date ? -1 : a[0].date > b[0].date ? 1 : a[1] - b[1]; }).map(function (x) { return x[0]; }); }); return S;
   }
   function allGames(c) { return c.games.concat([].concat.apply([], c.rounds)); }
-  return { lastUpdate: lastUpdate, newSeason: newSeason, clear: function () { strC = {}; }, build: build, start: start, next: next, runTo: runTo, events: events, schedule: schedule, records: records, order: order, seeds: seeds, spots: spots, pct: pct, plus: plus, dow: dow, abbr: abbr, name: name, nick: nick, conf: conf, div: div, allGames: allGames, win: win, team: team, core: core, val: val, TI: TI, strength: strength, IDS: IDS, alive: alive, indoor: indoor };
+  return { lastUpdate: lastUpdate, newSeason: newSeason, clear: function () { strC = {}; }, build: build, start: start, next: next, runTo: runTo, events: events, schedule: schedule, records: records, order: function (l, r, d, y) { return y < 2026 ? order1(l, r, d) : order(l, r, d); }, seeds: seeds, clinched: clinched, spots: spots, pct: pct, plus: plus, dow: dow, abbr: abbr, name: name, nick: nick, conf: conf, div: div, allGames: allGames, win: win, team: team, core: core, val: val, TI: TI, strength: strength, IDS: IDS, alive: alive, indoor: indoor };
 })();

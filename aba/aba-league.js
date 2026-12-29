@@ -538,10 +538,75 @@ var ABALeague = (function () {
     while (o.length < 3 && a.length) o.push(a.splice(Math.floor(R() * a.length), 1)[0]);
     return o;
   }
+  /* ---------- technicals, flagrants and ejections ----------
+     These have their own dice and are worked into plays that were happening anyway, so they never change a score or a
+     box score: a basket and one becomes a foul, a technical free throw and then the basket. */
+  function calls(r, key, g) {
+    var E = r.events, R = A.rng(SEED + "|calls|" + key), n = E.length, i, j, k, q = 0, tf = [0, 0], on = r.starters.map(function (x) { return x.slice(); }), at = [], used = {}, pre = {}, drop = {}, tech = {}, pf = {}, ftp = {};
+    r.sides.forEach(function (s) { s.list.forEach(function (x) { ftp[x[0]] = x[1].ft; }); });
+    var NM = r.sides.map(function (s) { return s.name; }), CO = [0, 1].map(function (s) { return (s === 0) === (g.h === DOG) ? "Coach Star" : "Coach Octo"; }), hot = function (id) { return ABA_TEMPER[id] || 3; };
+    function mk(b, s, t, d, k2, x) { var o = { q: b.q, c: b.c, s: s, t: t, h: b.h, a: b.a, d: d || [], sec: 0, k: k2 }; if (x) o.tk = x; return o; }
+    function put(i2, l) { pre[i2] = (pre[i2] || []).concat(l); }
+    var c = [], fl = [], dead = [];
+    for (i = 0; i < n; i++) {
+      var e = E[i]; if (e.q !== q) { q = e.q; tf = q > 4 ? [1, 1] : [0, 0]; } at.push([on[0].slice(), on[1].slice()]); if (e.on) { on[e.s] = e.on.slice(); continue; }
+      e.d.forEach(function (d) { if (d[1] === "pf") pf[d[0]] = (pf[d[0]] || 0) + d[2]; });
+      var m = /Technical foul on (.*)$/.exec(e.t), and1 = (e.k === "make" || e.k === "three") && e.t.indexOf(" fouls on the shot") > 0; if (m && tech[m[1]] !== undefined) { e.t = e.t.replace(/Technical foul on .*$/, "Technical foul on the bench"); e.tk = [["tech", "Bench"]]; } else if (m) { tech[m[1]] = i; e.tk = [["tech", m[1]]]; }
+      if (e.k === "foul") tf[e.s]++; if (and1) tf[1 - e.s]++;
+      for (j = i + 1; j < n && E[j].k === "sub"; j++); if (j >= n) continue;
+      if (and1 && E[j].k === "ft" && tf[1 - e.s] <= 4 && i && E[i - 1].q === e.q && E[i - 1].c - e.c >= 3 && e.c > 2) { var x = e.d.filter(function (d) { return d[1] === "pf"; })[0][0]; if (pf[x] < 6 && ftp[E[j].d[0][0]] >= 0.68) c.push([i, j, x]); }
+      if (e.k === "foul" && (m = /^(.*) fouls (.*) on the (3-point )?shot$/.exec(e.t))) {
+        for (k = i + 1; k < n && (E[k].k === "sub" || / free throw \d of /.test(E[k].t)); k++) j = E[k].k === "sub" ? j : k;
+        if (k < n) fl.push({ i: i, z: k, x: m[1], y: m[2], how: /^End of/.test(E[k].t) ? 1 : /^Off the rim/.test(E[k].t) && E[k].s === 1 - e.s ? 2 : E[j].k === "ft" && E[k].s === 1 - e.s ? 0 : E[j].k === "ft" ? 3 : 0 });
+      }
+      if (e.k === "foul" || e.k === "time" || (e.k === "to" && e.d.length === 1)) dead.push(i);
+    }
+    /* flagrants: the other side has to keep the ball afterwards */
+    fl.forEach(function (f) {
+      var z = R(), w = R(), e = E[f.i]; if (!f.how || z > (f.how === 3 ? 0.0035 : 0.6)) return;
+      var o = 1 - e.s, gone = pf[f.x] < 6 && leaves(f.x, f.i) && w < 0.5; used[f.i] = 1; e.t = f.x + R.pick([" hammers " + f.y + " on the shot", " grabs " + f.y + " around the neck on the shot", " hits " + f.y + " hard and gets no ball"]) + (gone ? ". Flagrant 2 on " + f.x + ", and he is ejected" : ". Flagrant foul on " + f.x); e.tk = [["flag", f.x]]; if (gone) { e.tk.push(["eject", f.x]); tech[f.x] = f.i; }
+      if (f.how === 2) E[f.z].t = NM[o] + " ball on the side after the flagrant"; if (f.how === 3) put(f.z, [mk(E[f.z - 1], o, NM[o] + " keeps the ball after the flagrant but can't get it in. Five-second violation", [], "to")]);
+    });
+    function leaves(id, b) { // is he taken out at this whistle for good?
+      var s = at[b][0].indexOf(id) >= 0 ? 0 : 1, y; if (at[b][s].indexOf(id) < 0) return false; for (y = b + 1; y < n && !(E[y].k === "sub" && E[y].s === s); y++) if (E[y].k !== "sub" && !/free throw/.test(E[y].t)) return false;
+      if (y >= n || E[y].on.indexOf(id) >= 0 || E[y].q !== E[b].q) return false; for (y++; y < n; y++) if (E[y].on && E[y].on.indexOf(id) >= 0) return false; return true;
+    }
+    /* a technical and its free throw */
+    c.forEach(function (z) {
+      var i0 = z[0], e = E[i0], fe = E[z[1]], o = e.s, d = 1 - o, w = R(), w2 = R(), b = E[i0 - 1], sh = fe.d[0][0]; if (w > 0.31 || used[i0]) return;
+      var who, t, five = at[i0][d].filter(function (p) { return tech[p] === undefined; }), cl = e.c + (b.c - e.c) * 0.55, c2 = cl, tk, twice = tech[CO[d]] !== undefined;
+      if (w2 < 0.2) { t = "Defensive 3 seconds on " + NM[d] + ". Technical foul"; tk = [["tech", "Defensive 3 seconds"]]; c2 = e.c + (b.c - e.c) * 0.3; }
+      else if (w2 < 0.23) { t = NM[d] + " is slow to give the ball up. Technical foul for delay of game"; tk = [["tech", "Delay of game"]]; }
+      else if (w2 < 0.245) { t = NM[d] + " has six on the floor. Technical foul for too many players"; tk = [["tech", "Too many players"]]; }
+      else if (w2 < 0.3 && five.length) { t = "Somebody on the " + NM[d] + " bench has too much to say. Technical foul on the bench"; tk = [["tech", "Bench"]]; }
+      else if (w2 < (twice ? 0.62 : 0.44) || !five.length) { if (twice && tech[CO[d]] === "out") return; t = CO[d] + R.pick([" is all over the referees", " storms onto the floor", " will not let that call go"]) + (twice ? ". That's two technicals, and " + CO[d] + " is ejected" : ". Technical foul on " + CO[d]); tk = [["tech", CO[d]]]; if (twice) tk.push(["eject", CO[d]]); tech[CO[d]] = twice ? "out" : i0; }
+      else { who = R.w(five, function (p) { return hot(p) * (p === z[2] ? 3 : 1); }); t = who + (who === z[2] ? R.pick([" can't believe the call and lets the referee know", " slams the ball down", " argues the call"]) : R.pick([" says something to the referee", " claps at the referee", " complains about the call"])) + ". Technical foul on " + who; tk = [["tech", who]]; tech[who] = i0; }
+      var s1 = e.sec * 0.45, s2 = c2 < cl ? e.sec * 0.25 : 0, f = mk({ q: e.q, c: cl, h: b.h, a: b.a }, d, "Foul on " + z[2] + ", " + NM[o] + " ball on the side", [[z[2], "pf", 1]], "foul"), th = mk({ q: e.q, c: c2, h: b.h, a: b.a }, d, t, [], "tussle", tk), ft = mk({ q: e.q, c: c2, h: b.h + (o ? 0 : 1), a: b.a + (o ? 1 : 0) }, o, sh + " makes the technical free throw", fe.d, "ft");
+      f.sec = s1; th.sec = s2; e.sec -= s1 + s2; put(i0, [f, th, ft]); e.d = e.d.filter(function (v) { return v[1] !== "pf"; }); e.h = fe.h; e.a = fe.a; for (k = i0 + 1; k < z[1]; k++) { E[k].h = fe.h; E[k].a = fe.a; } drop[z[1]] = 1; used[i0] = 1;
+      var df = o ? e.a - e.h : e.h - e.a, p3 = e.k === "three" ? 3 : 2; e.t = e.t.slice(0, e.t.indexOf(", and " + z[2] + " fouls")) + (df === 0 ? ". Tie game" : df > 0 && df - p3 <= 0 ? ". " + NM[o] + " takes the lead" : "");
+    });
+    /* tempers: a double technical has no free throws. A player is only thrown out where he was done for the night */
+    var DB = R() < 0.15, ej = false; dead = dead.filter(function (b) { return !used[b] && !E[b].tk && E[b].q < 5; });
+    dead.forEach(function (b) {
+      var u = R(), v = R(); if (ej || (E[b].q === 4 && E[b].c < 150)) return; var l = at[b][0].concat(at[b][1]).filter(function (p) { return tech[p] === undefined || tech[p] < b; }).filter(function (p) { return (pf[p] || 0) < 6 && leaves(p, b); }); if (!l.length) return;
+      var a = R.w(l, hot), s = at[b][0].indexOf(a) >= 0 ? 0 : 1, had = typeof tech[a] === "number"; if (u > hot(a) * (had ? 0.02 : 0.0021)) return;
+      var op = at[b][1 - s].filter(function (p) { return tech[p] === undefined; }); if (!op.length) return; var w = R.w(op, hot), both = v < 0.6 && (pf[w] || 0) < 6 && leaves(w, b);
+      put(b + 1, [mk(E[b], s, a + " and " + w + R.pick([" go chest to chest and the benches empty", " start shoving under the basket", " have to be pulled apart"]) + ". Double technical" + (both ? ", and both are ejected" : had ? ". That's two on " + a + ", and he is ejected" : ", and " + a + " is ejected for throwing a punch"), [], "tussle", [["tech", a], ["tech", w], ["eject", a]].concat(both ? [["eject", w]] : []))]); tech[a] = tech[w] = b; ej = true; used[b] = 1;
+    });
+    if (DB && !ej) { dead = dead.filter(function (b) { return !used[b]; }); if (dead.length) { var b1 = R.pick(dead), l1 = at[b1][0].filter(function (p) { return tech[p] === undefined; }), l2 = at[b1][1].filter(function (p) { return tech[p] === undefined; }); if (l1.length && l2.length) { var a1 = R.w(l1, hot), a2 = R.w(l2, hot); put(b1 + 1, [mk(E[b1], 0, a1 + " and " + a2 + R.pick([" get tangled up and exchange words", " are nose to nose", " will not stop talking to each other"]) + ". Double technical", [], "tussle", [["tech", a1], ["tech", a2]])]); } } }
+    /* put it all together, and count to six */
+    var o2 = [], six = {}, nt = { tech: [], flag: [], eject: [], out: [] };
+    for (i = 0; i <= n; i++) { (pre[i] || []).forEach(function (x2) { o2.push(x2); }); if (i < n && !drop[i]) o2.push(E[i]); }
+    o2.forEach(function (e) {
+      e.d.forEach(function (d) { if (d[1] !== "pf") return; six[d[0]] = (six[d[0]] || 0) + 1; if (six[d[0]] === 6) { e.t += ". That's six, and " + d[0] + " has fouled out"; e.tk = (e.tk || []).concat([["out", d[0]]]); } });
+      (e.tk || []).forEach(function (x2) { var s = Math.max(0, Math.ceil(e.c - 0.001)); nt[x2[0]].push(x2[1] + " " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " " + (e.q > 5 ? e.q - 4 + "OT" : e.q > 4 ? "OT" : ["1st", "2nd", "3rd", "4th"][e.q - 1])); });
+    });
+    r.events = o2; r.notes = [["Technicals", "tech"], ["Flagrant", "flag"], ["Ejections", "eject"], ["Fouled out", "out"]].filter(function (x2) { return nt[x2[1]].length; }).map(function (x2) { return x2[0] + ": " + nt[x2[1]].join(", "); });
+  }
   function replay(S, key) {
     var f = findGame(S, key); if (!f) return null;
     var sd = sidesFor(S, f.cur, key, f.g.h, f.g.a), r = A.simGame(SEED + "|g|" + key, sd, { playoff: f.g.po, events: true });
-    r.g = f.g; r.cur = f.cur; r.today = f.today; r.sides = sd; return r;
+    r.g = f.g; r.cur = f.cur; r.today = f.today; r.sides = sd; calls(r, key, f.g); return r;
   }
   return { run: run, schedule: schedule, away: away, referees: referees, table: table, roster: roster, list: list, replay: replay, findGame: findGame, plus: plus, diff: diff, label: label, RN: RN, DOG: DOG, TI: TI, val: val };
 })();

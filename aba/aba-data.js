@@ -620,3 +620,18 @@ var ABA_TXNS = {
     ["2019-06-30", "fa", "Roscoe is not re-signed by Other Team and becomes a free agent", ["Roscoe"]]
   ]
 };
+
+/* 7. JERSEY NUMBERS. The number each player asks for. If a teammate already has it he takes another one,
+   and now and then somebody switches over the summer. */
+var ABA_NUMBERS = {
+  "White Doggey": 3, "Sniffles": 13, "Bunny": 9, "Beep Bear": 8, "Mr. Dog": 44, "Bear": 5, "Bruno": 2, "Sally": 32, "Elephant": 50, "Fuzz Bear": 45, "Hamster": 30, "Gray Bear": 55,
+  "Maynard": 40, "Poo Poo": 1, "Monkey": 42, "Piddles": 26, "Boots": 12, "Bubbles": 14, "Toots": 21, "Nico": "00", "Nibbles": 25, "Bradley": 24, "Janchi": 7, "Puffson": 54, "Carmel": 27,
+  "Tommy": 18, "Otto": 28, "Kanga": 23, "Cloudy": 20, "Edgar": 7, "Silly Monkey": 16, "Scratch": 36, "Asterix": 29, "Easter Bunny": 17, "Ruff": 4, "Boopsy": 11, "Mad Bear": 33, "Bunny Hop": 22,
+  "Buttons": 52, "Yellow Doggey": 0, "Brown Doggey": 19, "Bee Bear": 31, "Huckle": 10, "Dogmatix": 51, "Ponzoe": 15, "Little Bear": 43, "Husky": 41, "Hoot": 53, "Pedro": 49, "Milky": 37, "Leo": 39,
+  "Stinky": 99, "Epimenio": 48, "Norris": 47, "Nounours": 46, "Flopsy": 34, "Boing": 6, "Twiggles": 61, "Dr. Bones": 91, "Jorge": 75, "Eduardo": 8, "Louis": 66, "Lambey": 35, "Doogey": 12,
+  "Alfredo": 30, "Big Bear": 72, "Chester": 1, "Geathers": 33, "Hanley": 56, "Janchi Jr.": 77, "Jonathan": 24, "Knot Ear Bunny": 25, "Oswald": 11, "Otto the First": 28, "Parsnip": 57, "Parsons": 85,
+  "Pebbles": 50, "Randolph": 32, "Rawls": 9, "Roscoe": 5, "Templeton": 14, "Trevor": 20, "Webster": 88, "Wilbur": 13
+};
+
+/* 8. HOTHEADS. How likely each player is to get a technical, from the real games (3 for anybody not listed). */
+var ABA_TEMPER = { "Mr. Dog": 24, "Buttons": 18, "Bunny Hop": 15, "Doogey": 15, "Bee Bear": 14, "Mad Bear": 16, "Bear": 14, "Huckle": 12, "Kanga": 10, "Lambey": 10, "Boopsy": 10, "Ponzoe": 10, "Yellow Doggey": 10, "Sniffles": 8, "Bunny": 8, "White Doggey": 7, "Fuzz Bear": 8, "Ruff": 6, "Sally": 7, "Elephant": 5, "Beep Bear": 5, "Brown Doggey": 5, "Bruno": 4 };
