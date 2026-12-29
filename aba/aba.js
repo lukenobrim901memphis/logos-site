@@ -725,7 +725,8 @@
   function statAt(cell) { // which stat, and what the number in the cell is
     var tr = cell.parentNode, tb = cell.closest("table"), i = cell.cellIndex, h = null, rows, j; if (!tb || !i || cell.colSpan > 1) return null; rows = [].slice.call(tb.rows);
     for (j = rows.indexOf(tr); j >= 0 && !h; j--) { var c = rows[j].cells[i]; if (c && c.tagName === "TH") h = c; } if (!h) return null;
-    var k = h.textContent.trim(); k = ALIAS[k] || k; if (!ABOUT[k]) return null; var p = where.split("/")[0], sec = cell.closest("section"), t = sec && sec.querySelector("h2") ? sec.querySelector("h2").textContent.trim() : "", box = p === "game" || cell.closest("details") || t === "Last 5 Games", kind = box ? "x" : p === "stats" ? (statMode === "totals" ? "t" : "g") : t === "Totals" || t === "Advanced" && k === "MP" ? "t" : "g";
+    var k = h.textContent.trim(); k = ALIAS[k] || k; if (!ABOUT[k] || !ADV[k] && k !== "eFG%") return null; // advanced stats only
+    var p = where.split("/")[0], sec = cell.closest("section"), t = sec && sec.querySelector("h2") ? sec.querySelector("h2").textContent.trim() : "", box = p === "game" || cell.closest("details") || t === "Last 5 Games", kind = box ? "x" : p === "stats" ? (statMode === "totals" ? "t" : "g") : t === "Totals" || t === "Advanced" && k === "MP" ? "t" : "g";
     if (["game", "stats", "player", "rosters"].indexOf(p) < 0) return null;
     var o = { k: k, kind: kind, v: NaN, text: "", hund: p === "stats" }, x = cell === h ? "" : cell.textContent.trim(); o.text = x; if (cell === h || !x || x === "-") return o;
     if (box && tr.parentNode.tagName === "TFOOT") { o.kind = "g"; if (k === "GS") return o; } // the averages under a game log
