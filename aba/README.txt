@@ -48,6 +48,7 @@ roams: 1 (in ABA_STORY) makes a player come and go between the ABA and overseas 
 aba-2017.js has Dogville's 95 real 2017-18 box scores, copied from the handwritten pages.
 The "made" line in it has imagined scores for the rest of the league that season, which fit the final standings.
 aba-replay.js makes up plays for those 195 games so they can be watched. Every game ends on the original box score.
+aba-court.js draws the plays on the court when you watch a game. It cannot change a score or a stat.
 The moves for 2017-18 and 2018-19 are made up to fit the box scores. They are in ABA_TXNS at the end of aba-data.js.
 Jersey numbers: ABA_NUMBERS in aba-data.js is the number each player asks for.
 Technicals: ABA_TEMPER in aba-data.js is how likely each player is to get one. Technicals, flagrants and ejections never change a score.

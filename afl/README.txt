@@ -21,6 +21,7 @@ afl-games.js       your real 2018, 2019 and 2020 games, play by play, plus the 2
 afl-schedules.js   the NFL schedules from 2012 to 2026.
 afl-engine.js      plays one game.
 afl-replay.js      reads your real games and turns plays into words.
+afl-field.js       draws the plays on the field when you watch a game. It cannot change a score or a stat.
 afl-league.js      seasons, rosters, injuries, practice squads, trades and playoffs.
 afl.js, afl.css    how the page looks and works.
 photos/            the player and staff photos.

@@ -150,7 +150,15 @@
 /* football */
 .board + .crew { margin-top: 0; }
 .divs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 36px; } .divs section { margin-bottom: 28px; }
-.field { display: block; width: 100%; height: 118px; } .field text { font: bold 12px var(--font-primary); fill: rgba(255, 255, 255, .85); }
+section.stage { margin-bottom: 10px; }
+.stage { position: relative; border-radius: 8px; overflow: hidden; }
+.stage svg { display: block; width: 100%; font-family: var(--font-primary); font-weight: bold; }
+.stage .nm { display: none; font-size: calc(12px * var(--px)); fill: #fff; stroke: rgba(0, 0, 0, .75); stroke-width: calc(3px * var(--px)); paint-order: stroke; stroke-linejoin: round; } .stage .star .nm { display: block; }
+.flash { position: absolute; inset: 0 0 auto 0; display: flex; justify-content: center; padding: 14px; pointer-events: none; }
+.flash b { background: var(--bg-forest); color: var(--bg-cream); border: 3px solid var(--bg-cream); border-radius: 8px; padding: 6px 20px; font-size: 1.7rem; line-height: 1.2; text-align: center; box-shadow: 0 3px 14px rgba(0, 0, 0, .35); animation: flash-in .22s ease-out; }
+@keyframes flash-in { from { opacity: 0; transform: scale(.7); } }
+@media (prefers-reduced-motion: reduce) { .flash b { animation: none; } }
+.now { min-height: 1.6em; margin: 0 0 18px; font-weight: bold; } .now + .crew { margin-top: 0; }
 .down { font-weight: bold; margin-top: 4px; min-height: 1.4em; }
 .feed .dd { display: block; font-size: .85rem; color: var(--afl-soft); }
 .feed .drive { background: color-mix(in srgb, var(--afl-card) 55%, transparent); color: var(--afl-soft); }
@@ -161,7 +169,7 @@
 .leaders { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px 32px; } .leaders h3 { margin: 0 0 6px; } .leaders ol { list-style: none; margin: 0; padding: 0; } .leaders li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--afl-line); font-variant-numeric: tabular-nums; }
 .t td.st { text-align: left; } .mark { color: var(--afl-soft); }
 @media (max-width: 860px) { .divs { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 600px) { .field { height: 96px; } .field text { font-size: 10px; } .board .sc { font-size: 1.9rem; } }
+@media (max-width: 600px) { .flash { padding: 8px; } .flash b { font-size: 1.15rem; padding: 4px 12px; border-width: 2px; } .now { min-height: 3.2em; } .board .sc { font-size: 1.9rem; } }
 
 /* like Pro Football Reference */
 .br .over th { text-align: center !important; border-bottom: 0; font-size: .8rem; color: var(--afl-soft); } .br .over th:empty { border-right-color: transparent; }

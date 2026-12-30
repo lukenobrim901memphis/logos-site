@@ -668,7 +668,7 @@
     }
     function goTo(n) { if (n < i) reset(); while (i < n) apply(E[i++]); }
     function qn(q) { return q > 4 ? (q > 5 ? q - 4 + "OT" : "OT") : ["1st", "2nd", "3rd", "4th"][q - 1]; }
-    el.innerHTML = '<div class="board"><p class="soft">' + ld(g.date) + (g.po ? (real ? ", " + L.RN[g.po] + ", game " : ", playoffs game ") + g.gn : "") + '</p><div class="board-row">' + side(g.a, "") + '<div class="mid"><div class="sc" id="g-sc"></div><div class="clock" id="g-ck"></div></div>' + side(g.h, "") + '</div><div class="scroll"><table class="lines" id="g-ln"></table></div><div class="foot" id="g-ctl"></div></div><section class="lead"><svg id="g-ld" role="img" aria-label="Lead by game time"></svg><div class="tip" id="g-tip" hidden></div></section><div class="crew">' + coaches(g) + '<span>' + pic(ABA_STAFF.announcer[1], "xs") + "On the call: " + esc(ABA_STAFF.announcer[0]) + "</span><span>" + refs.map(function (a) { return pic(a[1], "xs", a[0]); }).join("") + "Referees: " + esc(refs.map(function (a) { return a[0]; }).join(", ")) + '</span></div><div class="aba-half aba-game"><section><h2>Play-by-play</h2><ul class="feed" id="g-fd"></ul></section><section><div class="aba-bar" id="g-tb"></div><div class="scroll"><table class="t" id="g-bx"></table></div><div id="g-nt"></div></section></div>' + (real ? '<p class="soft">The original box score only has the totals, so the plays here are made up to match it. <a href="#game/' + key + '">Original box score</a></p>' : "");
+    el.innerHTML = '<div class="board"><p class="soft">' + ld(g.date) + (g.po ? (real ? ", " + L.RN[g.po] + ", game " : ", playoffs game ") + g.gn : "") + '</p><div class="board-row">' + side(g.a, "") + '<div class="mid"><div class="sc" id="g-sc"></div><div class="clock" id="g-ck"></div></div>' + side(g.h, "") + '</div><div class="scroll"><table class="lines" id="g-ln"></table></div><div class="foot" id="g-ctl"></div></div><div class="watch"><div><section class="stage"><svg id="g-ct" role="img" aria-label="The play on the court"></svg><div class="flash" id="g-fx" aria-hidden="true"></div></section><p class="now" id="g-nw"></p><p class="soft key">' + esc(nm[1]) + " shoots at the basket on the right, " + esc(nm[0]) + ' on the left. A dot is a shot that went in, and an x is a miss.</p></div><section><h2>Play-by-play</h2><ul class="feed" id="g-fd"></ul></section></div><section class="lead"><svg id="g-ld" role="img" aria-label="Lead by game time"></svg><div class="tip" id="g-tip" hidden></div></section><div class="crew">' + coaches(g) + '<span>' + pic(ABA_STAFF.announcer[1], "xs") + "On the call: " + esc(ABA_STAFF.announcer[0]) + "</span><span>" + refs.map(function (a) { return pic(a[1], "xs", a[0]); }).join("") + "Referees: " + esc(refs.map(function (a) { return a[0]; }).join(", ")) + '</span></div><section><div class="aba-bar" id="g-tb"></div><div class="scroll"><table class="t" id="g-bx"></table></div><div id="g-nt"></div></section>' + (real ? '<p class="soft">The original box score only has the totals, so the plays here are made up to match it. <a href="#game/' + key + '">Original box score</a></p>' : "");
     var $ = function (x) { return document.getElementById(x); };
     function controls() {
       $("g-ctl").innerHTML = i >= N && !playing ? '<button class="go" data-g="again">Watch from tip-off</button>' : '<button class="go" data-g="play">' + (playing ? "Pause" : i ? "Resume" : "Start") + "</button>" + [1, 3, 10].map(function (v) { return '<button data-g="sp" data-v="' + v + '" aria-pressed="' + (v === speed) + '">' + v + "x</button>"; }).join("") + '<button data-g="quarter">Next quarter</button><button data-g="end">Final</button>';
@@ -713,19 +713,21 @@
       t.hidden = false; t.textContent = qn(e.q) + " " + mmss(e.c) + "  " + W + " " + e.a + ", " + H + " " + e.h; t.style.left = Math.max(0, Math.min(PW - t.offsetWidth, cx - t.offsetWidth / 2)) + "px";
     }
     $("g-ld").addEventListener("pointermove", hover); $("g-ld").addEventListener("pointerdown", hover); $("g-ld").addEventListener("pointerleave", function () { $("g-tip").hidden = true; var l = $("g-x"); if (l) l.setAttribute("visibility", "hidden"); });
+    var CT = ABACourt({ svg: $("g-ct"), box: $("g-fx"), cc: gc, nm: nm, ink: ink, num: pnum, src: function (n) { var z = slug(n); return ABA_PHOTOS.indexOf(z) < 0 ? null : window.ABA_PHOTO_DATA ? ABA_PHOTO_DATA[z] : "photos/" + z + ".webp"; } });
     function draw(all) {
-      head(); boxes(); lead(); var f = $("g-fd");
+      head(); boxes(); lead(); var f = $("g-fd"), le = i ? E[i - 1] : null; $("g-nw").className = "now"; $("g-nw").textContent = le && le.t && i < N ? le.t : ""; if (all) CT.still(E, i, on);
       if (all) f.innerHTML = E.slice(0, i).reverse().map(li).join(""); else f.insertAdjacentHTML("afterbegin", li(E[i - 1]));
       if (i >= N && live) { live = false; markSeen(key); }
     }
     function tick() {
       if (i >= N) { playing = false; controls(); return; }
-      goTo(i + 1); while (i < N && !E[i - 1].t) goTo(i + 1); draw(false);
-      var k = E[i - 1].k, wait = k === "q" ? 1900 : k === "three" || k === "make" ? 1700 : k === "sub" ? 700 : k === "reb" ? 900 : 1300;
+      goTo(i + 1); while (i < N && !E[i - 1].t) goTo(i + 1);
+      var e = E[i - 1], pv = null, from, z = i - 2; while (z >= 0 && E[z].q === e.q && !pv) { pv = E[z]; z--; } from = pv ? pv.c : e.c; $("g-nw").className = "now old";
+      var wait = CT.play(E, i, on, speed, function () { draw(false); }, from > e.c ? function (p) { if (p < 1) $("g-ck").textContent = qn(e.q) + " " + mmss(from + (e.c - from) * p); } : null);
       if (i >= N) { playing = false; controls(); return; } timer = setTimeout(tick, wait / speed);
     }
     function play(v) { playing = v; clearTimeout(timer); if (v) tick(); controls(); }
-    stop = function () { clearTimeout(timer); window.removeEventListener("resize", lead); }; window.addEventListener("resize", lead);
+    stop = function () { clearTimeout(timer); CT.stop(); window.removeEventListener("resize", lead); window.removeEventListener("resize", CT.size); }; window.addEventListener("resize", lead); window.addEventListener("resize", CT.size);
     el.onclick = function (ev) {
       var b = ev.target.closest("[data-g]"); if (!b) return; var a = b.dataset.g;
       if (a === "play") play(!playing); if (a === "sp") { speed = +b.dataset.v; controls(); if (playing) { clearTimeout(timer); timer = setTimeout(tick, 300 / speed); } }

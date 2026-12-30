@@ -169,3 +169,20 @@
 
 /* awards */
 .aw td { vertical-align: top; } .aw .wrap { white-space: normal; min-width: 260px; }
+
+/* watching a game */
+.stage { position: relative; margin-bottom: 10px; border-radius: 8px; overflow: hidden; }
+.stage svg { display: block; width: 100%; font-family: var(--font-primary); font-weight: bold; }
+.stage .nm { display: none; font-size: calc(12px * var(--px)); fill: #fff; stroke: rgba(0, 0, 0, .75); stroke-width: calc(3px * var(--px)); paint-order: stroke; stroke-linejoin: round; } .stage .star .nm { display: block; }
+.flash { position: absolute; inset: 0 0 auto 0; display: flex; justify-content: center; padding: 14px; pointer-events: none; }
+.flash b { background: var(--bg-forest); color: var(--bg-cream); border: 3px solid var(--bg-cream); border-radius: 8px; padding: 6px 20px; font-size: 1.7rem; line-height: 1.2; text-align: center; box-shadow: 0 3px 14px rgba(0, 0, 0, .35); animation: flash-in .22s ease-out; }
+@keyframes flash-in { from { opacity: 0; transform: scale(.7); } }
+@media (prefers-reduced-motion: reduce) { .flash b { animation: none; } }
+.now { min-height: 1.6em; margin: 0 0 18px; font-weight: bold; } 
+.watch { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 0 28px; margin-bottom: 12px; } .watch > section { display: flex; flex-direction: column; min-height: 0; position: relative; } .watch h2 { margin: 0 0 8px; }
+.watch .feed { flex: 1 1 0; height: auto; min-height: 0; } .stage .net { fill: none; stroke-width: .5; animation: net .5s ease-out forwards; } .stage .hit { fill: none; stroke: #ffd84a; stroke-width: .6; animation: net .45s ease-out forwards; } @keyframes net { to { r: 3.4px; stroke-opacity: 0; } }
+section.stage { margin-bottom: 8px; } .key { margin: 0 0 14px; font-size: .92rem; }
+@media (min-width: 861px) { .watch .now { display: none; } }
+@media (max-width: 860px) { .watch { grid-template-columns: minmax(0, 1fr); } .watch .feed { flex: none; height: 300px; } }
+@media (max-width: 600px) { .flash { padding: 8px; } .flash b { font-size: 1.15rem; padding: 4px 12px; border-width: 2px; } .now { min-height: 3.2em; } }
+.now.old { opacity: .45; }
