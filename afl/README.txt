@@ -56,3 +56,9 @@ Ties in the standings follow the NFL's tiebreakers starting in 2026 (steps in af
 Seasons through 2025 keep the simpler rules they were played with.
 
 RTG+ (Ratings on the Stats page and the player pages) is rateAll in afl.js. 100 is average, every 15 points is one standard deviation.
+
+Overtime: from December 30, 2026 both teams get the ball, like the NFL (newOvertime in AFL_SETTINGS). Earlier games keep the results they were played with. In four of them (2014 week 2, 2021 week 1, 2022 week 10, 2025 week 6) the team that was behind gets a last drive that comes up empty.
+Punters hold on field goals and extra points. If the punter is hurt or kicking, the backup quarterback holds.
+
+Trick plays: very rarely a running back, receiver or tight end throws a pass (tricks in afl-engine.js, about once a season per team, and fewer than half are caught). They only change who threw it, never the score.
+Fake punts are rare too. Either team can run or throw one, and about half of them work.

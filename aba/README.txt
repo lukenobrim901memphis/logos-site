@@ -1,8 +1,8 @@
 HOW TO ADD THIS TO YOUR SITE
 1. Copy the whole aba folder into your logos-site folder, next to style.css.
-2. Copy images/navigation/aba.svg into your images/navigation folder (or use your own icon).
-3. index.html is your home page with one new card, ABA, added at the end. Replace yours with it,
-   or copy just that card over if yours has changed.
+2. Copy the two icons in images/navigation into your images/navigation folder.
+3. index.html is your home page with two new cards, ABA and AFL, added at the end. It is the same one that comes
+   with the AFL. Replace yours with it, or copy just those cards over if yours has changed.
 4. Push to GitHub.
 
 TO CHANGE THE TEAMS

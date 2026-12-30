@@ -354,7 +354,7 @@ var AFLLeague = (function () {
       var z = AFLReplay.parse(k); g.real = true; g.box = A.box(z.ev); g.box.ts.M.top = z.top.M; g.box.ts.A.top = z.top.A; g.ot = z.ot; g.hs = home ? z.M : z.A; g.as = home ? z.A : z.M; if (g.mt === "SF") ensure(S, g.box, plus(g.date, -1)); if (y === 2020) starts20(g); return [];
     }
     var R = A.rng(SEED + "|" + k + "|wx" + c.salt), wx = weather(y, g.h, g.date, R), ids = function (tm) { return team(S, tm, "A").concat(elev[tm] || []).filter(function (n) { return well(S, n); }); };
-    g.cfg = { seed: SEED + "|" + k + "|" + c.salt + (g.po && y === 2020 ? "|" + (AFL_SALT.wsh || 0) : ""), y: y, home: g.neutral ? "" : home ? "M" : "A", M: { ids: ids("S"), R: S.R }, A: { ids: ids("O"), R: S.R }, adv: st[g.mt] - st[g.op], po: !!g.po, wx: wx };
+    g.cfg = { seed: SEED + "|" + k + "|" + c.salt + (g.po && y === 2020 ? "|" + (AFL_SALT.wsh || 0) : ""), y: y, home: g.neutral ? "" : home ? "M" : "A", M: { ids: ids("S"), R: S.R }, A: { ids: ids("O"), R: S.R }, adv: st[g.mt] - st[g.op], po: !!g.po, wx: wx, bothTurns: g.date >= AFL_SETTINGS.newOvertime };
     var p = A.play(g.cfg); g.box = A.box(p.ev); g.ot = p.ot; g.wx = wx; g.hs = home ? p.M : p.A; g.as = home ? p.A : p.M; return p.inj;
   }
   function starts20(g) { var i = g.w < 9 ? g.w - 1 : g.w - 2; ["M", "A"].forEach(function (k) { Object.keys(g.box[k]).forEach(function (n) { var x = AFL_STATUS_2020[n]; g.box[k][n][A.KI.gs] = x && x[1].split(" ")[i] === "S" ? 1 : 0; }); }); }

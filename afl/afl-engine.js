@@ -98,7 +98,37 @@ var AFL = (function () {
 
   /* ---------- one game ----------
      c: seed, y (season), home ("M" or "A"), M and A: { ids, R }, adv (points the 49ers are favored by on a neutral field), po, wx */
-  function play(c) {
+  /* Before December 30, 2026 an opening field goal in overtime ended the game before the other team had a turn. Those games get the
+     missing drive added at the end, with its own dice, and it always comes up empty so the result is the one that was already played. */
+  function play(c) { var p = base(c); tricks(p.ev, rng(c.seed + "|trick plays")); downed(p.ev, rng(c.seed + "|downed")); return p; }
+  function downed(ev, R) { // who gets to a punt first: somebody on the punting team, most often the special teams ace or a fast man
+    var on = { M: [], A: [] };
+    ev.forEach(function (e) {
+      if (e.k === "start") on[e.t] = e.on.slice(); if (e.k === "sub") { var z = on[e.t].indexOf(e.o); if (z >= 0) on[e.t][z] = e.i; }
+      if (e.k !== "punt" || e.res !== "downed" || e.r2) return; var l = on[e.t].filter(function (n) { return n !== e.p; }); if (l.length) e.r2 = R.w(l, function (n) { return has("teamsOnly", n) ? 6 : { WR: 3, RB: 2.5, TE: 1.5 }[grp(n)] || 0.6; });
+    });
+  }
+  /* Very rarely a back, a receiver or a tight end throws the pass: about once a season for each team, and since they are
+     not quarterbacks fewer than half are caught. It has its own dice and only changes who threw it, so the play and the score come out
+     the same. The same goes for fake punts before December 30, 2026: about half of the passes are runs instead. */
+  function tricks(ev, R) {
+    var on = { M: [], A: [] }, thrown = { M: 0, A: 0 }, used = {}, W = { WR: 3, RB: 3, TE: 0.8 };
+    ev.forEach(function (e) {
+      if (e.k === "start") on[e.t] = e.on.slice(); if (e.k === "sub") { var z = on[e.t].indexOf(e.o); if (z >= 0) on[e.t][z] = e.i; }
+      if (e.fake && (e.k === "c" || e.k === "i")) { // a fake punt that is run, by the punter or somebody in front of him
+        if (R() > 0.55) return; var run = on[e.t].filter(function (n) { return grp(n) === "RB" || grp(n) === "WR"; }), them = on[e.t === "M" ? "A" : "M"]; if (R() < 0.6 && run.length) e.p = R.pick(run); if (e.k === "i") { e.y = 0; e.d = R.pick(them); } e.k = "r"; delete e.r; return;
+      }
+      if ("cix".indexOf(e.k) < 0 || e.fake) return; var x = R(), late = e.q > 4 || e.q === 4 && e.c < 150;
+      if (!thrown[e.t]++ || used[e.t] || late || !e.at || e.at.dn > 2 || e.at.pos < 25 || !e.r || P[e.p].pos !== "QB") return;
+      if (x > (e.k === "c" ? e.y >= 12 ? 0.002 : 0.0012 : e.k === "i" ? 0.0045 : 0.012)) return; var l = on[e.t].filter(function (n) { return n !== e.p && n !== e.r && W[grp(n)]; }); if (!l.length) return;
+      e.from = e.p; e.p = R.w(l, function (n) { return W[grp(n)]; }); used[e.t] = 1;
+    });
+  }
+  function base(c) {
+    var p = game(c), n, x, plays; if (!p.cut) return p;
+    for (n = 0; n < 400; n++) { x = game(c, n); plays = x.ev.length - p.ev.length; if (x.M === p.M && x.A === p.A && x.ot === p.ot && plays > 5 && JSON.stringify(x.inj) === JSON.stringify(p.inj)) return x; } return p;
+  }
+  function game(c, tail) {
     var R = rng(c.seed), R2 = rng(c.seed + "|fumble returns"), T = { M: c.M, A: c.A }, D = { M: depth(c.M.ids, c.M.R), A: depth(c.A.ids, c.A.R) }, ev = [], hurt = {}, inj = [], on = { M: null, A: null }, sc = { M: 0, A: 0 }, q = 1, clk = 900, t, pos, dn, dist, over = false, mode = { M: {}, A: {} }, form = {}, wx = c.wx || {}, tb = c.y < 2019 ? 20 : 25, tussle = false, snapped = { M: 0, A: 0 }, hot = 0, ot = 0, first = null, had = {}, thrown = {};
     var O = function (s) { return s === "M" ? "A" : "M"; };
     ["M", "A"].forEach(function (s) { form[s] = (s === "M" ? 1 : -1) * c.adv / 2 + (s === c.home ? 1 : -1) + R.g(0, 3.2); T[s].ids.forEach(function (n) { form[n] = R.g(0, 3); }); });
@@ -148,7 +178,9 @@ var AFL = (function () {
       if (ret) { m.rt = ok(d.ret) ? d.ret : bench[0] || m.w2; l[0] = m.rt; bench = bench.filter(function (n) { return n !== m.rt; }); } else if (kind === "block") l[0] = take(["OL", "TE"]); else l[0] = ok(first) ? first : d.qb;
       FIT[kind].forEach(function (g, i) { var stay = start[i + 1], n = kind !== "fg" && R() < 0.09 && ok(stay) && l.indexOf(stay) < 0 ? stay : take(g); l.push(n); if (n) bench = bench.filter(function (z) { return z !== n; }); });
       start.slice(1).sort(function (a, b) { return (cnt[a] || 0) - (cnt[b] || 0) || (a < b ? -1 : 1); }).concat(start[0]).forEach(function (n) { var z = l.indexOf(null); if (z >= 0 && ok(n) && l.indexOf(n) < 0) l[z] = n; }); // not enough backups
-      put(s, l); cnt.n++; on[s].forEach(function (n) { cnt[n] = (cnt[n] || 0) + 1; }); return l[0];
+      var out = l.slice(); if (kind === "fg") { // the punter holds. He takes the last lineman's place, or the backup quarterback does it when the punter is hurt or kicking
+        var h = [d.p].concat(d.qb2, [d.qb]).filter(function (n) { return ok(n) && l.indexOf(n) < 0; })[0]; if (h) out[6] = h; }
+      put(s, out); cnt.n++; var here = on[s].slice(); if (out[6] !== l[6] && l[6]) here[6] = l[6]; here.forEach(function (n) { cnt[n] = (cnt[n] || 0) + 1; }); return l[0];
     }
     /* ---------- small helpers ---------- */
     function tick(sec) { clk -= sec; if (clk < 0) clk = 0; }
@@ -183,20 +215,30 @@ var AFL = (function () {
       if (q !== 4 || rest[s] || !(gap >= 24 || gap >= 17 && clk < 420)) return; b = d.qb2.filter(function (n) { return ok(n) && P[n].pos === "QB" && !has("defOnly", n); })[0]; if (!b || R() > 0.65) { rest[s] = "no"; return; }
       rest[s] = d.qb; if (d.lb === d.qb) d.lb = b; d.qb = b;
     }
-    function begin(s) { blowout("M"); blowout("A"); t = s; dn = 1; dist = Math.min(10, 100 - pos); rotate(s); rotate(O(s)); had[s] = 1; }
+    function begin(s) { blowout("M"); blowout("A"); t = s; dn = 1; dist = Math.min(10, 100 - pos); rotate(s); rotate(O(s)); had[s] = 1; otTurn(s); }
     function fgOdds(s, k, yd) { var a = P[k].pos === "K" || has("dual", k) ? r(s, k, 0) : 55, w = (wx.rain ? 0.35 : 0) + (wx.snow ? 0.7 : 0) + (wx.wind ? 0.6 : 0); if (has("weather", k)) w *= 3; var z = 3.05 - 0.105 * (yd - 30) + (a - 80) * 0.045 - w; return 1 / (1 + M.exp(-z)); }
     function range(s) { var k = D[s].k; return 53 + (r(s, k, 1) - 76) * 0.35 - (wx.wind || wx.snow ? 4 : 0); }
     function touchdown(s) {
-      score(s, 6); ev[ev.length - 1].sc = { M: sc.M, A: sc.A };
-      if (q > 4) { finish(); return; } if (q === 4 && clk <= 0 && sc[s] > sc[O(s)]) return; 
-      var df = sc[s] - sc[O(s)], two = q === 4 && clk < 600 && (df === -2 || df === -5 || df === 1 || df === 5 || df === -10 || df === -8 && clk < 420);
+      var lead = sc[s] - sc[O(s)], answer = false; score(s, 6); ev[ev.length - 1].sc = { M: sc.M, A: sc.A };
+      if (q > 4) {
+        if (!both || ph === 2) { finish(); return; }
+        if (s === first) { if (ph === 1) { finish(); return; } } // taken away from the second team
+        else { if (ph === 0 && lead === 0 || lead + 6 > 0) { finish(); return; } answer = true; } }
+      if (q === 4 && clk <= 0 && sc[s] > sc[O(s)]) return; 
+      var df = sc[s] - sc[O(s)], two = q === 4 && clk < 600 && (df === -2 || df === -5 || df === 1 || df === 5 || df === -10 || df === -8 && clk < 420) || answer && (df === -2 || df === -1 && R() < 0.4);
       if (two) {
         t = s; pos = 98; dn = 1; dist = 2; unit(s, "off"); unit(O(s), "def"); var run = R() < 0.4, w = R.w([on[s][1], on[s][2], on[s][3], on[s][4]], function (n) { return r(s, n, 0); }), good = R() < 0.47;
         if (run) add({ k: "two", t: s, p: on[s][1], run: 1, good: good }); else add({ k: "two", t: s, p: on[s][0], r: w, good: good }); if (good) score(s, 2);
       } else { t = s; var k = special(s, "fg"); special(O(s), "block"); var g = R() < (c.y < 2015 ? 0.99 : Math.min(0.975, fgOdds(s, k, 33) + 0.03)), bl = !g && R() < 0.2; add({ k: "xp", t: s, p: k, good: g, res: g ? "" : bl ? "blocked" : R() < 0.5 ? "wide left" : "wide right" }); if (g) score(s, 1); }
-      ev[ev.length - 1].sc = { M: sc.M, A: sc.A }; kickoffNext = s;
+      ev[ev.length - 1].sc = { M: sc.M, A: sc.A }; if (answer) { ph = 2; if (sc.M !== sc.A) { finish(); return; } } kickoffNext = s;
     }
     var kickoffNext = null;
+    /* Overtime by the NFL's rules since 2025, for games on or after AFL_SETTINGS.newOvertime. ph: 0 the first team's turn, 1 the
+       second team's turn, 2 the next score wins. Older games keep the rules they were played with, where any score won. */
+    var both = !!c.bothTurns, ph = 0, cut = false;
+    function otTurn(s) { // somebody new has the ball
+      if (!both || q < 5) return; if (ph === 0 && s !== first) ph = 1; else if (ph === 1 && s === first) { ph = 2; if (sc.M !== sc.A) finish(); }
+    }
     function finish() { over = true; }
     function turnover(s) { pos = 100 - pos; pos = Math.max(1, Math.min(99, pos)); begin(O(s)); }
     function returnTD(s, n, k) { ev[ev.length - 1].dtd = n; touchdown(s); }
@@ -208,7 +250,7 @@ var AFL = (function () {
       if (dn > 4) { e.down = 1; pos = 100 - pos; begin(O(s)); } state(e); return false;
     }
     function burn(kind) { // seconds between snaps
-      var df = sc[t] - sc[O(t)], hurry = clk < 150 && (q === 2 || q === 4 && df <= 0) || q === 4 && df < -8 && clk < 420, slow = q === 4 && df > 0 && clk < 330;
+      var df = sc[t] - sc[O(t)], hurry = clk < 150 && (q === 2 || q === 4 && df <= 0 || both && q > 4 && !c.po && df <= 0) || q === 4 && df < -8 && clk < 420, slow = q === 4 && df > 0 && clk < 330;
       if (kind === "inc") return 6 + R() * 4; if (hurry) return 13 + R() * 9; if (slow) return 40 + R() * 5; return 32.5 + R() * 14;
     }
     function fumble(s, n, tk, more) { // after a play. true when the ball is lost
@@ -225,12 +267,15 @@ var AFL = (function () {
       if ((q === 4 && df > 0 && clk < 42 * (5 - dn) - 25 && dn < 4) || (q === 2 && clk < 25 && pos < 45 && dn < 4)) { unit(s, "off"); unit(u, "def"); tick(q === 2 ? 25 : 41); pos = Math.max(1, pos - 1); dist++; dn++; state(add({ k: "k", t: s, p: on[s][0], y: 0 })); return; }
       /* last kick of the half */
       if (clk < 12 && (q === 2 || q === 4 && df <= 0 && df >= -3) && fgd <= range(s) + 6) { fieldGoal(s, u, fgd); return; }
-      if (q > 4 && fgd <= range(s) + 4 && clk < 16) { fieldGoal(s, u, fgd); return; }
-      if (q > 4 && fgd < 36 && dn >= 3) { fieldGoal(s, u, fgd); return; }
+      var chase = both && q > 4 && ph === 1 && df < 0; // score now or lose
+      if (both && q > 4 && !c.po && df <= 0 && df >= -3 && clk < 34 && fgd <= range(s) + 2) { fieldGoal(s, u, fgd); return; } // time is running out
+      if (q > 4 && !(chase && (df < -3 || clk >= 16 || c.po)) && fgd <= range(s) + 4 && clk < 16) { fieldGoal(s, u, fgd); return; }
+      if (q > 4 && fgd < 36 && dn >= 3 && !(chase && (df < -3 || dn < 4))) { fieldGoal(s, u, fgd); return; }
       if (dn === 4) {
         var need = late && df < 0 && (df < -3 || fgd > range(s)), go = need || dist <= 1 && pos > 45 && R() < 0.62 || dist <= 3 && pos > 58 && fgd > range(s) - 4 && R() < 0.75 || dist <= 2 && pos > 90 && R() < 0.35 || dist <= 6 && pos > 60 && fgd > range(s) && R() < 0.5;
         if (need && df >= -3 && clk > 150) go = false; if (q === 4 && df > 0 && df < 4 && clk < 120 && fgd < range(s)) go = false;
-        if (!go) { if (fgd <= range(s) + R.g(0, 1.5)) { fieldGoal(s, u, fgd); return; } punt(s, u); return; }
+        if (chase) go = df < -3 || fgd > range(s) + 2;
+        if (!go) { if (chase || fgd <= range(s) + R.g(0, 1.5)) { fieldGoal(s, u, fgd); return; } punt(s, u); return; }
       }
       unit(s, "off"); unit(u, "def"); snapped[s] = 1; var qb = on[s][0], rb = on[s][1];
       /* flags before or during the play */
@@ -275,11 +320,16 @@ var AFL = (function () {
     function fieldGoal(s, u, yd) {
       var k = special(s, "fg"); special(u, "block"); var g = R() < fgOdds(s, k, yd), e; tick(5);
       e = add({ k: "fg", t: s, p: k, y: yd, good: g, res: g ? "" : R.pick(["wide left", "wide right", "wide left", "wide right", yd > 48 ? "short" : "blocked"]), at: { dn: dn, dist: dist, pos: pos } });
-      if (g) { score(s, 3); e.sc = { M: sc.M, A: sc.A }; if (q > 4 && (had[u] || first !== s)) { finish(); return; } kickoffNext = s; return; } pos = Math.min(pos, 93) - 7; if (pos < 1) pos = 1; if (pos > 80) pos = 80; turnover(s); state(e);
+      if (g) { score(s, 3); e.sc = { M: sc.M, A: sc.A }; if (q > 4 && (both ? ph === 2 || sc[s] > sc[u] && s !== first : had[u] || first !== s)) { finish(); return; } if (q > 4 && both && s !== first) ph = 2; kickoffNext = s; return; } pos = Math.min(pos, 93) - 7; if (pos < 1) pos = 1; if (pos > 80) pos = 80; turnover(s); state(e);
     }
     function punt(s, u) {
       var k = special(s, "punt"), at = { dn: dn, dist: dist, pos: pos }; special(u, "pr"); var rt = mode[u].rt, e;
-      if (has("fake", k) && R() < 0.03 && dist < 9) { var w = R.pick([on[s][2], on[s][3], on[s][4]].filter(function (n) { return !has("teamsOnly", n); })), good = R() < 0.62, y = good ? dist + Math.floor(R() * 9) : 0; tick(9); e = add({ k: good ? "c" : "i", t: s, p: k, r: w, y: y, fake: 1, at: at, d: good ? tackler(u, "ret") : null }); gain(s, Math.min(y, 100 - pos), e); return; }
+      if (c.bothTurns) { // since December 30, 2026 either team can fake it, but it is rare and works about half the time
+        if (dist <= 5 && pos >= 30 && pos < 75 && !(q > 3 && sc[s] > sc[u]) && R() < (has("fake", k) ? 0.03 : 0.012)) {
+          tick(8); if (R() < 0.65) { var who = [on[s][1], on[s][2], on[s][3]].filter(function (n) { return grp(n) === "RB" || grp(n) === "WR"; }), b = R() < 0.4 || !who.length ? k : R.pick(who), ok2 = R() < 0.62 - dist * 0.045, yy = ok2 ? dist + Math.floor(R() * R() * 14) : Math.floor(R() * (dist + 1)) - 1; yy = Math.min(yy, 100 - pos); e = add({ k: "r", t: s, p: b, y: yy, fake: 1, at: at, d: pos + yy >= 100 ? null : tackler(u, "ret") }); gain(s, yy, e); return; }
+          var w2 = R.pick([on[s][2], on[s][3], on[s][4]].filter(function (n) { return !has("teamsOnly", n); })), g2 = w2 && R() < 0.42, y3 = g2 ? Math.min(100 - pos, dist + Math.floor(R() * 9)) : 0; e = add({ k: g2 ? "c" : "i", t: s, p: k, r: w2 || on[s][4], y: y3, fake: 1, at: at, d: g2 && pos + y3 < 100 ? tackler(u, "ret") : null }); gain(s, y3, e); return;
+        }
+      } else if (has("fake", k) && R() < 0.03 && dist < 9) { var w = R.pick([on[s][2], on[s][3], on[s][4]].filter(function (n) { return !has("teamsOnly", n); })), good = R() < 0.62, y = good ? dist + Math.floor(R() * 9) : 0; tick(9); e = add({ k: good ? "c" : "i", t: s, p: k, r: w, y: y, fake: 1, at: at, d: good ? tackler(u, "ret") : null }); gain(s, Math.min(y, 100 - pos), e); return; }
       var y2 = draw(R, PU, (r(s, k, 0) - 78) / 40 - (wx.wind || wx.snow ? 0.25 : 0)); if (pos + y2 >= 100) y2 = R() < 0.3 + r(s, k, 1) * 0.006 ? Math.max(18, 99 - pos - Math.floor(R() * 12)) : 100 - pos;
       tick(9); if (pos + y2 >= 100) { pos = 80; e = add({ k: "punt", t: s, p: k, y: y2, res: "tb", at: at }); turnover(s); state(e); return; }
       var land = pos + y2; if (R() < 0.46 || land > 90) { pos = land; e = add({ k: "punt", t: s, p: k, y: y2, res: land > 88 || R() < 0.4 ? "downed" : R() < 0.5 ? "fc" : "out", r: rt, at: at }); turnover(s); state(e); return; }
@@ -293,17 +343,16 @@ var AFL = (function () {
       if (clk <= 0) {
         if (q === 1 || q === 3) { add({ k: "endq" }); q++; clk = 900; continue; }
         if (q === 2) { add({ k: "half" }); q = 3; clk = 900; kickoffNext = O(kick); continue; }
-        if (sc.M !== sc.A) { add({ k: "endq" }); break; }
+        if (sc.M !== sc.A && !(both && c.po && q > 4 && ph < 2)) { add({ k: "endq" }); break; } // a playoff overtime goes on until both have had the ball
         if (q > 4 && !c.po) { add({ k: "endq" }); break; } // a tie: only one overtime in the regular season
-        add({ k: "endq" }); q++; clk = c.po || c.y < 2017 ? 900 : 600; if (q === 5) { kickoffNext = R() < 0.5 ? "M" : "A"; first = O(kickoffNext); had = {}; } continue;
+        add({ k: "endq" }); q++; clk = c.po || c.y < 2017 ? 900 : 600; if (q === 5) { kickoffNext = R() < 0.5 ? "M" : "A"; first = O(kickoffNext); had = {}; ph = 0; } continue;
       }
       if (kickoffNext) { var s0 = kickoffNext; kickoffNext = null; kickoff(s0); continue; }
-      if (q > 4 && sc.M !== sc.A && had.M && had.A && t !== first) { finish(); break; }
+      if (!both && q > 4 && sc.M !== sc.A && had.M && had.A && t !== first) { cut = true; if (tail === undefined) { finish(); break; } R = rng(c.seed + "|last chance|" + tail); both = true; ph = 1; }
       var before = t, wasQ = q, l0 = sc.M + "-" + sc.A; snap();
-      if (q > 4 && !over && sc.M !== sc.A && before !== first && (t !== before || kickoffNext)) finish();
-      if (q > 4 && !over && sc.M !== sc.A && before === first && false) finish();
+      if (!both && q > 4 && !over && sc.M !== sc.A && before !== first && (t !== before || kickoffNext)) finish();
     }
-    add({ k: "final" }); ev = drives(ev); return { ev: ev, M: sc.M, A: sc.A, ot: q - 4 > 0 ? q - 4 : 0, inj: inj };
+    add({ k: "final" }); ev = drives(ev); return { ev: ev, M: sc.M, A: sc.A, ot: q - 4 > 0 ? q - 4 : 0, inj: inj, cut: cut };
   }
 
   function drives(ev) { // a summary line after every possession

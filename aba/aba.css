@@ -166,3 +166,6 @@
 .scale em { display: block; font-style: normal; margin-top: 5px; } .scale .me em { font-weight: bold; text-decoration: underline; text-underline-offset: 3px; } .scale small { display: block; font-size: .74rem; opacity: .8; }
 .pin { position: absolute; top: -9px; width: 0; height: 0; margin-left: -6px; border: 6px solid transparent; border-top: 8px solid currentColor; border-bottom: 0; }
 @media (prefers-color-scheme: dark) { .stat-tip { background: #14211a; color: var(--bg-cream); } }
+
+/* awards */
+.aw td { vertical-align: top; } .aw .wrap { white-space: normal; min-width: 260px; }

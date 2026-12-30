@@ -428,13 +428,34 @@ var ABALeague = (function () {
     var h = cur.rec[g.h], a = cur.rec[g.a], hw = g.hs > g.as, c = ABA_TEAMS[g.h].conf === ABA_TEAMS[g.a].conf;
     h.pf += g.hs; h.pa += g.as; a.pf += g.as; a.pa += g.hs;
     if (hw) { h.w++; h.hw++; a.l++; a.al++; if (c) { h.cw++; a.cl++; } } else { a.w++; a.aw++; h.l++; h.hl++; if (c) { a.cw++; h.cl++; } }
+    [[h, g.a, hw], [a, g.h, !hw]].forEach(function (x) { var v = x[0].vs = x[0].vs || {}; v = v[x[1]] = v[x[1]] || [0, 0]; v[x[2] ? 0 : 1]++; });
     [[h, hw], [a, !hw]].forEach(function (x) { x[0].st = x[1] ? Math.max(1, x[0].st + 1) : Math.min(-1, x[0].st - 1); x[0].l10.push(x[1] ? 1 : 0); if (x[0].l10.length > 10) x[0].l10.shift(); });
   }
 
+  /* ---------- ties, by the NBA's rules, starting in 2026-27 ----------
+     Record against each other, then conference record, record against playoff teams in the conference and then in the other
+     one, and point difference. When somebody comes out ahead or drops out, the rest start over from the top.
+     (The ABA has no divisions, so those steps are skipped.) Earlier seasons keep the order they were played with. */
+  function pctOf(w, l) { return w + l ? w / (w + l) : 0; }
+  function against(r, ids) { var w = 0, l = 0; ids.forEach(function (i) { var v = r.vs && r.vs[i]; if (v) { w += v[0]; l += v[1]; } }); return pctOf(w, l); }
+  function topEight(cur, conf) { // everybody with a playoff record, ties for eighth included
+    var l = ABA_TEAMS.map(function (x, i) { return i; }).filter(function (i) { return ABA_TEAMS[i].conf === conf; }), p = function (i) { return pctOf(cur.rec[i].w, cur.rec[i].l); }, line = l.map(p).sort(function (a, b) { return b - a; })[7]; return l.filter(function (i) { return p(i) >= line - 1e-9; });
+  }
+  function breakTies(cur, G) { // tied teams, best first
+    var o = [], left = G.slice(), W = topEight(cur, "W"), E = topEight(cur, "E");
+    while (left.length) {
+      var g = left.slice(); while (g.length > 1) {
+        var ids = g.map(function (x) { return x.i; }), mine = ABA_TEAMS[ids[0]].conf, n = g.length, st = [function (x) { return against(x.r, ids); }, function (x) { return pctOf(x.r.cw, x.r.cl); }, function (x) { return against(x.r, mine === "W" ? W : E); }, function (x) { return against(x.r, mine === "W" ? E : W); }, function (x) { return x.r.pf - x.r.pa; }];
+        for (var k = 0; k < st.length && g.length === n; k++) { var v = g.map(st[k]), m = Math.max.apply(null, v); g = g.filter(function (x, j) { return m - v[j] < 1e-9; }); } if (g.length === n) g = [g.sort(function (a, b) { return a.i - b.i; })[0]];
+      }
+      o.push(g[0]); left = left.filter(function (x) { return x !== g[0]; });
+    } return o;
+  }
   /* ---------- standings ---------- */
   function table(cur, conf) {
     var t = []; ABA_TEAMS.forEach(function (x, i) { if (!conf || x.conf === conf) { var r = cur.rec[i], g = r.w + r.l; t.push({ i: i, name: x.name, r: r, pct: g ? r.w / g : 0 }); } });
     t.sort(function (a, b) { return b.pct - a.pct || b.r.w - a.r.w || (b.r.cw - b.r.cl) - (a.r.cw - a.r.cl) || (b.r.pf - b.r.pa) - (a.r.pf - a.r.pa) || a.i - b.i; });
+    if (conf && cur.y >= 2026) { var by = [], z = 0; while (z < t.length) { var e = z + 1; while (e < t.length && Math.abs(t[e].pct - t[z].pct) < 1e-9) e++; by = by.concat(e - z > 1 ? breakTies(cur, t.slice(z, e)) : [t[z]]); z = e; } t = by; }
     if (conf) t.forEach(function (x, n) {
       x.seed = n + 1; x.gb = ((t[0].r.w - x.r.w) + (x.r.l - t[0].r.l)) / 2; x.pts = 2 * x.r.w - x.r.l;
       var done = x.r.w + x.r.l === 82;
@@ -453,6 +474,7 @@ var ABALeague = (function () {
   function mkSeries(S, r, conf, hi, lo, d) { return { r: r, conf: conf, hi: hi.t, lo: lo.t, hs: hi.s, ls: lo.s, w: [0, 0], games: [], first: d }; }
   function better(S, a, b) { // home court by record
     var x = S.cur.rec[a.t], y = S.cur.rec[b.t];
+    if (S.cur.y >= 2026 && x.w === y.w) { var h = x.vs && x.vs[b.t] || [0, 0]; if (h[0] !== h[1]) return h[0] > h[1] ? [a, b] : [b, a]; }
     return x.w !== y.w ? (x.w > y.w ? [a, b] : [b, a]) : (x.pf - x.pa >= y.pf - y.pa ? [a, b] : [b, a]);
   }
   function startPO(S, d) {

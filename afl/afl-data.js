@@ -1,5 +1,6 @@
 /* AFL DATA - teams, players and staff. Everything here is safe to edit. */
 var AFL_SETTINGS = {
+  newOvertime: "2026-12-30", // both teams get the ball in overtime from this day on. Earlier games stay as they were played
   seed: "stuffed-football-2012",       // a new seed gives a completely different made-up history
   timezone: "America/Los_Angeles",     // a new day starts at midnight here
   otherTeamName: "Other Team"          // the players the 49ers face every week, whatever team they are playing as

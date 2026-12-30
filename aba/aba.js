@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var L = ABALeague, T = ABA_TEAMS, OTN = ABA_SETTINGS.otherTeamName, DOG = L.DOG, S, el = document.getElementById("aba"), nav = document.getElementById("aba-nav");
-  var PAGES = [["today", "Today"], ["scores", "Scores"], ["schedule", "Schedule"], ["standings", "Standings"], ["stats", "Stats"], ["playoffs", "Playoffs"], ["rosters", "Rosters"], ["players", "Players"], ["transactions", "Transactions"], ["history", "History"]];
+  var PAGES = [["today", "Today"], ["scores", "Scores"], ["schedule", "Schedule"], ["standings", "Standings"], ["stats", "Stats"], ["playoffs", "Playoffs"], ["rosters", "Rosters"], ["players", "Players"], ["transactions", "Transactions"], ["awards", "Awards"], ["history", "History"]];
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   var where = "", seen = {}, stop = null, statMode = "game", statPO = false, playerPO = false, sortBy = "PPG", scoreDay = null;
   try { seen = JSON.parse(localStorage.getItem("aba-seen") || "{}") || {}; } catch (e) { seen = {}; }
@@ -220,7 +220,7 @@
   }
   function standings(y) {
     var c = ABA_REAL[y] ? null : getSeason(y);
-    el.innerHTML = '<div class="aba-bar"><h2>Standings</h2>' + picker("standings", y, true) + "</div><section>" + standTable(c, "W", false, y) + "</section><section>" + standTable(c, "E", false, y) + '</section><p class="soft">* clinched a playoff spot. # eliminated. The line marks the top eight. M counts down to clinching: it drops with each win, or each loss by the ninth-place team. E counts down to elimination.</p>';
+    el.innerHTML = '<div class="aba-bar"><h2>Standings</h2>' + picker("standings", y, true) + "</div><section>" + standTable(c, "W", false, y) + "</section><section>" + standTable(c, "E", false, y) + '</section><p class="soft">* clinched a playoff spot. # eliminated. The line marks the top eight. M counts down to clinching: it drops with each win, or each loss by the ninth-place team. E counts down to elimination.' + (y >= 2026 ? " Teams with the same record are ranked by the NBA's tiebreakers, starting with their games against each other." : "") + '</p>';
   }
 
   /* ---------- stats ---------- */
@@ -518,6 +518,25 @@
       return ids.reduce(function (m, n) { return Math.max(m, c[1](S1.p[n][0], S1.p[n][1])); }, -1);
     });
   }
+  /* ---------- awards, picked from the numbers once a regular season is over ----------
+     MVP and the All-ABA teams: wins above replacement plus a little for scoring. Defense: steals, blocks and rebounds, less fouls.
+     Since 2023-24 a player needs 65 games for any of them, like the NBA. Before that, half the season. */
+  var AW = {};
+  function regOver(y) { var c = REALG[y] ? null : getSeason(y); return !c || c !== S.cur || c.champ !== null || !!(c.series && c.series.length); }
+  function awards(y) {
+    if (AW[y] !== undefined) return AW[y]; if (!regOver(y)) return AW[y] = null; var P1 = seasonLines(y).p, g = seasonLines(y).g, min = y >= 2023 ? 65 : g / 2;
+    var l = Object.keys(P1).map(function (n) { var t = P1[n][0], a = t.adv || { w: NaN }, k = t[0] || 1; return { id: n, g: t[0], gs: t[1], mp: t[2] / 60 / k, v: a.w + 0.25 * t[13] / k, d: (1.5 * t[14] + 1.7 * t[15] + 0.22 * t[9] - 0.15 * t[12]) / k, t: t }; }).filter(function (x) { return x.v === x.v && x.mp >= 10; }), ok = l.filter(function (x) { return x.g >= min; });
+    var top = function (a, k) { return a.slice().sort(function (p, q) { return q[k] - p[k]; }); }, six = top(ok.filter(function (x) { return x.gs < x.g / 2; }), "v")[0], left = top(ok, "v"), team = function () {
+      var take = function (re, n) { var o = left.filter(function (x) { return re.test(posOf(x.id)); }).slice(0, n); left = left.filter(function (x) { return o.indexOf(x) < 0; }); return o; }, G = take(/^(PG|SG|G)$/, 2), C = take(/^C$/, 1), F = take(/^(SF|PF|F|F\/C)$/, 2); return G.concat(F, C).map(function (x) { return x.id; }); };
+    return AW[y] = { mvp: top(ok, "v")[0].id, dpoy: top(ok, "d")[0].id, six: six ? six.id : null, t1: team(), t2: team() };
+  }
+  function awardYears() { return moveYears().filter(function (y) { return awards(y); }).reverse(); }
+  function awLine(id, y, k) { var t = seasonLines(y).p[id][0], f = function (i) { return n1(t[i] / t[0]); }; return k === "d" ? f(14) + " STL, " + f(15) + " BLK, " + n1((t[9] + t[10]) / t[0]) + " REB" : f(13) + " PTS, " + n1((t[9] + t[10]) / t[0]) + " REB, " + f(11) + " AST"; }
+  function awardsPage() {
+    var ys = awardYears(), cellA = function (id, y, k) { return '<td class="l">' + (id ? plink(id) + '<br><span class="soft">' + awLine(id, y, k) + "</span>" : "") + "</td>"; };
+    el.innerHTML = '<section><h2>Awards</h2><div class="scroll"><table class="t aw"><tr><th>Season</th><th class="l">Most Valuable Player</th><th class="l">Defensive Player of the Year</th><th class="l">Sixth Man of the Year</th></tr>' + ys.map(function (y) { var a = awards(y); return '<tr><td><a href="#stats/' + y + '">' + L.label(y) + "</a></td>" + cellA(a.mvp, y) + cellA(a.dpoy, y, "d") + cellA(a.six, y) + "</tr>"; }).join("") + '</table></div></section><section><h2>All-ABA teams</h2><div class="scroll"><table class="t aw"><tr><th>Season</th><th class="l">First team</th><th class="l">Second team</th></tr>' +
+      ys.map(function (y) { var a = awards(y), li = function (l) { return '<td class="l wrap">' + l.map(function (n) { return plink(n) + ' <span class="soft">' + posOf(n) + "</span>"; }).join(", ") + "</td>"; }; return "<tr><td>" + L.label(y) + "</td>" + li(a.t1) + li(a.t2) + "</tr>"; }).join("") + '</table></div></section><p class="soft">Picked from the regular season numbers. ' + (awards(S.y) ? "" : "This season's awards come out when the regular season ends. ") + "Since 2023-24 a player needs 65 games to win one, like in the NBA.</p>";
+  }
   function honors(id) {
     var h = [], add = function (l, name) { if (l.length) h.push((l.length > 1 ? l.length + "x " : "") + name + (l.length < 4 ? " (" + l.join(", ") + ")" : "")); };
     add(seasons().filter(function (c) { return c.champ === DOG && c.po.D[id]; }).map(function (c) { return c.y + 1; }), "ABA Champ");
@@ -525,6 +544,7 @@
       var k = BR[0][1].map(function (c) { return c[0]; }).indexOf(z[0]), f = BR[0][1][k][1], ys = seasons().filter(function (c) { return c !== S.cur; }).map(function (c) { return c.y; }).concat(REAL).sort();
       add(ys.filter(function (y) { var x = seasonLines(y).p[id], m = leaders(y, 0)[k]; return x && x[0][0] >= 0.6 * seasonLines(y).g && f(x[0], x[1]) >= m; }).map(function (y) { return y + 1; }), z[1]);
     });
+    [["mvp", "MVP"], ["dpoy", "Defensive Player of the Year"], ["six", "Sixth Man of the Year"], ["t1", "All-ABA First Team"], ["t2", "All-ABA Second Team"]].reverse().forEach(function (z) { var n = h.length; add(awardYears().slice().reverse().filter(function (y) { var a = awards(y)[z[0]]; return a === id || a && a.indexOf && typeof a !== "string" && a.indexOf(id) >= 0; }).map(function (y) { return y + 1; }), z[1]); if (h.length > n) h.unshift(h.pop()); });
     return h.length ? '<ul class="honors">' + h.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>" : "";
   }
   /* ---------- jersey numbers, worked out season by season ---------- */
@@ -807,7 +827,7 @@
     if (!ABA_REAL[y] && !getSeason(y)) y = S.y;
     nav.innerHTML = PAGES.map(function (x) { return '<a href="#' + x[0] + '"' + (x[0] === p ? ' aria-current="page"' : "") + ">" + x[1] + "</a>"; }).join("");
     if (p === "schedule") { if (ABA_REAL[y]) realSchedule(y); else schedulePage(y); } else if (p === "standings") standings(y); else if (p === "stats") { if (MODES[h[2]]) statMode = h[2]; stats(y); } else if (p === "playoffs") playoffs(y);
-    else if (p === "scores") scoresPage(y, h[2]); else if (p === "rosters") rosters(y); else if (p === "transactions") transactions(h[1] === "all" ? "all" : moveYears().indexOf(+h[1]) >= 0 ? +h[1] : S.y); else if (p === "history") history(); else if (p === "players") playersPage(); else if (p === "player") player(h[1]); else if (p === "highs") highs(h[1]); else if (p === "game" && h[1] && h[1][0] === "R" && h[2] !== "watch") realGame(h[1]); else if (p === "game") game(h[1], h[2] === "watch"); else today();
+    else if (p === "scores") scoresPage(y, h[2]); else if (p === "rosters") rosters(y); else if (p === "transactions") transactions(h[1] === "all" ? "all" : moveYears().indexOf(+h[1]) >= 0 ? +h[1] : S.y); else if (p === "awards") awardsPage(); else if (p === "history") history(); else if (p === "players") playersPage(); else if (p === "player") player(h[1]); else if (p === "highs") highs(h[1]); else if (p === "game" && h[1] && h[1][0] === "R" && h[2] !== "watch") realGame(h[1]); else if (p === "game") game(h[1], h[2] === "watch"); else today();
   }
   el.addEventListener("change", function (e) {
     var da = e.target.dataset.act; if (da === "mvy") { open("transactions/" + e.target.value); return; } if (da === "mvt" || da === "mvp") { MV[da === "mvt" ? "team" : "who"] = e.target.value; route(); return; }

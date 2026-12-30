@@ -89,6 +89,8 @@ var AFLReplay = (function () {
   function yd(n) { return Math.abs(n) === 1 ? n + " yard" : n + " yards"; }
   function words(e, f, spot, team) {
     var p = e.p ? f(e.p) : "Someone", r = e.r ? f(e.r) : null, d = e.d ? f(e.d) : null, by = d ? " Tackled by " + d + "." : "", fd = e.fd && !e.td ? " First down." : "", tail = (e.down ? " Turnover on downs." : fd), td = e.td ? " Touchdown!" : "", x;
+    if (e.from) p = "Trick play! " + ({ WR: p + " takes the reverse from " + f(e.from) + ", stops and", TE: p + " takes a lateral from " + f(e.from) + " and" }[AFL.grp(e.p)] || p + " takes the handoff from " + f(e.from) + ", pulls up and");
+    var where = e.n && spot(e.n) ? " at the " + spot(e.n) : "";
     switch (e.k) {
       case "start": return team(e.t) + " lineup: " + e.on.map(f).join(", ");
       case "sub": return e.o ? f(e.i) + " in for " + f(e.o) : f(e.i) + " comes in";
@@ -96,10 +98,10 @@ var AFLReplay = (function () {
       case "r": x = e.fake ? "Fake punt! " + p : p; return (e.y > 0 ? x + " runs for " + yd(e.y) : e.y === 0 ? x + " runs for no gain" : x + " is stopped for a loss of " + -e.y) + "." + td + (e.sf ? " Safety!" : "") + (e.td ? "" : by) + tail;
       case "k": return p + " takes a knee.";
       case "c": x = (e.fake ? "Fake punt! " : "") + p + " passes to " + r; return (e.y > 0 ? x + " for " + yd(e.y) : e.y === 0 ? x + " for no gain" : x + " for a loss of " + -e.y) + "." + td + (e.td ? "" : by) + tail;
-      case "i": return (e.fake ? "Fake punt! " : "") + p + " incomplete to " + (r || "nobody") + (d ? ", broken up by " + d : "") + "." + tail;
-      case "x": return p + " is intercepted by " + (d || "the defense") + (e.y > 0 ? ", returned " + yd(e.y) : "") + "." + td + (e.d2 ? " Tackled by " + f(e.d2) + "." : "");
+      case "i": return (e.fake ? "Fake punt! " : "") + p + (e.from ? " throws" : "") + " incomplete to " + (r || "nobody") + (d ? ", broken up by " + d : "") + "." + tail;
+      case "x": return p + (e.from ? " throws, and it is intercepted by " : " is intercepted by ") + (d || "the defense") + (e.y > 0 ? ", returned " + yd(e.y) : "") + "." + td + (e.d2 ? " Tackled by " + f(e.d2) + "." : "");
       case "s": return p + " is sacked by " + (d || "the defense") + (e.d2 ? " and " + f(e.d2) : "") + " for a loss of " + -e.y + "." + (e.sf ? " Safety!" : "") + tail;
-      case "punt": if (e.res === "blocked") return p + "'s punt is blocked" + (d ? " by " + d : "") + "!" + (e.sf ? " Safety!" : ""); x = p + (e.noY ? " punts." : " punts " + yd(e.y) + "."); return x + (e.res === "ret" ? " " + r + " returns it " + (e.ry ? yd(e.ry) : "for no gain") + "." + td + by : e.res === "tb" ? " Touchback." : e.res === "fc" ? " Fair catch" + (e.r2 || r ? " by " + (e.r2 ? f(e.r2) : r) : "") + "." : e.res === "out" ? " Out of bounds." : " Downed" + (e.r2 ? " by " + f(e.r2) : "") + ".");
+      case "punt": if (e.res === "blocked") return p + "'s punt is blocked" + (d ? " by " + d : "") + "!" + (e.sf ? " Safety!" : ""); x = p + (e.noY ? " punts." : " punts " + yd(e.y) + "."); return x + (e.res === "ret" ? " " + r + " returns it " + (e.ry ? yd(e.ry) : "for no gain") + "." + td + by : e.res === "tb" ? " Touchback." : e.res === "fc" ? " Fair catch" + (e.r2 || r ? " by " + (e.r2 ? f(e.r2) : r) : "") + where + "." : e.res === "out" ? " Out of bounds" + where + "." : " Downed" + (e.r2 ? " by " + f(e.r2) : "") + where + ".");
       case "fg": return p + " " + e.y + "-yard field goal is " + (e.good ? "good!" : e.res === "blocked" ? "blocked" + (d ? " by " + d : "") + "!" + (e.td ? " " + r + " returns it " + yd(e.ry) + ". Touchdown!" : "") : "no good" + (e.res ? ", " + e.res : "") + ".");
       case "xp": return p + " extra point is " + (e.good ? "good." : e.res === "blocked" ? "blocked" + (e.ret2 ? " and returned for 2 points!" : "!") : "no good" + (e.res ? ", " + e.res : "") + ".");
       case "two": return "Two-point try: " + (e.run ? p + " runs, " : p + " to " + r + ", ") + (e.good ? "good!" : "no good.");
