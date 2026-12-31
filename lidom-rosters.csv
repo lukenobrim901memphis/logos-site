@@ -354,6 +354,7 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 44,P,Anderson Pilar,R,Tigres del Licey,Active
 46,P,Enyel De Los Santos,R,Tigres del Licey,Active
 47,P,Ofreidy Gómez,R,Tigres del Licey,Active
+48,P,José Lopez,L,Tigres del Licey,Active
 58,P,Michael Arias,R,Tigres del Licey,Active
 60,P,José Marte,R,Tigres del Licey,Active
 69,P,Carlos Contreras,R,Tigres del Licey,Active
@@ -363,7 +364,6 @@ Number,Position,First Name Last Name,Batting/Pitching hand,Team Name,Status
 79,P,Carlos Duran,R,Tigres del Licey,Active
 88,P,Angel Felipe,R,Tigres del Licey,Active
 98,P,Carlos Vargas,R,Tigres del Licey,Active
-,P,José Lopez,L,Tigres del Licey,Active
 21,C,Francisco Mejía,S,Tigres del Licey,Active
 61,C,Jommer Hernandez,R,Tigres del Licey,Active
 91,C,Korey Lee,R,Tigres del Licey,Active

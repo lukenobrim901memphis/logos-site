@@ -68,13 +68,20 @@ var ABA_ARRIVED = {
   "Parsnip": 2019, "Randolph": 2019, "Templeton": 2019, "Twiggles": 2019,
   "Edgar": 2020, "Eduardo": 2020, "Geathers": 2020, "Janchi Jr.": 2020, "Jonathan": 2020, "Jorge": 2020, "Nibbles": 2020,
   "Parsons": 2020, "Pebbles": 2020, "Rawls": 2020, "Webster": 2020,
-  "Chester": 2021
+  "Chester": 2021,
+  "Barry": 2026
+};
+
+/* Players who join partway through a season: the day they arrive and where they come from. They start as free agents
+   and any team can sign them. (To put one on a team right away add team: "D" for Dogville or "O" for the opponent.) Their year in ABA_ARRIVED is the year that season started. */
+var ABA_JOINED = {
+  "Barry": { date: "2026-12-30", from: "Oregon" }
 };
 
 /* Players with no real basketball stats on file. Leave {} to let the game give them their own
    random strengths, or set mpg (0 to 38, how big their role is) and team (D = Dogville, O = the opponent). */
 var ABA_EXTRA = {
-  "Tommy": { freeAgent: true },
+  "Tommy": { freeAgent: true }, "Barry": { mpg: 14, freeAgent: true },
   "Knot Ear Bunny": { mpg: 18, team: "D" }, "Otto the First": { mpg: 12, team: "D" },
   "Nounours": {}, "Epimenio": {}, "Piddles": {}, "Puffson": {},
   "Alfredo": {}, "Flopsy": {}, "Hanley": {}, "Leo": {}, "Trevor": {}, "Louis": {}, "Oswald": {}, "Wilbur": {},
@@ -95,7 +102,7 @@ var ABA_POS = {
   /* guesses, change these if they are wrong */
   "Alfredo": "PG", "Big Bear": "C", "Chester": "PG", "Geathers": "PF", "Hanley": "C", "Janchi Jr.": "SG", "Jonathan": "SF", "Knot Ear Bunny": "SF", "Oswald": "SG",
   "Otto the First": "SF", "Parsnip": "PF", "Parsons": "PF", "Pebbles": "C", "Randolph": "PF", "Rawls": "SG", "Roscoe": "SG", "Templeton": "SF", "Trevor": "SG",
-  "Webster": "C", "Wilbur": "PF"
+  "Webster": "C", "Wilbur": "PF", "Barry": "SF"
 };
 
 /* STORYLINES. "text" is just a note for you and does not show on the site. The rest changes how they play:
@@ -135,6 +142,7 @@ var ABA_STORY = {
   "Monkey": { text: "Had to start shooting 3s to stay in the league.", sticks: 0.45, threes: { 2012: 0.02, 2017: 0.03, 2018: 0.29, 2021: 0.42 } },
   "Pedro": { text: "Lefty big man who can shoot.", sticks: 0.5, lefty: 1, times: { p3: 1.5 }, plus: { f3: 0.02 } },
   "Lambey": { text: "Good offensive rebounder and midrange shooter who started taking more 3s in 2019.", mid: 1, threes: { 2012: 0.03, 2017: 0.05, 2018: 0.25, 2022: 0.33 }, times: { orb: 1.15 } },
+  "Barry": { text: "Tallish bear from Oregon. Rebounds well for a forward and does not shoot many 3s.", threes: { 2026: 0.08 }, times: { orb: 2, drb: 1.6 } },
   "Doogey": { text: "Old dog. Not a good shooter, but sticks around the league.", threes: { 2012: 0.03 }, sticks: 0.95, plus: { f2: -0.02, f3: -0.03 } }
 };
 
@@ -174,7 +182,7 @@ var ABA_FULL = {
   "Louis": "Louis the Seal", "Nibbles": "Nibbles the Sheep", "Nounours": "Nounours Bear", "Oswald": "Oswald Bunny", "Wilbur": "Wilbur Bunny",
   "Otto": "Otto Otter the Second", "Otto the First": "Otto Otter the First", "Parsnip": "Parsnip the Bear", "Parsons": "Parsons the Bear", "Pebbles": "Pebbles the Hippo",
   "Piddles": "Piddles the Bear", "Puffson": "Puffson the Bear", "Randolph": "Randolph the Deer", "Rawls": "Rawls the Bear", "Roscoe": "Roscoe the Red Panda",
-  "Templeton": "Templeton the Dog", "Twiggles": "Twiggles the Bunny", "Webster": "Webster the Lobster", "Poo Poo": "Poo Poo Panda"
+  "Templeton": "Templeton the Dog", "Twiggles": "Twiggles the Bunny", "Webster": "Webster the Lobster", "Poo Poo": "Poo Poo Panda", "Barry": "Barry the Bear"
 };
 
 /* League staff: name, photo. */
@@ -186,8 +194,8 @@ var ABA_STAFF = {
 };
 
 /* Photos in photos/ (name in lowercase with dashes, .webp). */
-var ABA_PHOTOS = "alfredo asterix bear bee-bear beep-bear big-bear boing boopsy boots bradley brown-doggey bruno bubbles bunny bunny-hop buttons carmel chester cloudy curly dogmatix doogey dr-bones easter-bunny edgar eduardo elephant epimenio flopsy fuzz-bear geathers gray-bear hamster hanley hoot huckle husky janchi janchi-jr jonathan jorge kanga knot-ear-bunny lambey leo little-bear lob louis lowley mad-bear magnet-dog magnet-monkey maynard milky monkey mr-dog nibbles nicholas nico norris nounours-bear octo oswald otto otto-the-first parsnip parsons pebbles pedro piddles ponzoe poo-poo-panda puffson randolph rawls roscoe ruff sally scratch sharky silly-monkey sniffles star stinky templeton tommy-turtle toots trevor tweet twiggles webster white-doggey wilbur yellow-doggey".split(" ");
-var ABA_PHOTO_NAME = { "Poo Poo": "poo-poo-panda", "Nounours": "nounours-bear", "Tommy": "tommy-turtle" };
+var ABA_PHOTOS = "alfredo asterix barry-the-bear bear bee-bear beep-bear big-bear boing boopsy boots bradley brown-doggey bruno bubbles bunny bunny-hop buttons carmel chester cloudy curly dogmatix doogey dr-bones easter-bunny edgar eduardo elephant epimenio flopsy fuzz-bear geathers gray-bear hamster hanley hoot huckle husky janchi janchi-jr jonathan jorge kanga knot-ear-bunny lambey leo little-bear lob louis lowley mad-bear magnet-dog magnet-monkey maynard milky monkey mr-dog nibbles nicholas nico norris nounours-bear octo oswald otto otto-the-first parsnip parsons pebbles pedro piddles ponzoe poo-poo-panda puffson randolph rawls roscoe ruff sally scratch sharky silly-monkey sniffles star stinky templeton tommy-turtle toots trevor tweet twiggles webster white-doggey wilbur yellow-doggey".split(" ");
+var ABA_PHOTO_NAME = { "Poo Poo": "poo-poo-panda", "Nounours": "nounours-bear", "Tommy": "tommy-turtle", "Barry": "barry-the-bear" };
 
 /* Real opening night rosters. out = injured on opening night. */
 var ABA_OPENING = {
@@ -630,7 +638,7 @@ var ABA_NUMBERS = {
   "Buttons": 52, "Yellow Doggey": 0, "Brown Doggey": 19, "Bee Bear": 31, "Huckle": 10, "Dogmatix": 51, "Ponzoe": 15, "Little Bear": 43, "Husky": 41, "Hoot": 53, "Pedro": 49, "Milky": 37, "Leo": 39,
   "Stinky": 99, "Epimenio": 48, "Norris": 47, "Nounours": 46, "Flopsy": 34, "Boing": 6, "Twiggles": 61, "Dr. Bones": 91, "Jorge": 75, "Eduardo": 8, "Louis": 66, "Lambey": 35, "Doogey": 12,
   "Alfredo": 30, "Big Bear": 72, "Chester": 1, "Geathers": 33, "Hanley": 56, "Janchi Jr.": 77, "Jonathan": 24, "Knot Ear Bunny": 25, "Oswald": 11, "Otto the First": 28, "Parsnip": 57, "Parsons": 85,
-  "Pebbles": 50, "Randolph": 32, "Rawls": 9, "Roscoe": 5, "Templeton": 14, "Trevor": 20, "Webster": 88, "Wilbur": 13
+  "Pebbles": 50, "Randolph": 32, "Rawls": 9, "Roscoe": 5, "Templeton": 14, "Trevor": 20, "Webster": 88, "Wilbur": 13, "Barry": 38
 };
 
 /* 8. HOTHEADS. How likely each player is to get a technical, from the real games (3 for anybody not listed). */

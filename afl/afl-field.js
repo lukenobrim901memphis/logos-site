@@ -37,11 +37,12 @@ var AFLField = (function () {
       if (job) {
         var t = Math.min(1, (now - job.t0) / job.ms); Object.keys(job.m).forEach(function (id) { if (men[id]) { var z = at(job.m[id], t); men[id].x = z.x; men[id].y = z.y; } });
         if (job.b) { var q = at(job.b, t); ball = q; if (job.hold) for (var i = 0; i < job.hold.length; i++) { var h = job.hold[i]; if (t >= h[0] && t < h[1] && men[h[2]]) { ball = { x: men[h[2]].x + o.r * (h[3] || 0.8), y: men[h[2]].y + o.r * 0.7, z: 0 }; } } }
+        if (job.fly) ball = job.fly(t);
         if (job.on) job.on(t, ball, men); while (job.cue.length && job.cue[0][0] <= t) job.cue.shift()[1](); if (t >= 1) { job = null; }
       }
       put(); var w = want(), d = w - cam.x; cam.x += d * (1 - Math.exp(-dt / 130)); if (Math.abs(d) < 0.05) cam.x = w; look(); if (job || Math.abs(d) >= 0.05) raf = requestAnimationFrame(frame);
     }
-    me.lay = lay; me.men = men;
+    me.at = at; me.lay = lay; me.men = men;
     me.ballAt = function () { return { x: ball.x, y: ball.y }; };
     me.size = function () { var w = svg.clientWidth || 800; cam.w = w < 640 ? o.near : o.W; svg.style.aspectRatio = cam.w + " / " + o.H; svg.style.setProperty("--px", cam.w / w); cam.x = want(); look(); };
     me.cast = function (list) { // list of [name, side]
@@ -56,12 +57,12 @@ var AFLField = (function () {
       l.forEach(function (z) { if (!z.f) { z.k[1] = Math.max(o.r, Math.min(o.W - o.r, z.k[1])); z.k[2] = Math.max(o.r, Math.min(o.H - o.r * 1.4, z.k[2])); } });
     };
     me.flush = function () {
-      if (job) { job.cue.forEach(function (c) { c[1](); }); var od = job; job = null; Object.keys(od.m).forEach(function (n) { if (men[n]) { var k = od.m[n][od.m[n].length - 1]; men[n].x = k[1]; men[n].y = k[2]; } }); if (od.end) ball = od.end; }
+      if (job) { job.cue.forEach(function (c) { c[1](); }); var od = job; job = null; Object.keys(od.m).forEach(function (n) { if (men[n]) { var k = od.m[n][od.m[n].length - 1]; men[n].x = k[1]; men[n].y = k[2]; } }); if (od.fly) { ball = od.fly(1); ball.z = 0; } else if (od.end) ball = od.end; }
     };
     me.run = function (ms, z) {
       me.flush();
       Object.keys(z.m).forEach(function (n) { if (men[n]) z.m[n].unshift([0, men[n].x, men[n].y]); }); if (z.b) z.b.unshift([0, ball.x, ball.y]);
-      job = { t0: performance.now(), ms: CALM ? 1 : Math.max(1, ms), m: z.m, b: z.b, hold: z.hold, on: z.on, cue: (z.cue || []).slice().sort(function (a, b) { return a[0] - b[0]; }), end: z.b ? { x: z.b[z.b.length - 1][1], y: z.b[z.b.length - 1][2], z: 0 } : null };
+      job = { t0: performance.now(), ms: CALM ? 1 : Math.max(1, ms), m: z.m, b: z.b, hold: z.hold, on: z.on, fly: z.fly, cue: (z.cue || []).slice().sort(function (a, b) { return a[0] - b[0]; }), end: z.b ? { x: z.b[z.b.length - 1][1], y: z.b[z.b.length - 1][2], z: 0 } : null };
       if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
     };
     me.jump = function (pos, b) { job = null; Object.keys(pos).forEach(function (n) { if (men[n]) { men[n].x = pos[n][0]; men[n].y = pos[n][1]; } }); if (b) ball = { x: b[0], y: b[1], z: 0 }; cam.x = want(); put(); look(); };

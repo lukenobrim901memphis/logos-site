@@ -172,8 +172,8 @@ var ABALeague = (function () {
   function note(S, d, type, text, who) { S.cur.txns.push({ date: d, type: type, text: text, who: who || [] }); }
 
   /* good years and down years: nobody ages, everybody bounces around */
-  function newForm(S, y) {
-    list(S).forEach(function (p) {
+  function newForm(S, y, only) {
+    (only || list(S)).forEach(function (p) {
       var R = A.rng(SEED + "|form|" + y + "|" + p.id), big = R() < 0.14 ? 1.9 : 1, o = p.f || { s: 0, r: 0 };
       var f = { s: clamp(0.35 * o.s + R.g(0, 0.85) * big, -2.6, 2.6), r: clamp(0.4 * o.r + R.g(0, 0.8), -2.4, 2.4) };
       var st = ABA_STORY[p.id] || {}; if (st.floor !== undefined) { f.s = Math.max(f.s, st.floor); f.r = Math.max(f.r, st.floor); } if (st.cap !== undefined) { f.s = Math.min(f.s, st.cap); f.r = Math.min(f.r, st.cap); }
@@ -199,7 +199,7 @@ var ABALeague = (function () {
     S.y = y;
     S.cur = { y: y, label: label(y), src: source(y), phase: "off", games: schedule(y), next: 0, rec: blankRec(), st: { D: {}, O: {} }, po: { D: {}, O: {} }, txns: [], e: {}, ctx: {}, series: null, round: 0, champ: null };
     Object.keys(ABA_GONE).forEach(function (n) { if (ABA_GONE[n].last < y && S.P[n]) { delete S.P[n]; note(S, d, "gone", n + ": " + ABA_GONE[n].why.charAt(0).toLowerCase() + ABA_GONE[n].why.slice(1), [n]); } });
-    var fresh = []; if (S.later) S.later = S.later.filter(function (p) { if (joins(p.id) !== y) return true; S.P[p.id] = p; return false; });
+    var fresh = []; if (S.later) S.later = S.later.filter(function (p) { if (joins(p.id) !== y || ABA_JOINED[p.id]) return true; S.P[p.id] = p; return false; });
     list(S).forEach(function (p) { if (p.wait === y && p.tm === "F") fresh.push(p.id); });
     if (!S.past) farewells(S, y, d);
     list(S).forEach(function (p) {
@@ -307,7 +307,7 @@ var ABALeague = (function () {
     }
     return w;
   }
-  function from(S, p) { var w = away(p.id, S.cur.phase === "off" && p.seen < S.y - 1 && (ABA_ARRIVED[p.id] || 2012) < S.y ? S.y - 1 : S.y); /* where he spent last season */ return p.cut === S.y || p.seen >= S.y ? "" : w === "D-League" ? " from the D-League" : " from a team in " + w; }
+  function from(S, p) { if (ABA_JOINED[p.id] && ABA_ARRIVED[p.id] === S.y) return ""; var w = away(p.id, S.cur.phase === "off" && p.seen < S.y - 1 && (ABA_ARRIVED[p.id] || 2012) < S.y ? S.y - 1 : S.y); /* where he spent last season */ return p.cut === S.y || p.seen >= S.y ? "" : w === "D-League" ? " from the D-League" : " from a team in " + w; }
   /* players a team has used this season, counting everyone on the roster now */
   function used(S, k) {
     var u = {}; Object.keys(S.cur.st[k]).forEach(function (id) { u[id] = 1; }); roster(S, k).forEach(function (p) { u[p.id] = 1; }); return u;
@@ -504,6 +504,16 @@ var ABALeague = (function () {
     return played;
   }
 
+  /* ---------- somebody new shows up in the middle of a season ---------- */
+  function arrivals(S, d) {
+    (S.later || []).slice().forEach(function (p) {
+      var J = ABA_JOINED[p.id]; if (!J || J.date !== d || !S.cur) return; S.later = S.later.filter(function (x) { return x !== p; }); S.P[p.id] = p; p.wait = 0; p.first = 0;
+      newForm(S, S.y, [p]); S.cur.e[p.id] = { e: p.e, s: p.f.score }; if (!J.team) { p.tm = "F"; note(S, d, "sign", "Newcomer " + p.id + " joins the league" + (J.from ? " from " + J.from : "") + " as a free agent", [p.id]); return; } var k = J.team, cut = roster(S, k).length < 15 ? null : roster(S, k).filter(function (x) { return !keep(S, x) && !lastC(S, k, x); }).pop() || roster(S, k).pop();
+      if (cut) { cut.ck = k; cut.cd = plus(d, 45); cut.cut = S.y; cut.tm = "F"; } p.side = k; p.tm = k; p.end = S.y + 2; p.stick = S.y; p.nw = plus(d, 21);
+      note(S, d, "sign", tname(k) + " signs " + p.id + (J.from ? " from " + J.from : "") + (cut ? " and waives " + cut.id : ""), cut ? [p.id, cut.id] : [p.id]);
+    });
+  }
+
   /* ---------- one calendar day ---------- */
   function step(S, d) {
     if (d.slice(5) === "06-28") newSeason(S, d);
@@ -541,7 +551,7 @@ var ABALeague = (function () {
     while (d < "2017-06-28") { step(B, d); d = plus(d, 1); }
     B.cur.final = finalRosters(B); B.seasons.push(B.cur);
     var S = start(); list(S).forEach(function (p) { var f = firstIn(B, p.id); if (f < 9999) p.first = f; }); S.seasons = B.seasons; S.pastRoster = B.cur.final; d = "2019-06-28";
-    while (d < today) { step(S, d); d = plus(d, 1); }
+    while (d < today) { arrivals(S, d); step(S, d); d = plus(d, 1); } arrivals(S, today);
     var C = JSON.parse(JSON.stringify({ P: S.P, y: S.y, pow: S.pow, cur: S.cur, edge: S.edge, left: S.left, queue: S.queue || [], trades: S.trades || [], churn: S.churn || [], tens: S.tens || [] })); C.seasons = S.seasons.slice();
     var tg = step(C, today);
     if (!S.cur || C.y !== S.y) { step(S, today); tg = []; C = S; }

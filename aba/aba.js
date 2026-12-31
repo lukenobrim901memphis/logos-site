@@ -21,8 +21,8 @@
     return '<img class="pic ' + cls + '" loading="lazy" alt="" src="' + (window.ABA_PHOTO_DATA ? ABA_PHOTO_DATA[sl] : "photos/" + sl + ".webp") + '">';
   }
   function face(id, cls) { return pic(slug(id), cls || "xs", id); }
-  function awayText(id, y) { var w = L.away(id, y); return w === "D-League" ? "D-League" : "played in " + w; }
-  function nowText(id) { var w = L.away(id, S.y); return w === "D-League" ? "in the D-League" : "playing in " + w; }
+  function awayText(id, y) { if (ABA_JOINED[id] && ABA_ARRIVED[id] === y) return "free agent"; var w = L.away(id, y); return w === "D-League" ? "D-League" : "played in " + w; }
+  function nowText(id) { if (ABA_JOINED[id] && ABA_ARRIVED[id] === S.y) return "new to the league" + (ABA_JOINED[id].from ? " from " + ABA_JOINED[id].from : ""); var w = L.away(id, S.y); return w === "D-League" ? "in the D-League" : "playing in " + w; }
   /* ---------- team colors ---------- */
   function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16); }); }
   function lum(c) { var v = c.map(function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; }
@@ -452,10 +452,10 @@
     if (t.who.length > 1 && (m = x.match(/^((?:(?! signs ).)*?) waives .* and /))) return "Waived by " + m[1];
     if (w[1] === id) return "Waived by " + w[0].split(" signs ")[0]; x = w[0];
     if (x.slice(-8 - id.length) === " waives " + id) return "Waived by " + x.slice(0, -8 - id.length);
-    if (x.indexOf("Newcomer " + id) === 0) return x.indexOf("free agent") > 0 ? "Joined the league as a free agent" : "Joined the league and signed with " + x.split(" signs with ")[1];
+    if (x.indexOf("Newcomer " + id) === 0) return x.indexOf("free agent") > 0 ? "Joined" + x.split(" joins")[1] : "Joined the league and signed with " + x.split(" signs with ")[1];
     if (x.indexOf(id + "'s 10-day") === 0) return "10-day contract with " + x.split(" with ")[1].replace(" is up", "") + " ended";
     if ((m = x.split(" signs " + id)).length === 2) { var r = m[1], from = ""; [" from a team in ", " from the "].forEach(function (f) { if (r.indexOf(f) === 0) { from = r.slice(f.length).split(/ to | for /)[0]; r = r.slice(f.length + from.length); from = (f === " from the " ? "the " : "") + from; } });
-      return (r.indexOf("10-day") > 0 ? "Signed a 10-day contract with " + m[0] : "Signed with " + m[0] + r) + (from ? " after playing in " + from : ""); }
+      if ((ABA_JOINED[id] || {}).date === t.date) return "Joined the league" + r + " and signed with " + m[0]; return (r.indexOf("10-day") > 0 ? "Signed a 10-day contract with " + m[0] : "Signed with " + m[0] + r) + (from ? " after playing in " + from : ""); }
     if (x.indexOf(id + " ") === 0 || x.indexOf(id + ": ") === 0) x = x.slice(id.length).replace(/^:? /, "");
     [["re-signs with", "Re-signed with"], ["is not re-signed by", "Not re-signed by"], ["leaves", "Left"], ["retires", "Retired"], ["had", "Had"]].forEach(function (p) { if (x.indexOf(p[0]) === 0) x = p[1] + x.slice(p[0].length); });
     return x.replace(" and becomes a free agent", " and became a free agent").replace(" and signs with", " and signed with");
@@ -638,8 +638,8 @@
     var PNAME = { PG: "Point Guard", SG: "Shooting Guard", G: "Guard", SF: "Small Forward", PF: "Power Forward", F: "Forward", "F/C": "Forward and Center", C: "Center" };
     var info = "<p><strong>Position:</strong> " + (PNAME[pos] || pos) + "</p>";
     if (gone) info += "<p><strong>Last played:</strong> " + L.label(gone.last) + ". " + gone.why + ".</p>";
-    else info += "<p><strong>Team:</strong> " + (p.tm === "F" ? "Free agent, " + nowText(id) : TN[p.tm] + (p.ten && p.ten < "9" ? ", 10-day contract" : ", signed through " + p.end)) + "</p>" + (p.inj ? "<p><strong>Injury:</strong> Out " + (p.inj > 90 ? "for the season" : p.inj + (p.inj > 1 ? " more games" : " more game")) + " with " + p.why + "</p>" : "") + (p.tm === "F" ? "" : "<p><strong>This season:</strong> " + yearWord(p.f.score) + "</p>");
-    info += (active && numIn(S.y, p.tm, id) !== "" ? "<p><strong>Number:</strong> " + numIn(S.y, p.tm, id) + "</p>" : "") + "<p><strong>Arrived:</strong> " + L.label(from) + "</p>" + (regs.length ? "<p><strong>Experience:</strong> " + yrs(regs).replace("Yr", "year") + "</p>" : "<p>Has never played in the ABA.</p>");
+    else info += "<p><strong>Team:</strong> " + (p.tm === "F" ? "Free agent, " + nowText(id) : TN[p.tm] + (p.ten && p.ten < "9" ? ", 10-day contract" : ", signed through " + p.end)) + "</p>" + (p.inj ? "<p><strong>Injury:</strong> Out " + (p.inj > 90 ? "for the season" : p.inj + (p.inj > 1 ? " more games" : " more game")) + " with " + p.why + "</p>" : "") + (p.tm === "F" ? "" : "<p><strong>This season:</strong> " + (ABA_JOINED[id] && ABA_ARRIVED[id] === S.y ? "Rookie" : yearWord(p.f.score)) + "</p>");
+    info += (active && numIn(S.y, p.tm, id) !== "" ? "<p><strong>Number:</strong> " + numIn(S.y, p.tm, id) + "</p>" : "") + ((ABA_JOINED[id] || {}).from ? "<p><strong>From:</strong> " + esc(ABA_JOINED[id].from) + "</p>" : "") + "<p><strong>Arrived:</strong> " + L.label(from) + "</p>" + (regs.length ? "<p><strong>Experience:</strong> " + yrs(regs).replace("Yr", "year") + "</p>" : "<p>Has never played in the ABA.</p>");
     el.innerHTML = '<div class="bio">' + face(id, "lg") + "<div><h2>" + esc(full(id)) + "</h2>" + info + jerseysHTML(id) + "</div></div>" + honors(id) + sm +
       '<div class="aba-bar br-tabs"><button data-act="preg" aria-pressed="' + !playerPO + '">Regular Season</button><button data-act="ppost" aria-pressed="' + playerPO + '">Playoffs</button><a class="btn" href="#highs/' + encodeURIComponent(id) + '">Career Highs</a></div>' +
       (active && logs ? '<section><h2 class="br-h">Last 5 Games</h2>' + logWrap(logs) + "</section>" : "") +

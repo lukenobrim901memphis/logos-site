@@ -169,7 +169,7 @@ var AFLLeague = (function () {
 
   /* ---------- rosters ---------- */
   function lim(S, y) { // 23 men plus 10 on the practice squad, fewer in the early years when there were not enough players
-    var n = IDS.filter(function (i) { return alive(i, y); }).length, N = Math.min(33, Math.floor(0.93 * n / 2)), ps = Math.max(0, Math.min(10, Math.round((N - 12) * 0.48))); return { act: Math.min(23, N - ps), ps: ps };
+    var n = IDS.filter(function (i) { return alive(i, y) && !(P[i].joined && P[i].first === y); }).length, N = Math.min(33, Math.floor(0.93 * n / 2)), ps = Math.max(0, Math.min(10, Math.round((N - 12) * 0.48))); return { act: Math.min(23, N - ps), ps: ps };
   }
   function alive(n, y) { return P[n].first <= y && !(P[n].last < y); }
   function team(S, tm, st) { return IDS.filter(function (n) { var r = S.ros[n]; return r && r.tm === tm && (!st || r.st === st); }); }
@@ -261,10 +261,16 @@ var AFLLeague = (function () {
   function sign2(S, n, tm, d) { move(S, n, tm, "A"); note(S, d, "sign", TN[tm] + " signed " + n + " in free agency.", [n]); }
   function trade(S, x, w, d) { var a = S.ros[x].tm, sx = S.ros[x].st, sw = S.ros[w].st; move(S, x, a === "S" ? "O" : "S", sw); move(S, w, a, sx); note(S, d, "trade", "Trade: 49ers sent " + (a === "S" ? x : w) + " to the " + OTN + " for " + (a === "S" ? w : x) + ".", [x, w]); }
   function rookies(S, y) {
-    IDS.filter(function (n) { return P[n].first === y; }).forEach(function (n) {
+    IDS.filter(function (n) { return P[n].first === y && !P[n].joined; }).forEach(function (n) {
       var tm = P[n].side, d = y + "-0" + (S.r() < 0.6 ? "4-2" + (5 + Math.floor(S.r() * 5)) : "5-0" + (1 + Math.floor(S.r() * 8))); S.ros[n] = { tm: "F", st: "" };
       if (tm === "F" && "KP".indexOf(P[n].pos) < 0) tm = team(S, "S").length <= team(S, "O").length ? "S" : "O"; if (tm === "F" || y === 2020 && !AFL_STATUS_2020[n]) return;
       move(S, n, tm, "A"); note(S, d, "sign", TN[tm] + " signed rookie " + n + ".", [n]);
+    });
+  }
+  function arrive(S, from, to) { // somebody new signs in the middle of the season, between these two days
+    IDS.forEach(function (n) {
+      var J = P[n].joined, tm = P[n].side; if (!J || S.ros[n] || J < from || J > to) return; S.ros[n] = { tm: "F", st: "" }; if (tm === "F") { note(S, J, "sign", "Newcomer " + n + " joined the league" + (P[n].from ? " from " + P[n].from : "") + " as a free agent.", [n]); return; } // any team can sign him
+      move(S, n, tm, "A"); note(S, J, "sign", TN[tm] + " signed rookie " + n + (P[n].from ? " from " + P[n].from : "") + ".", [n]); room(S, tm, J, [n]); jerseys(S, J);
     });
   }
   function camp(S, y) {
@@ -377,6 +383,7 @@ var AFLLeague = (function () {
         if (S.w > c.weeks) { S.stage = 4; S.round = 1; keep(S); continue; }
         var gs = c.games.filter(function (g) { return g.w === S.w; }), sun = sunday(gs), tue = plus(sun, -5), dg = gs.filter(function (g) { return g.dog; })[0], rw = (REALW[y] || []).filter(function (x) { return x >= S.w; })[0];
         if (!S.prep) { if (today < tue) return; hurtNow(S, S.inj, tue, rw ? rw - S.w : undefined); S.inj = []; S.cap = !!rw; if (y === 2019 && S.w === 12 && S.ros["Beep Bear"]) { S.ros["Beep Bear"].inj = { what: "torn ACL", w: 40 }; } S.elev = week(S, S.w, tue, !!dg, dg ? plus(dg.date, -1) : tue); jerseys(S, tue); S.prep = true; }
+        arrive(S, "2012", [today, plus(tue, 6), dg && dg.date <= today ? plus(dg.date, -1) : today].sort()[0]); // in time for this week's game
         gs.forEach(function (g) { if (g.date > today || g.done) return; g.done = true; if (g.dog && !(g.as !== undefined && y !== 2020)) { S.inj = dogGame(S, g, S.elev || {}, st); if (g.real) jerseys(S, g.date); } else if (g.as === undefined) otherScore(A.rng(SEED + "|" + y + "|" + g.w + g.a + g.h + "|" + c.salt), g, st); });
         if (gs.some(function (g) { return !g.done; })) return; S.w++; S.prep = false; S.elev = null; continue;
       }

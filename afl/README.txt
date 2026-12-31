@@ -29,6 +29,7 @@ photos/            the player and staff photos.
 TO CHANGE THINGS (afl-data.js)
 Add a player: copy a line in AFL_PLAYERS, change the name, position, number, side (S 49ers, O Other Team,
 F free agent) and first season, and put his photo in photos/ as his-name.webp (then add his-name to AFL_PHOTOS).
+For somebody who joins in the middle of a season, add joined: "2026-12-30" to his line, like Barry.
 Someone leaves for good: add last: 2026, after first.
 Change how good somebody is: change the numbers after r.
 

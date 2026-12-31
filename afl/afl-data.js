@@ -114,20 +114,21 @@ var AFL_PLAYERS = {
   "Gray Bear": { pos: "OL", num: 79, side: "S", first: 2012, last: 2018, r: [50, 40, 75, 75, 10, 52] },
   "Sniffles": { pos: "OL", num: 67, side: "O", first: 2014, r: [47, 40, 65, 64, 10, 55] },
   "Bunny": { pos: "K", num: 9, side: "F", first: 2012, r: [74, 72, 0, 0, 0, 0] },
-  "Tweet": { pos: "P", num: 7, side: "F", first: 2012, r: [74, 70, 0, 0, 0, 0] }
+  "Tweet": { pos: "P", num: 7, side: "F", first: 2012, r: [74, 70, 0, 0, 0, 0] },
+  "Barry": { pos: "TE", num: 85, side: "F", first: 2026, joined: "2026-12-30", from: "Oregon", r: [68, 54, 70, 64, 15, 62] } // joined: the day he signed, for players who arrive partway through a season
 };
 /* jersey numbers from the 2019 and 2020 rosters, except seven that did not fit the position rules (Stinky was 94, Boopsy 91, Milky 95, Pedro 45, Boing 18, Wilbur 35, Templeton 32). In other seasons players keep their number, except for a few who switch */
 var AFL_NUMBERS = {
   2019: {"Janchi": 1, "Poo Poo Panda": 2, "Doogey": 3, "Ruff": 4, "Huckle": 11, "Bubbles": 14, "Boing": 81, "Toots": 21, "Scratch": 22, "Piddles": 26, "Pedro": 54, "Elephant": 68, "Nico": 70, "Buttons": 71, "Fuzz Bear": 76, "Epimenio": 80, "Leo": 82, "Lambey": 83, "White Doggey": 84, "Flopsy": 86, "Kanga": 87, "Easter Bunny": 88, "Milky": 59, "Ponzoe": 15, "Yellow Doggey": 73, "Wilbur": 89, "Carmel": 3, "Hamster": 4, "Eduardo": 8, "Mad Bear": 10, "Nounours Bear": 11, "Boots": 12, "Bruno": 13, "Silly Monkey": 15, "Hoot": 19, "Cloudy": 20, "Little Bear": 22, "Tommy": 38, "Puffson": 72, "Mr. Dog": 77, "Maynard": 80, "Lob Ster": 81, "Husky": 82, "Bradley": 83, "Bunny Hop": 84, "Asterix": 87, "Otto": 88, "Beep Bear": 89, "Boopsy": 53, "Stinky": 64, "Bear": 85, "Nibbles": 26, "Sally": 47},
   2020: {"Ruff": 4, "Oswald": 8, "Huckle": 11, "Janchi": 1, "Doogey": 3, "Piddles": 26, "Tommy": 38, "Toots": 21, "Scratch": 34, "Bubbles": 14, "Kanga": 87, "Ponzoe": 15, "Templeton": 12, "Bruno": 13, "Wilbur": 89, "Easter Bunny": 88, "Boing": 81, "Epimenio": 80, "Nico": 70, "Boopsy": 53, "Yellow Doggey": 73, "Roscoe": 68, "Fuzz Bear": 76, "Milky": 59, "Carmel": 5, "White Doggey": 86, "Buttons": 71, "Boots": 12, "Jorge": 1, "Janchi Jr.": 2, "Hamster": 4, "Cloudy": 20, "Little Bear": 22, "Pebbles": 29, "Hoot": 19, "Maynard": 80, "Silly Monkey": 16, "Bear": 85, "Geathers": 86, "Otto": 88, "Leo": 17, "Asterix": 87, "Beep Bear": 89, "Husky": 82, "Bradley": 83, "Mr. Dog": 77, "Stinky": 64, "Monkey": 76, "Puffson": 72, "Trevor": 75, "Louis": 68, "Norris": 47, "Mad Bear": 10, "Nibbles": 26, "Brown Doggey": 81, "Sally": 43}
 };
-var AFL_FULL = { "Otto the First": "Otto Otter the First" };
+var AFL_FULL = { "Barry": "Barry the Bear", "Otto the First": "Otto Otter the First" };
 /* he plays offense only, defense only, never comes out, blocked on the depth chart, bounces around */
 var AFL_TAGS = { offOnly: ["Ruff"], defOnly: ["Huckle"], iron: ["Stinky"], thirdDown: ["Little Bear", "Tommy"], blocker: ["Boing", "Husky"], weather: ["Janchi Jr."], fake: ["Janchi"], dual: ["Bee Bear", "Bunny"], hot: ["Mr. Dog", "Nico"], fragile: ["Cloudy"], teamsOnly: ["Ponzoe"],
   core: { S: ["Ruff", "Huckle", "Piddles", "Bubbles", "Kanga", "Easter Bunny", "Nico", "Toots", "Janchi", "Ponzoe", "Boing", "Elephant", "Roscoe", "Fuzz Bear", "Doogey"], O: ["Boots", "Cloudy", "Hoot", "Maynard", "Beep Bear", "Mr. Dog", "Stinky", "Silly Monkey", "Hamster", "Little Bear", "Husky", "Puffson", "Janchi Jr."] } };
 /* what animal everybody is, which decides the injuries they can get */
 var AFL_ANIMALS = {
-  bear: "Little Bear|Bear|Beep Bear|Puffson|Janchi Jr.|Bee Bear|Piddles|Bubbles|Boopsy|Fuzz Bear|Janchi|Eduardo|Nounours Bear|Mad Bear|Buttons|Parsons|Rawls|Parsnip|Edgar|Big Bear|Gray Bear",
+  bear: "Little Bear|Bear|Beep Bear|Puffson|Janchi Jr.|Bee Bear|Piddles|Bubbles|Boopsy|Fuzz Bear|Janchi|Eduardo|Nounours Bear|Mad Bear|Buttons|Parsons|Rawls|Parsnip|Edgar|Big Bear|Gray Bear|Barry",
   panda: "Poo Poo Panda|Roscoe",
   dog: "Geathers|Husky|Mr. Dog|Trevor|Ruff|Scratch|Ponzoe|Templeton|White Doggey|Nico|Yellow Doggey|Doogey|Brown Doggey|Dogmatix|Sniffles|Milky",
   cat: "Cloudy|Huckle|Sally|Carmel|Norris|Leo|Bradley",
@@ -191,8 +192,8 @@ var AFL_STAFF = {
   commissioner: ["Nicholas", "nicholas"], announcer: ["Dr. Bones", "dr-bones"],
   refs: [["Lowley", "lowley"], ["Octo", "octo"], ["Star", "star"], ["Magnet Dog", "magnet-dog"], ["Magnet Monkey", "magnet-monkey"]]
 };
-var AFL_PHOTOS = "alfredo asterix bear bee-bear beep-bear big-bear boing boopsy boots bradley brown-doggey bruno bubbles bunny bunny-hop buttons carmel chester cloudy curly dogmatix doogey dr-bones easter-bunny edgar eduardo elephant epimenio flopsy fuzz-bear geathers gray-bear hamster hanley hoot huckle husky janchi janchi-jr jonathan jorge kanga knot-ear-bunny lambey leo little-bear lob louis lowley mad-bear magnet-dog magnet-monkey maynard milky monkey mr-dog nibbles nicholas nico norris nounours-bear octo oswald otto otto-the-first parsnip parsons pebbles pedro piddles ponzoe poo-poo-panda puffson randolph rawls roscoe ruff sally scratch sharky silly-monkey sniffles star stinky templeton tommy-turtle toots trevor tweet twiggles webster white-doggey wilbur yellow-doggey".split(" ");
-var AFL_PHOTO_NAME = { "Tommy": "tommy-turtle", "Lob Ster": "lob" };
+var AFL_PHOTOS = "alfredo asterix barry-the-bear bear bee-bear beep-bear big-bear boing boopsy boots bradley brown-doggey bruno bubbles bunny bunny-hop buttons carmel chester cloudy curly dogmatix doogey dr-bones easter-bunny edgar eduardo elephant epimenio flopsy fuzz-bear geathers gray-bear hamster hanley hoot huckle husky janchi janchi-jr jonathan jorge kanga knot-ear-bunny lambey leo little-bear lob louis lowley mad-bear magnet-dog magnet-monkey maynard milky monkey mr-dog nibbles nicholas nico norris nounours-bear octo oswald otto otto-the-first parsnip parsons pebbles pedro piddles ponzoe poo-poo-panda puffson randolph rawls roscoe ruff sally scratch sharky silly-monkey sniffles star stinky templeton tommy-turtle toots trevor tweet twiggles webster white-doggey wilbur yellow-doggey".split(" ");
+var AFL_PHOTO_NAME = { "Tommy": "tommy-turtle", "Lob Ster": "lob", "Barry": "barry-the-bear" };
 /* a push up or down for the 49ers each season, in points per game. Their roster is about 8 points better than the Other Team, so -8 makes them average */
 var AFL_EDGE = {2012: -2.5, 2013: 1, 2014: -9, 2015: -7.25, 2016: -11.5, 2017: -6.5, 2018: -8.5, 2019: 1.75, 2020: 1, 2021: -3.75, 2022: -7.25, 2023: -5.5, 2024: -7.25, 2025: -2.5, 2026: -8};
 /* picks which made-up version of each season is used, so the made-up parts fit the real results around them */

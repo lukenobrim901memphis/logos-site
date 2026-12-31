@@ -15,6 +15,7 @@ At the top of aba-league.js, edit ABA_MOVES: stay (chance a player re-signs), tr
 and signings (free agent pickups per season).
 
 TO CHANGE WHEN PLAYERS JOINED
+For somebody who joins in the middle of a season, add him to ABA_JOINED too.
 In aba-data.js, edit ABA_ARRIVED (first season) and ABA_EXTRA (players with no stats on file, like Knot Ear Bunny).
 
 PHOTOS
