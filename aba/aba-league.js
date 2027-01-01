@@ -400,7 +400,7 @@ var ABALeague = (function () {
     cover(S, d, "D"); cover(S, d, "O");
     var cur = S.cur; cur.ctx[key] = { edge: S.edge + (ABA_BALANCE.dogville - ABA_BALANCE.spread * S.pow[g.h === DOG ? g.a : g.h]) / 366, D: active(S, "D", key), O: active(S, "O", key) };
     cur.ctx[key].nw = list(S).filter(function (p) { return p.tm !== "F" && (p.nw > d || idle(S, p) > 1); }).map(function (p) { return p.id; }); // just signed or long gone: comes off the bench
-    var r = A.simGame(SEED + "|g|" + key, sidesFor(S, cur, key, g.h, g.a), { playoff: po });
+    var r = A.simGame(SEED + "|g|" + key, sidesFor(S, cur, key, g.h, g.a), { playoff: po, calm: d >= ABA_SETTINGS.newClock });
     g.hs = r.hs; g.as = r.as; g.ot = r.ot; g.key = key; g.po = po;
     var bx = g.h === DOG ? r.box : [r.box[1], r.box[0]]; g.box = bx;
     var st = po ? cur.po : cur.st;
@@ -629,6 +629,7 @@ var ABALeague = (function () {
     /* put it all together, and count to six */
     var o2 = [], six = {}, nt = { tech: [], flag: [], eject: [], out: [] };
     for (i = 0; i <= n; i++) { (pre[i] || []).forEach(function (x2) { o2.push(x2); }); if (i < n && !drop[i]) o2.push(E[i]); }
+    o2 = A.retime(o2, SEED + "|" + key, NM);
     o2.forEach(function (e) {
       e.d.forEach(function (d) { if (d[1] !== "pf") return; six[d[0]] = (six[d[0]] || 0) + 1; if (six[d[0]] === 6) { e.t += ". That's six, and " + d[0] + " has fouled out"; e.tk = (e.tk || []).concat([["out", d[0]]]); } });
       (e.tk || []).forEach(function (x2) { var s = Math.max(0, Math.ceil(e.c - 0.001)); nt[x2[0]].push(x2[1] + " " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " " + (e.q > 5 ? e.q - 4 + "OT" : e.q > 4 ? "OT" : ["1st", "2nd", "3rd", "4th"][e.q - 1])); });
@@ -637,7 +638,7 @@ var ABALeague = (function () {
   }
   function replay(S, key) {
     var f = findGame(S, key); if (!f) return null;
-    var sd = sidesFor(S, f.cur, key, f.g.h, f.g.a), r = A.simGame(SEED + "|g|" + key, sd, { playoff: f.g.po, events: true });
+    var sd = sidesFor(S, f.cur, key, f.g.h, f.g.a), r = A.simGame(SEED + "|g|" + key, sd, { playoff: f.g.po, events: true, calm: f.g.date >= ABA_SETTINGS.newClock });
     r.g = f.g; r.cur = f.cur; r.today = f.today; r.sides = sd; calls(r, key, f.g); return r;
   }
   return { run: run, schedule: schedule, away: away, referees: referees, table: table, roster: roster, list: list, replay: replay, findGame: findGame, plus: plus, diff: diff, label: label, RN: RN, DOG: DOG, TI: TI, val: val };

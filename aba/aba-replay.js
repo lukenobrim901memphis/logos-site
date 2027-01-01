@@ -267,7 +267,7 @@ var ABAReplay = (function () {
       called.forEach(function (w) { tx.push((/^Def/.test(w) ? "Defensive 3 seconds" : /^Delay/.test(w) ? "Delay of game" : "Too many players on the floor") + ", technical foul"); });
       if (ppl.length) tx.push(ppl.length > 2 ? T.pick(["Tempers flare and everybody runs in! ", "They have to be pulled apart! ", "A scuffle breaks out! "]) + "Technical fouls on " + join(ppl) : ppl.length === 1 && /\(2\)$/.test(ppl[0]) ? "Two technical fouls on " + ppl[0].slice(0, -4) : "Technical foul" + (ppl.length > 1 ? "s" : "") + " on " + join(ppl));
       if (out.length) tx.push(join(out) + (out.length > 1 ? " are" : " is") + " ejected");
-      log(sd, x.c, tx.join(". "), D, "tussle");
+      log(sd, x.c, tx.join(". "), D, "tussle"); ev[ev.length - 1].fix = 1;
     }
     var xt = {}; P.forEach(function (ps) { ps.forEach(function (p) { xt[p.id] = p.extra3; }); });
     for (q = 0; q < nq; q++) {
@@ -317,7 +317,7 @@ var ABAReplay = (function () {
     var miss = ""; P.forEach(function (ps) { ps.forEach(function (p) { Object.keys(IX).forEach(function (n) { var v = p.r[IX[n]]; if (v !== null && v !== ((got[p.id] || {})[n] || 0)) miss = "check " + p.id + " " + n + " " + v + " " + ((got[p.id] || {})[n] || 0); }); if (!lite && Math.round((sec[p.id] || 0) / 60) !== p.r[1]) miss = "check minutes"; }); });
     if (miss) return miss; if (score[0] !== fin[0] || score[1] !== fin[1]) return "check score";
     info.tos = all.filter(function (x) { return x.s >= 0 && !x.item; }).length; info.unnamed = all.filter(function (x) { return x.item && x.item.n && !x.by; }).length; info.subs = ev.filter(function (e) { return e.k === "sub"; }).length; info.max = Math.max.apply(null, all.map(function (x) { return x.reb ? x.reb.length : 0; }));
-    return { events: ev, starters: [names(P[0].slice(0, 5)), names(P[1].slice(0, 5))], g: g, lite: lite, sides: P.map(function (ps) { return { list: ps.map(function (p) { return [p.id]; }) }; }) };
+    return { events: A.retime(ev, seed, NM), starters: [names(P[0].slice(0, 5)), names(P[1].slice(0, 5))], g: g, lite: lite, sides: P.map(function (ps) { return { list: ps.map(function (p) { return [p.id]; }) }; }) };
   }
   function build(y, g, info) {
     info = info || {}; info.why = [];

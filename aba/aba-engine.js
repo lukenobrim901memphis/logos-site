@@ -194,6 +194,8 @@ var ABA = (function () {
     }
     function bothSubs() { subs(0); subs(1); }
 
+    /* is there still time for a shot? A tip-in needs a moment, and after that it is only a heave now and then */
+    function guard2nd(o, again) { return again ? clk > 0.8 && R() < 0.6 : R() < (clk > 3 ? 0.35 : 0.06); }
     /* one trip down the floor; returns side that gets the ball next */
     function trip(o, quick) {
       var d = other(o), again = false, putter = null, dl, hold = false, boxd, guard = 0;
@@ -209,7 +211,8 @@ var ABA = (function () {
           return d;
         }
         if (late && clk < 24 && lead > 0) { pass(clk); clk = 0; return -1; }
-        dt = again ? clamp(R.g(7.5, 3.5), 1.5, 14) : clamp(R.g(K.pace, K.sd), 3.5, 23.8);
+        if (opt.calm && clk < 5 && !guard2nd(o, again)) { pass(clk); clk = 0; return -1; } // no time to get down the floor for a real shot
+        dt = again ? clamp(R.g(7.5, 3.5), 1.5, 14) : clamp(R.g(opt.calm ? K.pace - 0.75 : K.pace, K.sd), 3.5, 23.8);
         if (late && clk < 60 && lead < 0) dt = Math.min(dt, 3 + R() * (lead <= -3 ? 6 : 10));
         else if (clk <= 26) { hold = true; dt = Math.max(0.3, clk - 0.2 - R() * 3.2); }
         if (dt >= clk) { if (R() < 0.35) { pass(clk); clk = 0; return -1; } dt = Math.max(0, clk - 0.1 - R() * 0.8); }
@@ -314,6 +317,73 @@ var ABA = (function () {
     if (rec) { out.events = ev; out.starters = t.map(function (x) { return x.ps.filter(function (p) { return p.b.gs; }).map(function (p) { return p.id; }); }); }
     return out;
   }
-  return { m: M, pos: pos, rng: rng, clamp: clamp, rate: rate, isBig: isBig, value: value, simGame: simGame, K: K };
+
+  /* ---------- the game clock ----------
+     How long a team holds the ball depends on how it got it, measured from real NBA play-by-play: quick after a steal or a
+     rebound, slow after the other team scores. This only moves the plays around on the clock. Who did what, the score, and
+     everybody's minutes stay the same, because substitutions keep their exact times. */
+  var HELD = { // seconds from getting the ball to the shot: fastest, 10%, 25%, half, 75%, 90%, slowest
+    make: [4, 9, 15, 18, 22, 23.6, 25], ftmade: [5, 11, 13, 16, 19, 22.5, 24], dreb: [2, 5, 8, 11, 16, 20, 23.8], steal: [1.5, 3, 5, 7, 12, 17, 23.5], dead: [4, 10, 12, 15, 18, 20, 23.8],
+    side: [1, 4, 6, 9, 13, 17, 22], oreb: [0.8, 1, 2, 4.5, 9, 13, 22], tip: [0.4, 0.6, 0.9, 1, 1.5, 2, 3], start: [8, 13, 16, 18, 21, 23, 23.9], brk: [2.5, 3, 4, 5, 6, 7, 8], reb: [0.8, 1, 1, 1.2, 1.8, 2.2, 3]
+  }, MARK = [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1];
+  function held(k, u) { var q = HELD[k], i = 0; while (i < 5 && u > MARK[i + 1]) i++; return q[i] + (q[i + 1] - q[i]) * (u - MARK[i]) / (MARK[i + 1] - MARK[i]); }
+  function retime(E, seed, NM) {
+    var R = rng(seed + "|clock"), old = E.map(function (e) { return e.c; }), how = "start", off = -1, lone = false, kind = [], i, j, k;
+    function has(e, x) { return e.d.some(function (d) { return d[1] === x; }); }
+    for (i = 0; i < E.length; i++) { // what each play is, and how the ball was won before it
+      var e = E[i], t = e.t || "", w = null, fix = e.k === "sub" || e.k === "q" || e.fix, late = e.c <= 35; // late: the end of a quarter
+      if (e.k === "q") { how = "start"; lone = false; }
+      else if (has(e, "fga")) { w = /putback|tip-in|follow-up/.test(t) && how === "oreb" ? "tip" : /fast-break|coast-to-coast|full speed/.test(t) && how !== "make" && how !== "ftmade" ? "brk" : how; off = has(e, "blk") || / blocks /.test(t) ? 1 - e.s : e.s; lone = false; if (has(e, "fg")) how = "make"; }
+      else if (has(e, "fta")) { if (!/technical/.test(t) && !lone) { off = e.s; if (e.k === "ft") how = "ftmade"; } }
+      else if (e.k === "reb") { w = "reb"; how = e.d.length ? e.s === off ? "oreb" : "dreb" : e.s === off ? "side" : "dead"; }
+      else if (e.k === "to") { w = /^Shot clock/.test(t) ? "clock" : how + "!"; how = /steals it|picks the pocket|jumps the pass/.test(t) ? "steal" : "dead"; lone = false; }
+      else if (e.k === "foul") { if (/away from the ball/.test(t)) lone = true; else { lone = false; if (/on the (3-point )?shot|loose ball|the line|around the neck|gets no ball/.test(t)) w = how; else { w = how + "?"; how = "side"; } } }
+      kind.push([w, fix, late && w && w !== "reb" ? Math.max(0, (i ? old[i - 1] : 0) - e.c) : -1, / to stop the clock/.test(t)]);
+    }
+    function want(w) { var u = R(); if (w === "clock") return 23.9; var l = w.charAt(w.length - 1); if (l === "!") return held(w.slice(0, -1), u) * 0.85; if (l === "?") return held(w.slice(0, -1), u) * (0.45 + 0.4 * R()); return held(w, u); }
+    function most(w) { return w === "reb" ? 3.2 : /^make/.test(w) ? 25.5 : w === "tip" ? 4 : w === "brk" ? 9 : 24; } // nobody gets a real shot off right after a basket or a rebound, so the end of a quarter needs room between shots
+    function room(x) { var w = kind[x][0]; return kind[x][3] ? 1.5 : kind[x][2] < 0 || w === "reb" ? least(w) : /^(make|ftmade)/.test(w) ? 5 : /^(dreb|steal)/.test(w) ? 3.2 : /^(dead|side|start)/.test(w) ? 2.2 : least(w); }
+    function least(w) { return w === "reb" ? 0.7 : /^(make|ftmade|dead|start)/.test(w) ? 3.5 : w === "tip" ? 0.4 : 0.8; }
+    for (i = 0; i < E.length; i = j) { // from one fixed time to the next
+      if (E[i].k === "q" && E[i].s < 0) { j = i + 1; continue; }
+      for (j = i + 1; j < E.length && !kind[j][1]; j++); if (j >= E.length || E[j].q !== E[i].q) { j = i + 1; continue; }
+      var l = [], T = old[i] - old[j]; for (k = i + 1; k <= j; k++) if (kind[k][0]) l.push(k); if (!l.length) continue;
+      // the last play before a whistle sub ends right at the sub; anything else left over is the next team bringing it up
+      var tail = kind[j][0] ? 0 : old[j - 1] - old[j], best = null, n; T -= tail; if (T <= 0) continue;
+      for (n = 0; n < 14; n++) { var c = l.map(function (x) { return kind[x][2] >= 0 ? Math.max(kind[x][2], room(x) + R() * (kind[x][3] ? 2 : 7)) : want(kind[x][0]); }), s = c.reduce(function (a, b) { return a + b; }, 0), d = Math.abs(M.log(s / T)); if (!best || d < best.d) best = { d: d, c: c }; }
+      var fit = function (f) { return best.c.map(function (x, y) { var w = kind[l[y]][0]; return w === "reb" ? old[l[y]] < 3 ? Math.min(0.6, x) : x : Math.max(room(l[y]), Math.min(most(w), x * f)); }); }, sum = function (a) { return a.reduce(function (x, y) { return x + y; }, 0); }, lo = 0, hi = 60; for (n = 0; n < 40; n++) { var mid = (lo + hi) / 2; if (sum(fit(mid)) < T) lo = mid; else hi = mid; }
+      var g = fit(hi), z = T / sum(g), at = old[i], y = 0; for (k = i + 1; k < j; k++) { if (kind[k][0]) at -= g[y++] * z; E[k].c = Math.max(old[j], at); }
+    }
+    off = -1; E.forEach(function (x) { // say whose ball it is whenever it goes dead
+      if (has(x, "fga")) off = has(x, "blk") || / blocks /.test(x.t) ? 1 - x.s : x.s; else if (has(x, "fta")) off = x.s;
+      else if (x.k === "reb" && !x.d.length && x.s === off) x.t = "Knocked out of bounds by the defense, " + NM[x.s] + " keeps the ball";
+      else if (x.k === "to" && !/steals it|picks the pocket|jumps the pass/.test(x.t)) x.t += ". " + NM[1 - x.s] + " ball";
+    });
+    /* timeouts: about as many, and about when, as in the NBA */
+    var used = [0, 0], out = {}, near = function (q, c) { return E.some(function (x, y) { return x.q === q && Math.abs(x.c - c) < 70 && (x.k === "time" || out[y] !== undefined); }); }, run = [0, 0], RUN = [], H = [0, 0];
+    E.forEach(function (x) { if (x.k === "time" && x.s >= 0) used[x.s]++; var a = x.h - H[0], b = x.a - H[1]; if (a > 0) { run[0] += a; run[1] = 0; } if (b > 0) { run[1] += b; run[0] = 0; } H = [x.h, x.a]; RUN.push(run.slice()); });
+    function caller(y) { // who could call time right after play y: the team about to throw the ball in
+      var x = E[y], n = y + 1; while (n < E.length && E[n].k === "sub") n++; var nx = E[n]; if (!nx || nx.q !== x.q || nx.k === "time" || nx.k === "tussle" || has(nx, "fta")) return -1;
+      if ((x.k === "make" || x.k === "three") && !has(x, "pf")) return 1 - x.s; if (x.k === "ft" && !/technical|the free throw/.test(x.t)) return 1 - x.s; if (x.k === "to" && !/steals it|picks the pocket|jumps the pass/.test(x.t)) return 1 - x.s; if (x.k === "reb" && !x.d.length) return x.s; return -1;
+    }
+    function call(q, hi, lo, close) { var b = null; E.forEach(function (x, y) { if (x.q !== q || x.c > hi || x.c < lo) return; var s = caller(y); if (s < 0 || used[s] >= 6) return; var m = s ? x.a - x.h : x.h - x.a; if (close && (m > 0 || m < -9)) return; var v = RUN[y][1 - s] + R() * 4; if (!b || v > b.v) b = { y: y, s: s, v: v }; }); if (!b || near(q, E[b.y].c) && !close || out[b.y] !== undefined) return; out[b.y] = b.s; used[b.s]++; }
+    var lastQ = E[E.length - 1].q; for (k = 1; k <= lastQ; k++) {
+      if (k > 4) { call(k, 200, 60); call(k, 40, 4, true); continue; }
+      if (k === 4) call(k, 570, 480); call(k, 430, 320); call(k, 250, 130); if (k === 2) { call(k, 590, 500); if (R() < 0.3) call(k, 90, 5); } if (k === 4) { call(k, 110, 50, true); call(k, 45, 12, true); call(k, 12, 2, true); }
+    }
+    var o = []; E.forEach(function (x, y) { o.push(x); if (out[y] !== undefined) o.push({ q: x.q, c: x.c, s: out[y], t: NM[out[y]] + " calls timeout", h: x.h, a: x.a, d: [], sec: 0, k: "time" }); });
+    var pc = 720, pq = 0; o.forEach(function (x) { if (x.q !== pq) { pq = x.q; pc = x.q > 4 ? 300 : 720; } x.sec = Math.max(0, pc - x.c); pc = x.c; });
+    /* when a late whistle leaves no time for the plays after it, show it a little earlier (minutes still count the exact time) */
+    var gap = 0; for (i = o.length - 2; i >= 0; i--) {
+      var a = o[i], b = o[i + 1]; if (a.q !== b.q || a.k === "q") { continue; } if (a.fix) continue;
+      gap = b.c > 40 ? 0 : b.k === "reb" ? 0.5 : / to stop the clock/.test(b.t) ? 1.5 : has(b, "fga") || b.k === "foul" && / on the | goes to the line/.test(b.t) ? (a.k === "make" || a.k === "three" || a.k === "ft" || a.k === "time") ? 4 : a.k === "reb" ? /offensive|keeps the ball/.test(a.t) ? 0.8 : 3 : 2 : b.k === "to" ? 2 : 0;
+      if (a.c < b.c + gap) a.c = b.c + gap;
+    }
+    for (i = 1; i < o.length; i++) if (o[i].q === o[i - 1].q) o[i].c = Math.min(o[i].c, o[i - 1].c);
+    o.forEach(function (x) { // only the last shot beats the buzzer
+      if (x.c > 1.6 && has(x, "fga")) x.t = x.t.replace(" just before the buzzer!", "").replace(/ AT THE BUZZER! (.*)!$/, ". $1").replace(" as time runs out", "");
+    }); return o;
+  }
+  return { retime: retime, m: M, pos: pos, rng: rng, clamp: clamp, rate: rate, isBig: isBig, value: value, simGame: simGame, K: K };
 })();
 if (typeof module !== "undefined") module.exports = ABA;

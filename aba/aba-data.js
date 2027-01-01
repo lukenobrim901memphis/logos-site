@@ -51,7 +51,8 @@ var ABA_COLORS = {
 var ABA_SETTINGS = {
   seed: "dogville",
   timezone: "America/Los_Angeles",
-  otherTeamName: "Other Team"
+  otherTeamName: "Other Team",
+  newClock: "2027-01-02" // from this day on, quarters end the way they do in the NBA. Games before it keep their results
 };
 
 /* 3. WHEN PLAYERS JOINED THE LEAGUE (the year their first season started).
