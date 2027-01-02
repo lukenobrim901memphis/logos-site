@@ -129,6 +129,7 @@ const NAME_FIXES = {
   'Omari Rasulala Spellman': 'Omari Spellman',
   'Pierre Deshawn Jackson': 'Pierre Jackson',
   'Gustavo Alfonso Ayon': 'Gustavo Ayon',
+  'Slava Kravtsov': 'Viacheslav Kravtsov',
 };
 
 // Matches the names above even if ESPN's version has accents (Ayón), odd spaces or different capitals.
